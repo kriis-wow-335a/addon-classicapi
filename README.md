@@ -4,7 +4,7 @@ Backports new and missing functions/textures/addons directly from Classic to 3.3
 
 **Warning:** Still in early development and many features will be missing.
 
-**Game Version(s) Supported:** 3.3.5, 3.4.0+ (*Classic*)
+**Game Version(s) Supported:** 3.3.5
 
 # Install
 1. Download the latest version [here](https://gitlab.com/Tsoukie/classicapi/-/archive/main/classicapi-main.zip).
