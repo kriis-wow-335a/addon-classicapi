@@ -207,8 +207,7 @@ local function Method_RegisterUnitEvent(self, event, unit1, unit2)
 			local eventData = Register[event]
 			if ( eventData ) then
 				if ( eventData.unit1 == unit or eventData.unit2 == unit ) then
-					--local OnEvent = self:GetScript("OnEvent")
-					local OnEvent = self.OnEvent
+					local OnEvent = self:GetScript("OnEvent")
 					if ( OnEvent ) then
 						OnEvent(self, event, unit)
 					end
@@ -303,5 +302,5 @@ function CheckButton.__index:SetParentArray( arrayName, element, setInSelf ) Met
 function CheckButton.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
 
 -- Cooldown Method
-function Cooldown.__index:Clear( ... ) end
+function Cooldown.__index:Clear( ... ) self:SetCooldown(0, 0) end
 function Cooldown.__index:SetHideCountdownNumbers( ... ) end -- TODO
