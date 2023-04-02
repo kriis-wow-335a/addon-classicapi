@@ -1,0 +1,126 @@
+local PartyMemberFrame_OnLoad = PartyMemberFrame_OnLoad
+local InCombatLockdown = InCombatLockdown
+local GetNumRaidMembers = GetNumRaidMembers
+local GetNumPartyMembers = GetNumPartyMembers
+local UpdatePartyMemberBackground = UpdatePartyMemberBackground
+local GetPartyLeaderIndex = GetPartyLeaderIndex
+local UnitIsRaidOfficer = UnitIsRaidOfficer
+local UnitExists = UnitExists
+local UnitIsConnected = UnitIsConnected
+local UnitIsPlayer = UnitIsPlayer
+local UnitIsEnemy = UnitIsEnemy
+local GetRealNumRaidMembers = GetRealNumRaidMembers
+local GetRaidRosterInfo = GetRaidRosterInfo
+local UnitName = UnitName
+
+function GetDisplayedAllyFrames()
+end
+
+local function HidePartyFrame()
+	for i=1, MAX_PARTY_MEMBERS, 1 do
+		local Frame = _G["PartyMemberFrame"..i]
+		Frame:SetAlpha(0)
+		Frame:Hide()
+		Frame:UnregisterAllEvents()
+	end
+end
+
+local function ShowPartyFrame()
+	for i=1, MAX_PARTY_MEMBERS, 1 do
+		if ( GetPartyMember(i) ) then
+			local Frame = _G["PartyMemberFrame"..i]
+			Frame:SetAlpha(1)
+			Frame:Show()
+			PartyMemberFrame_OnLoad(Frame)
+		end
+	end
+end
+
+function RaidOptionsFrame_UpdatePartyFrames()
+	if ( InCombatLockdown() ) then
+		return
+	end
+	if ( GetDisplayedAllyFrames() ~= "party" ) then
+		HidePartyFrame()
+	else
+		HidePartyFrame()
+		ShowPartyFrame()
+	end
+	UpdatePartyMemberBackground()
+end
+
+function IsInGroup()
+	return GetNumRaidMembers() > 0 or GetNumPartyMembers() > 0
+end
+
+function IsInRaid()
+	return GetNumRaidMembers() > 0
+end
+
+function GetNumSubgroupMembers()
+	return GetNumPartyMembers()
+end
+
+function GetNumGroupMembers()
+	return IsInRaid() and GetNumRaidMembers() or GetNumPartyMembers()
+end
+
+function UnitIsGroupLeader(unit)
+	local isLeader
+
+	if ( not IsInGroup() ) then
+		isLeader = false
+	elseif ( unit == "player" ) then
+		isLeader = IsInRaid() and IsRaidLeader() or IsPartyLeader()
+	else
+		local index = unit:match("%d+")
+		isLeader = index and GetPartyLeaderIndex() == index
+	end
+	
+	return isLeader
+end
+
+function UnitIsGroupAssistant(unit)
+	local isAssistant = false
+	if ( not IsInRaid() ) then
+		isAssistant = false
+	else
+		-- UnitIsRaidOfficer return correctly also for party
+		isAssistant = UnitIsRaidOfficer(unit) and not UnitIsGroupLeader(unit)
+	end
+	return isAssistant
+end
+
+function CanBeRaidTarget(unit)
+	if ( not unit ) then
+		return
+	end
+
+	if ( UnitExists(unit) and UnitIsConnected(unit) ) then
+		return not ( UnitIsPlayer(unit) and UnitIsEnemy("player", unit) )
+	end
+end
+
+function UnitInOtherParty(unit)
+	if not C_Map.IsWorldMap(GetZoneText()) or UnitPhaseReason(unit) then
+		return false
+	end
+
+	if not ( IsInRaid() and UnitIsConnected(unit) ) then
+		return
+	end
+
+	for i = 1, GetRealNumRaidMembers() do
+		local name, rank, subgroup, level, class, fileName, zone = GetRaidRosterInfo(i)
+		if ( name == UnitName(unit) ) then
+			return not C_Map.IsWorldMap(zone)
+		end
+	end
+end
+
+function GetGroupMemberCountsForDisplay()
+	local data = GetGroupMemberCounts();
+	data.DAMAGER = data.DAMAGER + data.NOROLE; --People without a role count as damage
+	data.NOROLE = 0;
+	return data;
+end

@@ -1,0 +1,3 @@
+function CombatLogGetCurrentEventInfo()
+	-- Void
+end

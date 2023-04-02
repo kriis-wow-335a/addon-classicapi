@@ -1,0 +1,45 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="Lib\LibCUFAuras-1.0\lib.xml" />
+
+	<Script file="Util\Constants.lua" />
+
+	<Script file="Util\C_CreatureInfo.lua" />
+	<Script file="Util\C_FriendList.lua" />
+	<Script file="Util\C_IncomingSummon.lua" />
+	<Script file="Util\C_Map.lua" />
+	<Script file="Util\C_PartyInfo.lua" />
+	<Script file="Util\C_PvP.lua" />
+	<Script file="Util\C_Texture.lua" />
+	<Script file="Util\C_TimerAugment.lua" />
+
+	<Script file="Util\API.lua" />
+	<Script file="Util\MathUtil.lua" />
+	<Script file="Util\Atlas.lua" />
+	<Script file="Util\SharedExtendedMethods.lua" />
+	<Script file="Util\Mixin.lua" />
+	<Script file="Util\Pools.lua" />
+	<Script file="Util\Color.lua" />
+	<Script file="Util\PartyUtil.lua" />
+	<Script file="Util\PixelUtil.lua" />
+	<Script file="Util\AuraUtil.lua" />
+	<Script file="Util\Aura.lua" />
+	<Script file="Util\NineSlice.lua" />
+	<Script file="Util\TextureUtil.lua" />
+
+	<Script file="Util\SoundKit.lua" />
+
+	<Script file="Util\HealPrediction.lua" />
+	<Script file="Util\Cooldown.lua" />
+	<Script file="Util\CombatLog.lua" />
+	<Script file="Util\Group.lua" />
+	<Script file="Util\Spell.lua" />
+	<Script file="Util\Unit.lua" />
+
+	<Script file="Util\EventCompat.lua" />
+
+	<!-- Templates -->
+	<Include file="Templates\Load.xml" />
+
+	<!-- SharedXML -->
+	<!--<Include file="SharedXML\Load.xml" />-->
+</Ui>
