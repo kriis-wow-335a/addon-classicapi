@@ -3,6 +3,7 @@
 
 	<Script file="Util\Constants.lua" />
 
+	<Script file="Util\C_TimerAugment.lua" />
 	<Script file="Util\C_CreatureInfo.lua" />
 	<Script file="Util\C_FriendList.lua" />
 	<Script file="Util\C_IncomingSummon.lua" />
@@ -10,7 +11,6 @@
 	<Script file="Util\C_PartyInfo.lua" />
 	<Script file="Util\C_PvP.lua" />
 	<Script file="Util\C_Texture.lua" />
-	<Script file="Util\C_TimerAugment.lua" />
 
 	<Script file="Util\API.lua" />
 	<Script file="Util\MathUtil.lua" />
