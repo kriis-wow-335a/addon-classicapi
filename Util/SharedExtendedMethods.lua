@@ -248,7 +248,7 @@ function Frame.__index:FixOpenPanel( ... ) Method_FixOpenPanel( self, ... ) end
 function Frame.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
 function Frame.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
 function Frame.__index:SetIgnoreParentScale( ... ) end -- TODO
-function Frame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, ...) end -- TODO
+function Frame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, ...) end
 function Frame.__index:CreateMaskTexture( ... ) end -- TODO
 function Frame.__index:SetClipsChildren( ... ) end -- TODO
 
