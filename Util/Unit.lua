@@ -34,7 +34,7 @@ function FindUnitID(GUID)
 end
 
 function UnitPhaseReason(unit)
-	return
+
 end
 
 function UnitDistanceSquared(unit)
@@ -56,4 +56,16 @@ end
 
 function UnitNameplateShowsWidgetsOnly(unitToken)
 	return true
+end
+
+function C_UnitCastingInfo(Unit)
+	local name, rank, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellId = UnitCastingInfo(Unit)
+
+	return name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellId
+end
+
+function C_UnitChannelInfo(Unit)
+	local name, rank, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellId = UnitChannelInfo(Unit)
+
+	return name, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellId
 end

@@ -203,13 +203,14 @@ local function Method_RegisterUnitEvent(self, event, unit1, unit2)
 		Register = CreateFrame("Frame")
 		self.__RegisterUnitEvent = Register
 
-		Register:SetScript("OnEvent", function(unitself, event, unit)
+		Register:SetScript("OnEvent", function(unitself, event, ...)
 			local eventData = Register[event]
 			if ( eventData ) then
+				local unit = ...
 				if ( eventData.unit1 == unit or eventData.unit2 == unit ) then
 					local OnEvent = self:GetScript("OnEvent")
 					if ( OnEvent ) then
-						OnEvent(self, event, unit)
+						OnEvent(self, event, ...)
 					end
 				end
 			end

@@ -1,5 +1,6 @@
 local PickupSpell = PickupSpell
 local GetSpellName  = GetSpellName
+local GetSpellInfo = GetSpellInfo
 
 function PickupSpellBookItem(id, bookType)
 	return PickupSpell(id, bookType)
@@ -29,4 +30,9 @@ local function GetSpellTooltipText(spellID)
 end
 
 	]]
+end
+
+function C_GetSpellInfo(spell)
+	local name, rank, icon, cost, isFunnel, powerType, castTime, minRange, maxRange = GetSpellInfo(spell)
+	return name, rank, icon, castTime, minRange, maxRange
 end

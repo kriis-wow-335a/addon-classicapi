@@ -4,17 +4,17 @@ local UnitDebuff = UnitDebuff
 
 local LibAura = LibStub:GetLibrary("LibCUFAuras-1.0", true)
 
-function UnitHasAura(unit, index, filter)
+function C_UnitAura(unit, index, filter)
 	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitAura(unit, index, filter)
 	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
 end
 
-function UnitHasBuff(unit, index, filter)
+function C_UnitBuff(unit, index, filter)
 	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitBuff(unit, index, filter)
 	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
 end
 
-function UnitHasDebuff(unit, index, filter)
+function C_UnitDebuff(unit, index, filter)
 	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitDebuff(unit, index, filter)
 	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
 end
