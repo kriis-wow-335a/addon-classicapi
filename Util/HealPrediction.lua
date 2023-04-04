@@ -14,12 +14,12 @@ function CompatLib_UNIT_HEAL_PREDICTION(func)
 
 		function HealCommFunc:HealComm_HealStarted(Event, SrcGUID, SpellID, Type, EndTime, ...)
 			if ( SrcGUID == PlayerGUID and bitband(Type, HealComm.CASTED_HEALS) > 0 ) then
-				HealCommFunc:callback(nil, nil, ...)
+				HealCommFunc:callback(nil, "UNIT_HEAL_PREDICTION", ...)
 			end
 		end
 
 		function HealCommFunc:HealComm_ModifierChanged(Event, SrcGUID)
-			HealCommFunc:callback(nil, nil, SrcGUID)
+			HealCommFunc:callback(nil, "UNIT_HEAL_PREDICTION", SrcGUID)
 		end
 
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealStarted")

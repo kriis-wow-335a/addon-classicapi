@@ -1,6 +1,4 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="Lib\LibCUFAuras-1.0\lib.xml" />
-
 	<Script file="Util\Constants.lua" />
 
 	<Script file="Util\C_TimerAugment.lua" />
@@ -35,11 +33,8 @@
 	<Script file="Util\Spell.lua" />
 	<Script file="Util\Unit.lua" />
 
-	<Script file="Util\EventCompat.lua" />
+	<!--<Script file="Util\EventCompat.lua" />-->
 
 	<!-- Templates -->
 	<Include file="Templates\Load.xml" />
-
-	<!-- SharedXML -->
-	<!--<Include file="SharedXML\Load.xml" />-->
 </Ui>
