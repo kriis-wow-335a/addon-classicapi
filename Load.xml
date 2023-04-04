@@ -33,7 +33,7 @@
 	<Script file="Util\Spell.lua" />
 	<Script file="Util\Unit.lua" />
 
-	<!--<Script file="Util\EventCompat.lua" />-->
+	<!--<Script file="Util\EventHandler.lua" />-->
 
 	<!-- Templates -->
 	<Include file="Templates\Load.xml" />
