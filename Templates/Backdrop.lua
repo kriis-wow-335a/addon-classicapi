@@ -182,20 +182,20 @@ function BackdropTemplateMixin:OnBackdropLoaded()
         end
         self:ApplyBackdrop();
         do
-            local r, g, b = 1, 1, 1;
             if self.backdropColor then
+            	local r, g, b = 1, 1, 1;
                 r, g, b = self.backdropColor:GetRGB();
+                local a = self.backdropColorAlpha or 1;
+            	self:SetBackdropColor(r, g, b, a);
             end
-            local a = self.backdropColorAlpha or 1;
-            self:SetBackdropColor(r, g, b, a);
         end
         do
-            local r, g, b = 1, 1, 1;
             if self.backdropBorderColor then
+            	local r, g, b = 1, 1, 1;
                 r, g, b = self.backdropBorderColor:GetRGB();
+                local a = self.backdropBorderColorAlpha or 1;
+           	 	self:SetBackdropBorderColor(r, g, b, a);
             end
-            local a = self.backdropBorderColorAlpha or 1;
-            self:SetBackdropBorderColor(r, g, b, a);
         end
         if self.backdropBorderBlendMode then
             self:SetBorderBlendMode(self.backdropBorderBlendMode);
@@ -344,8 +344,8 @@ function BackdropTemplateMixin:ApplyBackdrop()
     };
 
     NineSliceUtil.ApplyLayout(self, layout);
-    self:SetBackdropColor(1, 1, 1, 1);
-    self:SetBackdropBorderColor(1, 1, 1, 1);
+    --self:SetBackdropColor(1, 1, 1, 1);
+    --self:SetBackdropBorderColor(1, 1, 1, 1);
     self:SetupTextureCoordinates();
 end
 
