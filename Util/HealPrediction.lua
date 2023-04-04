@@ -5,7 +5,7 @@ local HealComm = LibStub:GetLibrary("LibHealComm-4.0", true)
 
 local HealCommIncoming = 3
 local HealCommEndTime
-function CompatLib_UNIT_HEAL_PREDICTION(func)
+function C_UNIT_HEAL_PREDICTION(func)
 	if ( HealComm and func ) then
 		local HealCommFunc = {}
 		local PlayerGUID = UnitGUID("player")
