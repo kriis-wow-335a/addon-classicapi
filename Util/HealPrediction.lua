@@ -28,8 +28,6 @@ function C_UNIT_HEAL_PREDICTION(self, func)
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealDelayed", "HealComm_HealStarted")
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealUpdated", "HealComm_HealStarted")
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealStopped", "HealComm_HealStarted")
-		--HealComm.RegisterCallback(HealCommFunc, "HealComm_ModifierChanged")
-		--HealComm.RegisterCallback(HealCommFunc, "HealComm_GUIDDisappeared", "HealComm_ModifierChanged")
 	end
 end
 
@@ -44,10 +42,6 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 		end
 
 		return HealComm:GetHealAmount(Unit, HealComm.CASTED_HEALS, GetTime() + 5, Healer)
-
-		-- OLD
-		-- return HealComm:GetCasterHealAmount(healer, HealComm.CASTED_HEALS, GetTime() + 5)
-		--return HealComm:GetHealAmount(Unit, HealComm.ALL_HEALS, GetTime() + 5)
 	end
 end
 
