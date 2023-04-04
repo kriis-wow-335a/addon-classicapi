@@ -5,7 +5,7 @@ local HealComm = LibStub:GetLibrary("LibHealComm-4.0", true)
 
 local HealCommIncoming = 3
 local HealCommEndTime
-function C_UNIT_HEAL_PREDICTION(func)
+function C_UNIT_HEAL_PREDICTION(self, func)
 	if ( HealComm and func ) then
 		local HealCommFunc = {}
 		local PlayerGUID = UnitGUID("player")
@@ -14,12 +14,12 @@ function C_UNIT_HEAL_PREDICTION(func)
 
 		function HealCommFunc:HealComm_HealStarted(Event, SrcGUID, SpellID, Type, EndTime, ...)
 			if ( SrcGUID == PlayerGUID and bitband(Type, HealComm.CASTED_HEALS) > 0 ) then
-				HealCommFunc:callback(nil, "UNIT_HEAL_PREDICTION", ...)
+				HealCommFunc:callback(self, "UNIT_HEAL_PREDICTION", ...)
 			end
 		end
 
 		function HealCommFunc:HealComm_ModifierChanged(Event, SrcGUID)
-			HealCommFunc:callback(nil, "UNIT_HEAL_PREDICTION", SrcGUID)
+			HealCommFunc:callback(self, "UNIT_HEAL_PREDICTION", SrcGUID)
 		end
 
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealStarted")
