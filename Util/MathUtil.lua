@@ -85,3 +85,14 @@ end
 function CalculateAngleBetween(x1, y1, x2, y2)
     return atan2(y2 - y1, x2 - x1);
 end
+
+function CreateCounter(initialCount)
+	local count = initialCount or 0;
+	local counter = function()
+		count = count + 1;
+		return count;
+	end;
+    return function()
+        return securecallfunction(counter);
+    end;
+end

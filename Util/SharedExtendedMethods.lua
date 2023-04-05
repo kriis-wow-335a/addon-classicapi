@@ -107,6 +107,7 @@ local function Method_SetSubTexCoord(self, left, right, top, bottom)
 end
 
 local function Method_SetPortrait(self, displayID)
+	-- We could use the setportait function here?
     local portrait = "Interface\\PORTRAITS\\Portrait_model_"..tonumber(displayID)
     self:SetTexture(portrait)
 end
@@ -244,7 +245,9 @@ end
 
 local function Method_CreateLine(self, ...)
 	-- self is a nineslice
-	return self:CreateTexture(...)
+	local Line = self:CreateTexture(...)
+	Line.IsLine = true
+	return Line
 end
 
 local function Method_IsRectValid(self, ...)
@@ -262,6 +265,8 @@ function Frame.__index:CreateMaskTexture( ... ) end -- TODO
 function Frame.__index:SetClipsChildren( ... ) end -- TODO
 function Frame.__index:SetPortraitZoom( ... ) end -- TODO
 function Frame.__index:IsRectValid( ... ) Method_IsRectValid(self, ...) end
+function Frame.__index:SetForbidden( ... )  end -- TODO
+function Frame.__index:IsForbidden( ... ) end -- TODO
 -- line
 function Frame.__index:CreateLine( ... ) return Method_CreateLine(self, ...) end -- TODO
 

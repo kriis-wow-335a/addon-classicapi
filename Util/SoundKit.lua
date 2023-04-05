@@ -1,1 +1,7 @@
 SOUNDKIT = SOUNDKIT or {}
+
+-- https://github.com/liquidbase/wowui-source/blob/master/SoundKitConstants.lua
+-- A lot of work...
+
+SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON = "igMainMenuOptionCheckBoxOn"
+SOUNDKIT.U_CHAT_SCROLL_BUTTON = "uChatScrollButton"
