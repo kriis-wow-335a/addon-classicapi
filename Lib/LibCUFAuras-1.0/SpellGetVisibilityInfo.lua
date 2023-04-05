@@ -65,32 +65,32 @@ local CLASS_AURAS = {
     --== PALADIN ==--
     -- Blessing of Kings
     [GetSpellInfo(20217)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
     -- Greater Blessing of Kings
     [GetSpellInfo(25898)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
     -- Blessing of Wisdom
     [GetSpellInfo(48936)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
     -- Greater Blessing of Wisdom
     [GetSpellInfo(48938)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
     -- Blessing of Might
     [GetSpellInfo(48932)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
     -- Greater Blessing of Might
     [GetSpellInfo(48934)] = {
-        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, true, false),
+        ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, false, PLAYER_CLASS == "PALADIN"),
     },
     -- Blessing of Sanctuary

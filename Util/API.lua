@@ -36,3 +36,35 @@ end
 function PassClickToParent(self, ...)
 	self:GetParent():Click(...)
 end
+
+--- WA TEST
+function UnitFullName(unitID)
+	return UnitName(unitID)
+end
+
+function GetSchoolString(arg)
+	-- Return name of spell school?
+	return "_UNKNOWN_"
+	--print(arg)
+	--SchoolStringTable[school]
+end
+
+function GetDifficultyInfo(id)
+	--return "0 Player (Heroic)", "party", false, false, false, false, nil
+end
+
+function GetItemSubClassInfo(classID, subClassID)
+
+end
+
+function HasOverrideActionBar()
+	return false
+end
+
+function HasVehicleActionBar()
+	return false -- just return if in vehicle?
+end
+
+function GetAddOnEnableState()
+	return 1
+end

@@ -6,14 +6,8 @@ local pairs   = pairs;
 local tinsert = table.insert;
 local tremove = table.remove;
 
-local UnitAura             = UnitAura;
-local UnitGUID             = UnitGUID;
-local UnitExists           = UnitExists;
 local CLASS_AURAS          = lib.CLASS_AURAS;
-local GetSpellInfo         = GetSpellInfo;
 local CanApplyAuras        = lib.UNIT_CAN_APPLY_AURAS[select(2, UnitClass("player"))];
-local GetNumRaidMembers    = GetNumRaidMembers;
-local UnitAffectingCombat  = UnitAffectingCombat;
 
 lib.CASHE = {};
 lib.callbacksUsed = {};
@@ -68,11 +62,9 @@ local function GetAuraPriority(name, spellId)
         return UnitAffectingCombat("player") and 1 or 2;
     end
 
-    if ( LOSS_OF_CONTROL_STORAGE ) then
-	    if ( LOSS_OF_CONTROL_STORAGE[spellId] ) then
-	        return LOSS_OF_CONTROL_STORAGE[spellId][2];
-	    end
-	end
+    if ( LOSS_OF_CONTROL_STORAGE[spellId] ) then
+        return LOSS_OF_CONTROL_STORAGE[spellId][2];
+    end
 
     if lib.HealingTakenEffect[spellId] then
         return 1;
@@ -108,7 +100,7 @@ function lib:AddAuraFromUnitID(index, filterType, dstGUID, ...)
         shouldConsolidate = shouldConsolidate,
         spellID = spellID,
         canApplyAura = canApplyAura,
-        isBossDebuff = false,
+        isBossDebuff = LOSS_OF_CONTROL_STORAGE[spellID],
     });
 
     table.sort(tracker, sortPriorFunc);

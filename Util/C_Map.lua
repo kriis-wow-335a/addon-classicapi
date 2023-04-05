@@ -24,3 +24,7 @@ function C_Map.IsWorldMap(uiMap)
 		end
 	end
 end
+
+function C_Map.GetBestMapForUnit()
+
+end

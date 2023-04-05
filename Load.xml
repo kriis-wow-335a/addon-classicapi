@@ -9,8 +9,12 @@
 	<Script file="Util\C_PartyInfo.lua" />
 	<Script file="Util\C_PvP.lua" />
 	<Script file="Util\C_Texture.lua" />
+	<Script file="Util\C_Talent.lua" />
+	<Script file="Util\C_VoiceChat.lua" />
 
 	<Script file="Util\API.lua" />
+	<Script file="Util\EnumUtil.lua" />
+	<Script file="Util\TableUtil.lua" />
 	<Script file="Util\MathUtil.lua" />
 	<Script file="Util\Atlas.lua" />
 	<Script file="Util\SharedExtendedMethods.lua" />
@@ -23,6 +27,7 @@
 	<Script file="Util\Aura.lua" />
 	<Script file="Util\NineSlice.lua" />
 	<Script file="Util\TextureUtil.lua" />
+	<Script file="Util\SmoothStatusBar.lua" />
 
 	<Script file="Util\SoundKit.lua" />
 

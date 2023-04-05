@@ -12,6 +12,7 @@ local StatusBar = getmetatable(CreateFrame("StatusBar"))
 local ScrollFrame = getmetatable(CreateFrame("ScrollFrame"))
 local CheckButton = getmetatable(CreateFrame("CheckButton"))
 local Cooldown = getmetatable(CreateFrame("Cooldown"))
+--local PlayerModel = getmetatable(CreateFrame("PlayerModel"))
 
 local FrameData = {
     CreateFrame("Frame"),
@@ -20,7 +21,8 @@ local FrameData = {
     CreateFrame("StatusBar"),
     CreateFrame("ScrollFrame"),
     CreateFrame("CheckButton"),
-    CreateFrame("Cooldown")
+    CreateFrame("Cooldown"),
+    --CreateFrame("PlayerModel"),
 }
 
 function InitSubFrame()
@@ -242,6 +244,11 @@ local function Method_RegisterUnitEvent(self, event, unit1, unit2)
 	end
 end
 
+local function Method_CreateLine(self, ...)
+	-- self is a nineslice
+	return self:CreateTexture(...)
+end
+
 -- Frame Method
 function Frame.__index:SetShown( ... ) Method_SetShown( self, ... ) end
 function Frame.__index:FixOpenPanel( ... ) Method_FixOpenPanel( self, ... ) end
@@ -251,6 +258,9 @@ function Frame.__index:SetIgnoreParentScale( ... ) end -- TODO
 function Frame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, ...) end
 function Frame.__index:CreateMaskTexture( ... ) end -- TODO
 function Frame.__index:SetClipsChildren( ... ) end -- TODO
+function Frame.__index:SetPortraitZoom( ... ) end -- TODO
+-- line
+function Frame.__index:CreateLine( ... ) return Method_CreateLine(self, ...) end -- TODO
 
 -- Button Method
 function Button.__index:SetShown( ... ) Method_SetShown( self, ... ) end
@@ -277,6 +287,14 @@ function Texture.__index:SetParentArray( arrayName, element, setInSelf ) Method_
 function Texture.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
 function Texture.__index:SetMask() end -- TODO
 function Texture.__index:GetNumMaskTextures() return 0 end -- TODO
+function Texture.__index:SetSnapToPixelGrid() end -- TODO
+function Texture.__index:SetTexelSnappingBias() end -- TODO
+function Texture.__index:SetColorTexture(...) self:SetVertexColor(...) end
+-- Line
+function Texture.__index:SetThickness( ... ) end -- TODO
+function Texture.__index:SetStartPoint( ... ) end -- TODO
+function Texture.__index:SetEndPoint( ... ) end -- TODO
+function Texture.__index:SetIgnoreParentAlpha( ... ) end -- TODO
 
 -- StatusBar Method
 function StatusBar.__index:SetShown( ... ) Method_SetShown( self, ... ) end
@@ -305,3 +323,10 @@ function CheckButton.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( se
 -- Cooldown Method
 function Cooldown.__index:Clear( ... ) self:SetCooldown(0, 0) end
 function Cooldown.__index:SetHideCountdownNumbers( ... ) end -- TODO
+function Cooldown.__index:SetDrawBling( ... ) end -- TODO
+function Cooldown.__index:SetDrawSwipe( ... ) end -- TODO
+function Cooldown.__index:Pause( ... ) end -- TODO
+function Cooldown.__index:Resume( ... ) end -- TODO
+
+-- PlayerModel Method
+-- ClearTransform
