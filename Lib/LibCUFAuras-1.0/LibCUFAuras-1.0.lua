@@ -62,9 +62,11 @@ local function GetAuraPriority(name, spellId)
         return UnitAffectingCombat("player") and 1 or 2;
     end
 
-    if ( LOSS_OF_CONTROL_STORAGE[spellId] ) then
-        return LOSS_OF_CONTROL_STORAGE[spellId][2];
-    end
+    if ( LOSS_OF_CONTROL_STORAGE ) then
+	    if ( LOSS_OF_CONTROL_STORAGE[spellId] ) then
+	        return LOSS_OF_CONTROL_STORAGE[spellId][2];
+	    end
+	end
 
     if lib.HealingTakenEffect[spellId] then
         return 1;
