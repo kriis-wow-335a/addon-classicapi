@@ -1,9 +1,12 @@
-local GetScreenWidth = GetScreenWidth
-local GetScreenHeight = GetScreenHeight
-
 local floor							= math.floor
 local mod							= mod
 local ceil							= math.ceil
+local _G = _G
+local UnitName = UnitName
+local GetAddOnInfo = GetAddOnInfo
+local pcall = pcall
+local __xpcall = xpcall
+local tostring = tostring
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
 	if not Self.frame then
@@ -58,13 +61,32 @@ function GetItemSubClassInfo(classID, subClassID)
 end
 
 function HasOverrideActionBar()
-	return false
+	return _G.BonusActionBarFrame:IsShown()
 end
 
 function HasVehicleActionBar()
-	return false -- just return if in vehicle?
+	return _G.VehicleMenuBar:IsShown()
 end
 
-function GetAddOnEnableState()
-	return 1
+function GetAddOnEnableState(character, addon)
+	local name, _, _, enabled = GetAddOnInfo(addon)
+	return ( name and enabled ) and 2 or 0
+end
+
+function xpcall(Called, Erro, ...)
+	-- Weakaura uses this a lot. It doesnt handle self.X function correctly on 3.3.5, so we emulate it.
+	local Success, a, b, c, d, e, f = pcall(Called, ...)
+	-- We really need a better way to pass the returns...
+	-- Could do a loop, slap them in an array and then do what we want.
+	-- But array size causes some memory problems when this is called every 0.1 seconds.
+
+	if ( not Success and Erro ) then
+		Erro(tostring(a))
+	end
+
+	return Success, a, b, c, d, e, f
+end
+
+function _xpcall(...)
+	__xpcall(...) -- original
 end

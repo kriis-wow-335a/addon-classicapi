@@ -12,7 +12,7 @@ local StatusBar = getmetatable(CreateFrame("StatusBar"))
 local ScrollFrame = getmetatable(CreateFrame("ScrollFrame"))
 local CheckButton = getmetatable(CreateFrame("CheckButton"))
 local Cooldown = getmetatable(CreateFrame("Cooldown"))
---local PlayerModel = getmetatable(CreateFrame("PlayerModel"))
+local PlayerModel = getmetatable(CreateFrame("PlayerModel"))
 
 local FrameData = {
     CreateFrame("Frame"),
@@ -21,8 +21,6 @@ local FrameData = {
     CreateFrame("StatusBar"),
     CreateFrame("ScrollFrame"),
     CreateFrame("CheckButton"),
-    CreateFrame("Cooldown"),
-    --CreateFrame("PlayerModel"),
 }
 
 function InitSubFrame()
@@ -249,6 +247,10 @@ local function Method_CreateLine(self, ...)
 	return self:CreateTexture(...)
 end
 
+local function Method_IsRectValid(self, ...)
+	return true
+end
+
 -- Frame Method
 function Frame.__index:SetShown( ... ) Method_SetShown( self, ... ) end
 function Frame.__index:FixOpenPanel( ... ) Method_FixOpenPanel( self, ... ) end
@@ -259,6 +261,7 @@ function Frame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, .
 function Frame.__index:CreateMaskTexture( ... ) end -- TODO
 function Frame.__index:SetClipsChildren( ... ) end -- TODO
 function Frame.__index:SetPortraitZoom( ... ) end -- TODO
+function Frame.__index:IsRectValid( ... ) Method_IsRectValid(self, ...) end
 -- line
 function Frame.__index:CreateLine( ... ) return Method_CreateLine(self, ...) end -- TODO
 
@@ -329,4 +332,5 @@ function Cooldown.__index:Pause( ... ) end -- TODO
 function Cooldown.__index:Resume( ... ) end -- TODO
 
 -- PlayerModel Method
--- ClearTransform
+function PlayerModel.__index:ClearTransform( ... ) end -- TODO
+function PlayerModel.__index:SetPortraitZoom( ... ) end -- TODO: just make it zoom into parent, use code from WA to calc

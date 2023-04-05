@@ -1,4 +1,4 @@
-EnumUtil = or EnumUtil or {};
+EnumUtil = EnumUtil or {};
 
 local tInvert = tInvert
 local tContains = tContains

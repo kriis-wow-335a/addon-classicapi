@@ -33,6 +33,9 @@ end
 end
 
 function C_GetSpellInfo(spell)
-	local name, rank, icon, cost, isFunnel, powerType, castTime, minRange, maxRange = GetSpellInfo(spell)
+	local name, rank, icon, cost, isFunnel, powerType, castTime, minRange, maxRange
+	if ( spell ) then
+		name, rank, icon, cost, isFunnel, powerType, castTime, minRange, maxRange = GetSpellInfo(spell)
+	end
 	return name, rank, icon, castTime, minRange, maxRange
 end
