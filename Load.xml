@@ -33,6 +33,7 @@
 	<Script file="Util\SmoothStatusBar.lua" />
 	<Script file="Util\CallbackRegistry.lua" />
 	<Script file="Util\GlobalCallbackRegistry.lua" />
+	<Script file="Util\SpellUtil.lua" />
 
 	<Script file="Util\HealPrediction.lua" />
 	<Script file="Util\Cooldown.lua" />
