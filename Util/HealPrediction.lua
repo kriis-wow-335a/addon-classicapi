@@ -16,12 +16,12 @@ function C_UNIT_HEAL_PREDICTION(self, func)
 
 		function HealCommFunc:HealComm_HealStarted(Event, SrcGUID, SpellID, Type, EndTime, ...)
 			if ( SrcGUID == PlayerGUID and bitband(Type, HealComm.CASTED_HEALS) > 0 ) then
-				HealCommFunc:callback(self, UHP, ...)
+				HealCommFunc:callback(UHP, nil, ...)
 			end
 		end
 
 		function HealCommFunc:HealComm_ModifierChanged(Event, SrcGUID)
-			HealCommFunc:callback(self, UHP, SrcGUID)
+			HealCommFunc:callback(UHP, nil, SrcGUID)
 		end
 
 		HealComm.RegisterCallback(HealCommFunc, "HealComm_HealStarted")
