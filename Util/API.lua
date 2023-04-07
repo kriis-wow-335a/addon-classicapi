@@ -42,39 +42,6 @@ function PassClickToParent(self, ...)
 	self:GetParent():Click(...)
 end
 
---- WA TEST
-function UnitFullName(unitID)
-	return UnitName(unitID)
-end
-
-function GetSchoolString(arg)
-	-- Return name of spell school?
-	return "_UNKNOWN_"
-	--print(arg)
-	--SchoolStringTable[school]
-end
-
-function GetDifficultyInfo(id)
-	--return "0 Player (Heroic)", "party", false, false, false, false, nil
-end
-
-function GetItemSubClassInfo(classID, subClassID)
-
-end
-
-function HasOverrideActionBar()
-	return _G.BonusActionBarFrame:IsShown()
-end
-
-function HasVehicleActionBar()
-	return _G.VehicleMenuBar:IsShown()
-end
-
-function GetAddOnEnableState(character, addon)
-	local name, _, _, enabled = GetAddOnInfo(addon)
-	return ( name and enabled ) and 2 or 0
-end
-
 function xpcall(Called, Erro, ...)
 	-- Weakaura uses this a lot. It doesnt handle self.X function correctly on 3.3.5, so we emulate it.
 	local Success, a, b, c, d, e, f = pcall(Called, ...)
@@ -92,3 +59,39 @@ end
 function _xpcall(...)
 	__xpcall(...) -- original
 end
+
+function GetAddOnEnableState(character, addon)
+	local name, _, _, enabled = GetAddOnInfo(addon)
+	return ( name and enabled ) and 2 or 0
+end
+
+function HasOverrideActionBar()
+	return _G.BonusActionBarFrame:IsShown()
+end
+
+function HasVehicleActionBar()
+	return _G.VehicleMenuBar:IsShown()
+end
+
+function UnitFullName(unitID)
+	local name, realm = UnitName(unit)
+	local namerealm = realm and realm ~= "" and name .. "-" .. realm or name
+	return namerealm
+end
+
+--- WA TEST
+function GetSchoolString(arg)
+	-- Return name of spell school?
+	return "_UNKNOWN_"
+	--print(arg)
+	--SchoolStringTable[school]
+end
+
+function GetDifficultyInfo(id)
+	--return "0 Player (Heroic)", "party", false, false, false, false, nil
+end
+
+function GetItemSubClassInfo(classID, subClassID)
+
+end
+
