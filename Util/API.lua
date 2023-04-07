@@ -73,12 +73,6 @@ function HasVehicleActionBar()
 	return _G.VehicleMenuBar:IsShown()
 end
 
-function UnitFullName(unitID)
-	local name, realm = UnitName(unit)
-	local namerealm = realm and realm ~= "" and name .. "-" .. realm or name
-	return namerealm
-end
-
 --- WA TEST
 function GetSchoolString(arg)
 	-- Return name of spell school?

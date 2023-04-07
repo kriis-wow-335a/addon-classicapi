@@ -69,3 +69,9 @@ function C_UnitChannelInfo(Unit)
 
 	return name, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellId
 end
+
+function UnitFullName(unitID)
+	local name, realm = UnitName(unit)
+	local namerealm = realm and realm ~= "" and name .. "-" .. realm or name
+	return namerealm
+end
