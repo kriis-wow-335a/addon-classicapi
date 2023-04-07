@@ -94,7 +94,7 @@ local CLASS_AURAS = {
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, false, PLAYER_CLASS == "PALADIN"),
     },
     -- Blessing of Sanctuary
-    [GetSpellInfo(20911)] = {
+    --[[[GetSpellInfo(20911)] = {
         ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
     },
@@ -102,7 +102,7 @@ local CLASS_AURAS = {
     [GetSpellInfo(25899)] = {
         ["RAID_INCOMBAT"]    = SetRaidCombatInfo(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetRaidCombatInfo(true, true, PLAYER_CLASS == "PALADIN"),
-    },
+    },]]
 
     --== DRUID ==--
     -- Mark of the Wild

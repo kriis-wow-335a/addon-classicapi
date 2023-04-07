@@ -1786,6 +1786,8 @@ function HealComm:ZONE_CHANGED_NEW_AREA()
 	if( type ~= instanceType ) then
 		instanceType = type
 
+		guidToUnit[playerGUID] = "player" -- Tsoukie: Fix warmane dungeon finder.
+
 		updateDistributionChannel()
 		clearPendingHeals()
 		twipe(activeHots)
