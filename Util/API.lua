@@ -9,6 +9,8 @@ local __xpcall = xpcall
 local tostring = tostring
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
+	local Throt = Throt or Self.throttle or 0.1
+
 	if not Self.frame then
 		Self.frame = 1
 		Self.Throt = Throt
