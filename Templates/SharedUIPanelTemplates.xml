@@ -304,7 +304,7 @@
     <NormalFont style="GameFontHighlightSmall" />
     <HighlightFont style="GameFontHighlightSmall" />
     <DisabledFont style="GameFontDisableSmall" />
-    <HighlightTexture file="Interface\AddOns\CompactRaidFrame\Media\Buttons\UI-Silver-Button-Highlight" alphaMode="ADD">
+    <HighlightTexture file="Interface\Buttons\UI-Silver-Button-Highlight" alphaMode="ADD">
       <TexCoords left="0" right="1.0" top="0.03" bottom="0.7175" />
     </HighlightTexture>
   </Button>

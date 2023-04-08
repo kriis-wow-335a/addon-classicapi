@@ -12,6 +12,13 @@ local UnitIsEnemy = UnitIsEnemy
 local GetRealNumRaidMembers = GetRealNumRaidMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local UnitName = UnitName
+local PromoteToAssistant = PromoteToAssistant
+local DemoteAssistant = DemoteAssistant
+local NewTicker = C_Timer.NewTicker
+
+function IsRaidMarkerActive(index)
+    return false;
+end
 
 function GetDisplayedAllyFrames()
 end
@@ -82,13 +89,42 @@ end
 
 function UnitIsGroupAssistant(unit)
 	local isAssistant = false
-	if ( not IsInRaid() ) then
-		isAssistant = false
-	else
+	if ( IsInRaid() ) then
 		-- UnitIsRaidOfficer return correctly also for party
 		isAssistant = UnitIsRaidOfficer(unit) and not UnitIsGroupLeader(unit)
 	end
 	return isAssistant
+end
+
+local isAllAssistant = false
+function IsEveryoneAssistant()
+	return isAllAssistant
+end
+
+local assistantTicker
+function SetEveryoneIsAssistant(enable)
+	local numMembers = GetRealNumRaidMembers()
+
+	if ( numMembers > 0 ) then
+		if ( assistantTicker ) then
+			assistantTicker:Cancel()
+			assistantTicker = nil
+		end
+
+		local index = 1
+		local func = function()
+			local unit = "raid"..index
+			if ( IsEveryoneAssistant() ) then
+				PromoteToAssistant(unit)
+			else
+				DemoteAssistant(unit)
+			end
+			index = index + 1
+		end
+
+		isAllAssistant = enable
+		assistantTicker = NewTicker(0.15, func, numMembers)
+	end
 end
 
 function CanBeRaidTarget(unit)

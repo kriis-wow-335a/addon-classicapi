@@ -23,7 +23,7 @@ ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerBottomLeft"] =
 	0.394531,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerBottomRight"] =
 {
@@ -35,7 +35,7 @@ ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerBottomRight"] =
 	0.527344,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerTopLeft"] =
 {
@@ -47,7 +47,7 @@ ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerTopLeft"] =
 	0.660156,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerTopRight"] =
 {
@@ -59,7 +59,7 @@ ATLAS_INFO_STORAGE["UI-Frame-DiamondMetal-CornerTopRight"] =
 	0.792969,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 ATLAS_INFO_STORAGE["_UI-Frame-DiamondMetal-EdgeBottom"] =
 {
@@ -71,7 +71,7 @@ ATLAS_INFO_STORAGE["_UI-Frame-DiamondMetal-EdgeBottom"] =
 	0.128906,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 ATLAS_INFO_STORAGE["_UI-Frame-DiamondMetal-EdgeTop"] =
 {
@@ -83,7 +83,7 @@ ATLAS_INFO_STORAGE["_UI-Frame-DiamondMetal-EdgeTop"] =
 	0.261719,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetal"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetal"
 };
 
 ATLAS_INFO_STORAGE["!UI-Frame-DiamondMetal-EdgeLeft"] =
@@ -96,7 +96,7 @@ ATLAS_INFO_STORAGE["!UI-Frame-DiamondMetal-EdgeLeft"] =
 	1,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetalVertical"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetalVertical"
 };
 ATLAS_INFO_STORAGE["!UI-Frame-DiamondMetal-EdgeRight"] =
 {
@@ -108,7 +108,7 @@ ATLAS_INFO_STORAGE["!UI-Frame-DiamondMetal-EdgeRight"] =
 	1,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\FrameGeneral\\UIFrameDiamondMetalVertical"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\FrameGeneral\\UIFrameDiamondMetalVertical"
 };
 
 ATLAS_INFO_STORAGE["Raid-Icon-SummonAccepted"] =
@@ -121,7 +121,7 @@ ATLAS_INFO_STORAGE["Raid-Icon-SummonAccepted"] =
 	0.515625,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\RaidFrame\\RaidFrameSummon"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\RaidFrame\\RaidFrameSummon"
 };
 ATLAS_INFO_STORAGE["Raid-Icon-SummonDeclined"] =
 {
@@ -133,7 +133,7 @@ ATLAS_INFO_STORAGE["Raid-Icon-SummonDeclined"] =
 	0.515625,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\RaidFrame\\RaidFrameSummon"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\RaidFrame\\RaidFrameSummon"
 };
 ATLAS_INFO_STORAGE["Raid-Icon-SummonPending"] =
 {
@@ -145,5 +145,5 @@ ATLAS_INFO_STORAGE["Raid-Icon-SummonPending"] =
 	0.515625,
 	false,
 	false,
-	"Interface\\AddOns\\CompactRaidFrame\\Media\\RaidFrame\\RaidFrameSummon"
+	"Interface\\AddOns\\!!!ClassicAPI\\Texture\\RaidFrame\\RaidFrameSummon"
 };

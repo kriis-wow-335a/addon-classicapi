@@ -2,8 +2,6 @@ local IsInRaid = IsInRaid
 local SendChatMessage = SendChatMessage
 local strformat = string.format
 local NewTicker = C_Timer.NewTicker
-local PromoteToAssistant = PromoteToAssistant
-local DemoteAssistant = DemoteAssistant
 
 C_PartyInfo = C_PartyInfo or {}
 
@@ -27,33 +25,4 @@ C_PartyInfo.DoCountdown = function(count)
 	end
 
 	countdownTicker = NewTicker(1, func, count + 1)
-end
-
-local isAllAssistant = false
-function IsEveryoneAssistant()
-	return isAllAssistant
-end
-
-local assistantTicker
-function SetEveryoneIsAssistant(enable)
-	if ( assistantTicker ) then
-		assistantTicker:Cancel()
-		assistantTicker = nil
-	end
-
-	local index = 1
-	local numMembers = GetRealNumRaidMembers()
-
-	local func = function()
-		local unit = "raid"..index
-		if ( IsEveryoneAssistant() ) then
-			PromoteToAssistant(unit)
-		else
-			DemoteAssistant(unit)
-		end
-		index = index + 1
-	end
-
-	isAllAssistant = enable
-	assistantTicker = NewTicker(0.15, func, numMembers)
 end

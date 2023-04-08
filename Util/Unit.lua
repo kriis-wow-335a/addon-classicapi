@@ -55,7 +55,7 @@ function UnitShouldDisplayName(unitToken)
 end
 
 function UnitNameplateShowsWidgetsOnly(unitToken)
-	return true
+	return false
 end
 
 function C_UnitCastingInfo(Unit)
