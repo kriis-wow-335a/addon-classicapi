@@ -279,6 +279,8 @@ function Button.__index:SetNormalAtlas( atlasName, useAtlasSize, filterMode ) Me
 function Button.__index:SetPushedAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetPushedTexture(), atlasName, useAtlasSize, filterMode )  end
 function Button.__index:SetDisabledAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetDisabledTexture(), atlasName, useAtlasSize, filterMode )  end
 function Button.__index:SetHighlightAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetHighlightTexture(), atlasName, useAtlasSize, filterMode )  end
+function Button.__index:SetForbidden( ... )  end -- TODO
+function Button.__index:IsForbidden( ... ) end -- TODO
 
 -- Slider Method
 function Slider.__index:SetShown( ... ) Method_SetShown( self, ... ) end
