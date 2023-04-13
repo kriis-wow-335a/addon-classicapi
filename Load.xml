@@ -22,6 +22,7 @@
 	<Script file="Util\C_Talent.lua" />
 	<Script file="Util\C_VoiceChat.lua" />
 	<Script file="Util\C_NamePlate.lua" />
+	<Script file="Util\C_GossipInfo.lua" />
 
 	<Script file="Util\API.lua" />
 	<Script file="Util\TableUtil.lua" />

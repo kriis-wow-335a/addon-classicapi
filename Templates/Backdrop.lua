@@ -1,3 +1,5 @@
+BackdropTemplateMixin = BackdropTemplateMixin or {}
+
 BACKDROP_TOOLTIP_8_8_1111 = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -153,8 +155,6 @@ BACKDROP_TEXT_PANEL_0_16 = {
     tileEdge = true,
     edgeSize = 16,
 };
-
-BackdropTemplateMixin = { };
 
 local coordStart = 0.0625;
 local coordEnd = 1 - coordStart;
