@@ -14,7 +14,7 @@ if not C_Timer or C_Timer._version ~= 2 then
 	}
 
 	local waitTable = {}
-	local waitFrame = TimerFrame or CreateFrame("Frame", "TimerFrame", UIParent)
+	local waitFrame = TimerFrame or CreateFrame("Frame", "TimerFrame")
 	waitFrame:SetScript("OnUpdate", function(self, elapsed)
 		local total = #waitTable
 		local i = 1
