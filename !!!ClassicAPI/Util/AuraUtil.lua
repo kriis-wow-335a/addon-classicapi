@@ -1,4 +1,5 @@
-AuraUtil = {};
+AuraUtil = AuraUtil or {}
+
 local function FindAuraRecurse(predicate, unit, filter, auraIndex, predicateArg1, predicateArg2, predicateArg3, ...)
     if ... == nil then
         return nil; -- Not found

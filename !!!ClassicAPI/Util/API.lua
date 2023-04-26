@@ -50,8 +50,11 @@ function GetTexCoordsForRoleSmallCircle(role)
     end
 end
 
-function PassClickToParent(self, ...)
-	self:GetParent():Click(...)
+function PassClickToParent(Self, ...)
+	local Parent = Self:GetParent()
+	if ( Parent.OnClick ) then
+		Parent:GetScript("OnClick")(Parent, ...)
+	end
 end
 
 function xpcall(Called, Erro, ...)

@@ -7,8 +7,7 @@ Backports new and missing functions/textures/addons directly from Classic to 3.3
 **Game Version(s) Supported:** 3.3.5
 
 # Install
-1. Download the latest version [here](https://gitlab.com/Tsoukie/classicapi/-/archive/main/classicapi-main.zip).
+1. Download the latest version [here](https://gitlab.com/Tsoukie/classicapi/-/releases).
 2. Extract files within the compressed .ZIP file.
-3. Rename extracted folder to "!!!ClassicAPI".
-4. Move renamed folder to your Interface\AddOns\ folder.
-5. Reload game.
+3. Move "!!!ClassicAPI" folder to your Interface\AddOns\ folder.
+4. Relaunch game.
