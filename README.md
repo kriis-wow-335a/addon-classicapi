@@ -5,7 +5,7 @@
 
 ### ⚠ Note: Still in early development and many features will be missing.
 ### 📥 [Installation](#-installation-1)
-### 📋 [Report Issue](/-/issues)
+### 📋 [Report Issue](https://gitlab.com/Tsoukie/classicapi/-/issues)
 ### 💬 [FAQ](#-faq-1)
 ### ❤️ [Credits](#%EF%B8%8F-credits-1)
 
@@ -13,7 +13,7 @@
 # 📥 Installation
 
 1. Download Latest Release `[.zip, .gz, ...]`:
-    - [`📥 ️ClassicAPI`](/-/releases)
+    - [`📥 ️ClassicAPI`](https://gitlab.com/Tsoukie/classicapi/-/releases)
 2. Extract the downloaded compressed file _(eg. Right-Click -> Extract-All)_.
 3. Navigate within extracted folder(s) looking for the following: `!!!ClassicAPI`.
 4. Move folder(s) named `!!!ClassicAPI` to your `Interface\AddOns\` folder.
@@ -31,7 +31,7 @@
 - **X and Y doesn't work!**
 This is still _very_ much a work in progress. Of course features will be missing and things won't work flawlessly. It's still early in developement and I have a lot planned in the future.
 
-- **I found a bug!** Please 📋 [report the issue](/-/issues) with as much detail as possible.
+- **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/classicapi/-/issues) with as much detail as possible.
 
 <!-- blank line -->
 <br>
