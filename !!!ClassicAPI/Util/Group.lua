@@ -17,10 +17,21 @@ local DemoteAssistant = DemoteAssistant
 local NewTicker = C_Timer.NewTicker
 
 function IsRaidMarkerActive(index)
-    return false;
+    return false
 end
 
 function GetDisplayedAllyFrames()
+	local useCompact = CUF_CVar and CUF_CVar:GetCVarBool("useCompactPartyFrames")
+
+	if ( IsActiveBattlefieldArena() and not useCompact ) then
+		return "party"
+	elseif ( IsInGroup() and ( IsInRaid() or useCompact ) ) then
+		return "raid"
+	elseif ( IsInGroup() ) then
+		return "party"
+	else
+		return nil
+	end
 end
 
 local function HidePartyFrame()
@@ -47,6 +58,7 @@ function RaidOptionsFrame_UpdatePartyFrames()
 	if ( InCombatLockdown() ) then
 		return
 	end
+
 	if ( GetDisplayedAllyFrames() ~= "party" ) then
 		HidePartyFrame()
 	else
