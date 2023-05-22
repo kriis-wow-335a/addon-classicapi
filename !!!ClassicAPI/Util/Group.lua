@@ -1,8 +1,5 @@
-local PartyMemberFrame_OnLoad = PartyMemberFrame_OnLoad
-local InCombatLockdown = InCombatLockdown
 local GetNumRaidMembers = GetNumRaidMembers
 local GetNumPartyMembers = GetNumPartyMembers
-local UpdatePartyMemberBackground = UpdatePartyMemberBackground
 local GetPartyLeaderIndex = GetPartyLeaderIndex
 local UnitIsRaidOfficer = UnitIsRaidOfficer
 local UnitExists = UnitExists
@@ -21,51 +18,6 @@ function IsRaidMarkerActive(index)
 end
 
 function GetDisplayedAllyFrames()
-	local useCompact = CUF_CVar and CUF_CVar:GetCVarBool("useCompactPartyFrames")
-
-	if ( IsActiveBattlefieldArena() and not useCompact ) then
-		return "party"
-	elseif ( IsInGroup() and ( IsInRaid() or useCompact ) ) then
-		return "raid"
-	elseif ( IsInGroup() ) then
-		return "party"
-	else
-		return nil
-	end
-end
-
-local function HidePartyFrame()
-	for i=1, MAX_PARTY_MEMBERS, 1 do
-		local Frame = _G["PartyMemberFrame"..i]
-		Frame:SetAlpha(0)
-		Frame:Hide()
-		Frame:UnregisterAllEvents()
-	end
-end
-
-local function ShowPartyFrame()
-	for i=1, MAX_PARTY_MEMBERS, 1 do
-		if ( GetPartyMember(i) ) then
-			local Frame = _G["PartyMemberFrame"..i]
-			Frame:SetAlpha(1)
-			Frame:Show()
-			PartyMemberFrame_OnLoad(Frame)
-		end
-	end
-end
-
-function RaidOptionsFrame_UpdatePartyFrames()
-	if ( InCombatLockdown() ) then
-		return
-	end
-
-	if ( GetDisplayedAllyFrames() ~= "party" ) then
-		HidePartyFrame()
-	else
-		HidePartyFrame()
-		ShowPartyFrame()
-	end
-	UpdatePartyMemberBackground()
 end
 
 function IsInGroup()
