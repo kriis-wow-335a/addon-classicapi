@@ -43,7 +43,7 @@ function SpellMixin:GetSpellName()
 end
 
 function SpellMixin:GetSpellTexture()
-	return (GetSpellTexture(self:GetSpellID()))
+	return (C_GetSpellTexture(self:GetSpellID()))
 end
 
 function SpellMixin:GetSpellSubtext()
