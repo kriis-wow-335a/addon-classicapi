@@ -1,6 +1,6 @@
 local lib, version = LibStub("LibCUFAuras-1.0");
 if ( not lib ) then error("not found LibCUFAuras-1.0") end
-if ( version > 1 ) then return end
+if ( version > 2 ) then return end
 
 lib.HealingTakenEffect = {
     [6136]  = "Окоченение",

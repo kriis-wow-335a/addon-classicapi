@@ -1,4 +1,4 @@
-local MAJOR, MINOR = "LibCUFAuras-1.0", 1;
+local MAJOR, MINOR = "LibCUFAuras-1.0", 2;
 if ( not LibStub ) then error(MAJOR .. " requires LibStub") return end
 
 local lib = LibStub:NewLibrary(MAJOR, MINOR);

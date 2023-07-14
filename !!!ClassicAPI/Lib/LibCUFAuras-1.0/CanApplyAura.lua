@@ -1,6 +1,6 @@
 local lib, version = LibStub("LibCUFAuras-1.0");
 if ( not lib ) then error("not found LibCUFAuras-1.0") end
-if ( version > 1 ) then return end
+if ( version > 2 ) then return end
 
 local companion        = "MOUNT";
 local UnitClass        = UnitClass;
@@ -24,6 +24,8 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(48266)] = SetAuraInfo(true, true),  -- Blood Presence
             [GetSpellInfo(45529)] = SetAuraInfo(true, true),  -- Blood Tap
             [GetSpellInfo(49016)] = SetAuraInfo(true, false), -- Hysteria
+            [GetSpellInfo(57330)] = SetAuraInfo(true, false), -- Horn of Winter
+            [GetSpellInfo(49028)] = SetAuraInfo(true, false), -- Dancing Rune Weapon
         },
     ["DRUID"] =
         {
@@ -48,6 +50,8 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(3045)]  = SetAuraInfo(true, true),  -- Rapid Fire
             [GetSpellInfo(53480)] = SetAuraInfo(true, false), -- Roar of Sacrifice
             [GetSpellInfo(53271)] = SetAuraInfo(true, false), -- Master's Call
+            [GetSpellInfo(19506)] = SetAuraInfo(true, false), -- Trueshot Aura
+            [GetSpellInfo(53476)] = SetAuraInfo(true, false), -- Intervene
         },
     ["MAGE"] =
         {
@@ -79,11 +83,10 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(53601)] = SetAuraInfo(true, false), -- Sacred Shield
             [GetSpellInfo(53563)] = SetAuraInfo(true, false), -- Beacon of Light
             [GetSpellInfo(6940)]  = SetAuraInfo(true, false), -- Hand of Sacrifice
-            [GetSpellInfo(64205)] = SetAuraInfo(true, true),  -- Divine Sacrifice
+            [GetSpellInfo(64205)] = SetAuraInfo(true, false),  -- Divine Sacrifice
             [GetSpellInfo(31821)] = SetAuraInfo(true, true),  -- Aura Mastery
             [GetSpellInfo(642)]   = SetAuraInfo(true, true),  -- Divine Shield
             [GetSpellInfo(1022)]  = SetAuraInfo(true, false), -- Hand of Protection
-            [GetSpellInfo(10278)] = SetAuraInfo(true, false), -- Hand of Protection
             [GetSpellInfo(1044)]  = SetAuraInfo(true, false), -- Hand of Freedom
             [GetSpellInfo(54428)] = SetAuraInfo(true, true),  -- Divine Plea
             [GetSpellInfo(20217)] = SetAuraInfo(true, false), -- Blessing of Kings
@@ -94,7 +97,6 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(48934)] = SetAuraInfo(true, false), -- Greater Blessing of Might
             [GetSpellInfo(25899)] = SetAuraInfo(true, false), -- Greater Blessing of Sanctuary
             [GetSpellInfo(20911)] = SetAuraInfo(true, false), -- Blessing of Sanctuary
-            [GetSpellInfo(70940)] = SetAuraInfo(true, false), -- Divine Guardian
             [GetSpellInfo(48952)] = SetAuraInfo(true, true),  -- Holy Shield
             [GetSpellInfo(48942)] = SetAuraInfo(true, true),  -- Devotion Aura
             [GetSpellInfo(54043)] = SetAuraInfo(true, true),  -- Retribution Aura
@@ -121,17 +123,16 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(48169)] = SetAuraInfo(true, false), -- Shadow Protection
             [GetSpellInfo(48170)] = SetAuraInfo(true, false), -- Prayer of Shadow Protection
             [GetSpellInfo(72418)] = SetAuraInfo(true, true),  -- Chilling Knowledge
-            [GetSpellInfo(47930)] = SetAuraInfo(true, false), -- Grace
-            [GetSpellInfo(10060)] = SetAuraInfo(true, true),  -- Power Infusion
+            [GetSpellInfo(47930)] = SetAuraInfo(false, false), -- Grace
+            [GetSpellInfo(10060)] = SetAuraInfo(true, false),  -- Power Infusion
             [GetSpellInfo(586)]   = SetAuraInfo(true, true),  -- Fade
             [GetSpellInfo(48168)] = SetAuraInfo(true, true),  -- Inner Fire
             [GetSpellInfo(14751)] = SetAuraInfo(true, true),  -- Inner Focus
-            [GetSpellInfo(6346)]  = SetAuraInfo(true, true),  -- Fear Ward
+            [GetSpellInfo(6346)]  = SetAuraInfo(true, false),  -- Fear Ward
             [GetSpellInfo(64901)] = SetAuraInfo(true, false), -- Hymn of Hope
-            [GetSpellInfo(64904)] = SetAuraInfo(true, true),  -- Hymn of Hope
             [GetSpellInfo(1706)]  = SetAuraInfo(true, false), -- Levitate
-            [GetSpellInfo(64843)] = SetAuraInfo(true, false), -- Divine Hymn
-            [GetSpellInfo(59891)] = SetAuraInfo(true, true),  -- Borrowed Time
+            [GetSpellInfo(64843)] = SetAuraInfo(false, false), -- Divine Hymn
+            [GetSpellInfo(59891)] = SetAuraInfo(false, false),  -- Borrowed Time
             [GetSpellInfo(552)]   = SetAuraInfo(true, false), -- Abolish Disease
             [GetSpellInfo(15473)] = SetAuraInfo(true, true),  -- Shadowform
             [GetSpellInfo(15286)] = SetAuraInfo(true, true),  -- Vampiric Embrace
@@ -143,7 +144,7 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(27827)] = SetAuraInfo(true, true),  -- Spirit of Redemption
             [GetSpellInfo(63734)] = SetAuraInfo(true, true),  -- Serendipity
             [GetSpellInfo(65081)] = SetAuraInfo(true, false), -- Body and Soul
-            [GetSpellInfo(63944)] = SetAuraInfo(true, false), -- Renewed Hope
+            [GetSpellInfo(63944)] = SetAuraInfo(false, false), -- Renewed Hope
         },
     ["ROGUE"] =
         {
@@ -162,13 +163,19 @@ local UNIT_CAN_APPLY_AURAS = {
     ["SHAMAN"] =
         {
             [GetSpellInfo(49284)] = SetAuraInfo(true, false), -- Earth Shield
-            [GetSpellInfo(8515)]  = SetAuraInfo(true, false), -- Windfury Totem
-            [GetSpellInfo(8177)]  = SetAuraInfo(true, false), -- Grounding Totem
+            [GetSpellInfo(8515)]  = SetAuraInfo(false, false), -- Windfury Totem
+            [GetSpellInfo(8178)]  = SetAuraInfo(true, false), -- Grounding Totem
             [GetSpellInfo(32182)] = SetAuraInfo(true, false), -- Heroism
             [GetSpellInfo(2825)]  = SetAuraInfo(true, false), -- Bloodlust
             [GetSpellInfo(61301)] = SetAuraInfo(true, false), -- Riptide
         },
-    ["WARLOCK"] = {    },
+    ["WARLOCK"] =
+    	{
+    		[GetSpellInfo(2947)] = SetAuraInfo(true, false), -- Fire Shield
+    		[GetSpellInfo(132)] = SetAuraInfo(true, false), -- Detect Invisibility
+    		[GetSpellInfo(19028)] = SetAuraInfo(true, false), -- Soul Link
+    		[GetSpellInfo(54424)] = SetAuraInfo(true, false), -- Fel Intelligence
+    	},
     ["WARRIOR"] =
         {
             [GetSpellInfo(2687)]  = SetAuraInfo(true, true),  -- Bloodrage
