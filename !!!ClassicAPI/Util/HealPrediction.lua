@@ -5,6 +5,9 @@ local HealComm = LibStub:GetLibrary("LibHealComm-4.0", true)
 local HealCommIncoming = 3
 local HealCommEndTime
 
+local LibAbsorb
+local LibResComm
+
 local UHP = "UNIT_HEAL_PREDICTION"
 
 function C_UNIT_HEAL_PREDICTION(self, func)
@@ -45,17 +48,24 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 	end
 end
 
-function UnitGetTotalAbsorbs(unit)
-	return 0
+function UnitGetTotalAbsorbs(Unit)
+	if ( Unit ) then
+		if ( LibAbsorb == nil ) then
+			LibAbsorb = LibStub:GetLibrary("SpecializedAbsorbs-1.0", true) or false
+		end
+		return (LibAbsorb) and LibAbsorb.UnitTotal(UnitGUID(Unit)) or 0
+	end
 end
 
 function UnitGetTotalHealAbsorbs(unit)
 	return 0
 end
 
-local LibResComm = LibStub:GetLibrary("LibResComm-1.0", true)
-function UnitHasIncomingResurrection(unit)
-	if ( unit and LibResComm ) then
-		return LibResComm:IsUnitBeingRessed(UnitName(unit))
+function UnitHasIncomingResurrection(Unit)
+	if ( Unit ) then
+		if ( LibResComm == nil ) then
+			LibResComm = LibStub:GetLibrary("LibResComm-1.0", true) or false
+		end
+		return (LibResComm) and LibResComm:IsUnitBeingRessed(UnitName(Unit)) or nil
 	end
 end

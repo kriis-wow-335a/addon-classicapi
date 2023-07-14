@@ -7,7 +7,4 @@
 	<Include file="Backdrop.xml" />
 	<Include file="SharedUIPanelTemplates.xml" />
 	<Include file="SecureUIPanelTemplates.xml" />
-
-	<!--<Include file="GameMenuFrame.xml" />-->
-
 </Ui>
