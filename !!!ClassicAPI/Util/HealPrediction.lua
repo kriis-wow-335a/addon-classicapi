@@ -5,7 +5,6 @@ local HealComm = LibStub:GetLibrary("LibHealComm-4.0", true)
 local HealCommIncoming = 3
 local HealCommEndTime
 
-local LibAbsorb
 local LibResComm
 
 local UHP = "UNIT_HEAL_PREDICTION"
@@ -49,12 +48,7 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 end
 
 function UnitGetTotalAbsorbs(Unit)
-	if ( Unit ) then
-		if ( LibAbsorb == nil ) then
-			LibAbsorb = LibStub:GetLibrary("SpecializedAbsorbs-1.0", true) or false
-		end
-		return (LibAbsorb) and LibAbsorb.UnitTotal(UnitGUID(Unit)) or 0
-	end
+	return 0
 end
 
 function UnitGetTotalHealAbsorbs(unit)

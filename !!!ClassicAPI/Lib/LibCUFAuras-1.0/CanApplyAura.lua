@@ -168,6 +168,7 @@ local UNIT_CAN_APPLY_AURAS = {
             [GetSpellInfo(32182)] = SetAuraInfo(true, false), -- Heroism
             [GetSpellInfo(2825)]  = SetAuraInfo(true, false), -- Bloodlust
             [GetSpellInfo(61301)] = SetAuraInfo(true, false), -- Riptide
+            [GetSpellInfo(51466)] = SetAuraInfo(true, false), -- Elemental Oath
         },
     ["WARLOCK"] =
     	{
