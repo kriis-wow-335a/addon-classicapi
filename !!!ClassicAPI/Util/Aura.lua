@@ -1,7 +1,6 @@
 local UnitAura = UnitAura
 local UnitBuff = UnitBuff
 local UnitDebuff = UnitDebuff
-local tonumber = tonumber
 local GetSpellInfo = GetSpellInfo
 
 local AURA_CLASS
@@ -40,27 +39,48 @@ function SpellIsPriorityAura(SpellID)
 end
 
 function SpellCanApplyAura(SpellID)
-	local Spell = AURA_CAN_APPLY[GetSpellInfo(SpellID)]
+	if ( SpellID ) then
+		local SpellName = GetSpellInfo(SpellID)
 
-	if ( Spell ) then
-		return Spell.canApplyAura, Spell.appliesOnlyYourself
+		if ( SpellName ) then
+			local Spell = AURA_CAN_APPLY[SpellName]
+
+			if ( Spell ) then
+				return Spell.canApplyAura, Spell.appliesOnlyYourself
+			end
+		end
 	end
 end
 
 function SpellIsSelfBuff(SpellID)
-	local Spell = AURA_CAN_APPLY[CLASS_PLAYER][GetSpellInfo(SpellID)]
+	if ( SpellID ) then
+		local SpellName = GetSpellInfo(SpellID)
 
-	if ( Spell ) then
-		return Spell.appliesOnlyYourself, Spell.canApplyAura
+		if ( SpellName ) then
+			local Spell = AURA_CAN_APPLY[CLASS_PLAYER][SpellName]
+
+			if ( Spell ) then
+				return Spell.appliesOnlyYourself, Spell.canApplyAura
+			end
+		end
 	end
 end
 
 function SpellGetVisibilityInfo(SpellID, Type)
-	local Info = AURA_CLASS[GetSpellInfo(SpellID)]
+	if ( SpellID ) then
+		local SpellName = GetSpellInfo(SpellID)
 
-	if ( Info ) then
-		Info = Info[Type]
-		return Info, Info.alwaysShowMine, Info.showForMySpec
+		if ( SpellName ) then
+			local Info = AURA_CLASS[SpellName]
+
+			if ( Info ) then
+				Info = Info[Type]
+
+				if ( Info ) then
+					return Info, Info.alwaysShowMine, Info.showForMySpec
+				end
+			end
+		end
 	end
 end
 
