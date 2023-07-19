@@ -9,27 +9,27 @@ local AURA_CAN_APPLY
 local _, CLASS_PLAYER = UnitClass("player")
 
 function C_UnitAura(...)
-	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitAura(...)
-	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitAura(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
 end
 
 function C_UnitBuff(...)
-	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitBuff(...)
-	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitBuff(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
 end
 
 function C_UnitDebuff(...)
-	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitDebuff(...)
-	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitDebuff(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
 end
 
 function CompactUnitFrame_UtilShouldDisplayDebuff(...)
-	local _, _, _, _, _, _, _, UnitCaster, _, _, SpellID = UnitDebuff(...)
+	local _, _, _, _, _, _, _, Caster, _, _, SpellID = UnitDebuff(...)
 
 	if ( SpellID ) then
 		local HasCustom, AlwaysShowMine, ShowForMySpec = SpellGetVisibilityInfo(SpellID, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
 		if ( HasCustom ) then
-			return ShowForMySpec or (AlwaysShowMine and (UnitCaster == "player" or UnitCaster == "pet" or UnitCaster == "vehicle") )
+			return ShowForMySpec or (AlwaysShowMine and (Caster == "player" or Caster == "pet" or Caster == "vehicle") )
 		end
 
 		return true
@@ -40,16 +40,22 @@ function SpellIsPriorityAura(SpellID)
 	return false
 end
 
-function SpellCanApplyAura(SpellID)
-	if ( SpellID ) then
-		local SpellName = GetSpellInfo(SpellID)
+function SpellCanApplyAura(SpellName)
+	if ( SpellName ) then
+		local Spell = AURA_CAN_APPLY[SpellName]
 
-		if ( SpellName ) then
-			local Spell = AURA_CAN_APPLY[SpellName]
+		if ( Spell ) then
+			return Spell.canApplyAura
+		end
+	end
+end
 
-			if ( Spell ) then
-				return Spell.canApplyAura, Spell.appliesOnlyYourself
-			end
+function SpellAppliesOnlyYourself(SpellName)
+	if ( SpellName ) then
+		local Spell = AURA_CAN_APPLY[SpellName]
+
+		if ( Spell ) then
+			return Spell.appliesOnlyYourself
 		end
 	end
 end
