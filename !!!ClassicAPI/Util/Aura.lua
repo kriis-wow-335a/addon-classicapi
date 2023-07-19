@@ -29,7 +29,7 @@ function CompactUnitFrame_UtilShouldDisplayDebuff(...)
 	if ( SpellID ) then
 		local HasCustom, AlwaysShowMine, ShowForMySpec = SpellGetVisibilityInfo(SpellID, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
 		if ( HasCustom ) then
-			return ShowForMySpec or (AlwaysShowMine and (Caster == "player" or Caster == "pet" or Caster == "vehicle") )
+			return ShowForMySpec or (AlwaysShowMine and (Caster == "player" or Caster == "pet" or Caster == "vehicle"))
 		end
 
 		return true
