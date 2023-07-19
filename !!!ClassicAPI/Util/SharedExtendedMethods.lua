@@ -281,6 +281,7 @@ function Button.__index:SetDisabledAtlas( atlasName, useAtlasSize, filterMode ) 
 function Button.__index:SetHighlightAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetHighlightTexture(), atlasName, useAtlasSize, filterMode )  end
 function Button.__index:SetForbidden( ... )  end -- TODO
 function Button.__index:IsForbidden( ... ) end -- TODO
+function Button.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, ...) end
 
 -- Slider Method
 function Slider.__index:SetShown( ... ) Method_SetShown( self, ... ) end
@@ -337,6 +338,7 @@ function Cooldown.__index:SetDrawBling( ... ) end -- TODO
 function Cooldown.__index:SetDrawSwipe( ... ) end -- TODO
 function Cooldown.__index:Pause( ... ) end -- TODO
 function Cooldown.__index:Resume( ... ) end -- TODO
+function Cooldown.__index:SetSwipeTexture( ... ) end -- TODO
 
 -- PlayerModel Method
 function PlayerModel.__index:ClearTransform( ... ) end -- TODO

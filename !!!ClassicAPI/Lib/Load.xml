@@ -2,6 +2,5 @@
 	<Script file="Ace3\LibStub\LibStub.lua" />
 	<Script file="Ace3\CallbackHandler-1.0\CallbackHandler-1.0.lua" />
 
-	<Include file="LibCUFAuras-1.0\lib.xml" />
 	<Include file="LibHealComm-4.0\LibHealComm-4.0.xml" />
 </Ui>
