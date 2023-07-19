@@ -8,28 +8,30 @@ local AURA_CAN_APPLY
 
 local _, CLASS_PLAYER = UnitClass("player")
 
-function C_UnitAura(unit, index, filter)
-	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitAura(unit, index, filter)
-	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
+function C_UnitAura(...)
+	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitAura(...)
+	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
 end
 
-function C_UnitBuff(unit, index, filter)
-	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitBuff(unit, index, filter)
-	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
+function C_UnitBuff(...)
+	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitBuff(...)
+	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
 end
 
-function C_UnitDebuff(unit, index, filter)
-	local name, rank, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId = UnitDebuff(unit, index, filter)
-	return name, icon, count, debuffType, duration, expirationTime, caster, isStealable, shouldConsolidate, spellId
+function C_UnitDebuff(...)
+	local SpellName, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitDebuff(...)
+	return SpellName, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
 end
 
-function CompactUnitFrame_UtilShouldDisplayDebuff(unit, index, filter)
-	local name, icon, count, debuffType, duration, expirationTime, unitCaster, canStealOrPurge, _, spellId, canApplyAura, isBossAura = C_UnitDebuff(unit, index, filter)
+function CompactUnitFrame_UtilShouldDisplayDebuff(...)
+	local _, _, _, _, _, _, _, UnitCaster, _, _, SpellID = UnitDebuff(...)
 
-	local hasCustom, alwaysShowMine, showForMySpec = SpellGetVisibilityInfo(spellId, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
-	if ( hasCustom ) then
-		return showForMySpec or (alwaysShowMine and (unitCaster == "player" or unitCaster == "pet" or unitCaster == "vehicle") )   --Would only be "mine" in the case of something like forbearance.
-	else
+	if ( SpellID ) then
+		local HasCustom, AlwaysShowMine, ShowForMySpec = SpellGetVisibilityInfo(SpellID, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
+		if ( HasCustom ) then
+			return ShowForMySpec or (AlwaysShowMine and (UnitCaster == "player" or UnitCaster == "pet" or UnitCaster == "vehicle") )
+		end
+
 		return true
 	end
 end
