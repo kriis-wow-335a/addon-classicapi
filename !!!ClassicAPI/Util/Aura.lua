@@ -3,7 +3,6 @@ local UnitBuff = UnitBuff
 local UnitDebuff = UnitDebuff
 local tonumber = tonumber
 local GetSpellInfo = GetSpellInfo
-local SpellGetVisibilityInfo = SpellGetVisibilityInfo
 
 local AURA_CLASS
 local AURA_CAN_APPLY
