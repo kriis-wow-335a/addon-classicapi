@@ -42,20 +42,28 @@ end
 
 function SpellCanApplyAura(SpellName)
 	if ( SpellName ) then
-		local Spell = AURA_CAN_APPLY[SpellName]
+		local Spell = AURA_CAN_APPLY[CLASS_PLAYER]
 
 		if ( Spell ) then
-			return Spell.canApplyAura
+			Spell = Spell[SpellName]
+
+			if ( Spell ) then
+				return Spell.canApplyAura
+			end
 		end
 	end
 end
 
 function SpellAppliesOnlyYourself(SpellName)
 	if ( SpellName ) then
-		local Spell = AURA_CAN_APPLY[SpellName]
+		local Spell = AURA_CAN_APPLY[CLASS_PLAYER]
 
 		if ( Spell ) then
-			return Spell.appliesOnlyYourself
+			Spell = Spell[SpellName]
+
+			if ( Spell ) then
+				return Spell.appliesOnlyYourself
+			end
 		end
 	end
 end
@@ -65,10 +73,14 @@ function SpellIsSelfBuff(SpellID)
 		local SpellName = GetSpellInfo(SpellID)
 
 		if ( SpellName ) then
-			local Spell = AURA_CAN_APPLY[CLASS_PLAYER][SpellName]
+			local Spell = AURA_CAN_APPLY[CLASS_PLAYER]
 
 			if ( Spell ) then
-				return Spell.appliesOnlyYourself, Spell.canApplyAura
+				Spell = Spell[SpellName]
+
+				if ( Spell ) then
+					return Spell.appliesOnlyYourself, Spell.canApplyAura
+				end
 			end
 		end
 	end
