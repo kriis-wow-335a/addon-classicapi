@@ -21,16 +21,17 @@ function SpellMixin:Clear()
 end
 
 function SpellMixin:IsSpellEmpty()
-	local spellID = self:GetSpellID()
-	return not spellID or not C_Spell.DoesSpellExist(spellID)
+	return self:GetSpellID()
+	--[[local spellID = self:GetSpellID()
+	return not spellID or not C_Spell.DoesSpellExist(spellID)]]
 end
 
 -- Spell API
 function SpellMixin:IsSpellDataCached()
-	if not self:IsSpellEmpty() then
+	--[[if not self:IsSpellEmpty() then
 		return C_Spell.IsSpellDataCached(self:GetSpellID())
 	end
-	return true
+	return true]]
 end
 
 function SpellMixin:IsDataEvictable()

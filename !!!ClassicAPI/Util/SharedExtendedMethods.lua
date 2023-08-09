@@ -114,8 +114,8 @@ end
 
 local Panels = { "CollectionsJournal", "EncounterJournal" }
 local function Method_FixOpenPanel( self )
-    -- Хак, в связи с странностями работы системы позиционирования.
-    -- Необходим для корректной работы системы Профессий.
+    -- Hack, due to the oddities of the positioning system.
+    -- Necessary for the correct operation of the system of Professions.
     for i = 1, #Panels do
         local panel = _G[Panels[i]]
 
@@ -339,6 +339,7 @@ function Cooldown.__index:SetDrawSwipe( ... ) end -- TODO
 function Cooldown.__index:Pause( ... ) end -- TODO
 function Cooldown.__index:Resume( ... ) end -- TODO
 function Cooldown.__index:SetSwipeTexture( ... ) end -- TODO
+function Cooldown.__index:SetSwipeColor( ... ) end -- TODO
 
 -- PlayerModel Method
 function PlayerModel.__index:ClearTransform( ... ) end -- TODO

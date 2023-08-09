@@ -1,5 +1,5 @@
 # ClassicAPI for WotLK (3.3.5a - Private Server)
-**`Backport Blizzard Classic API to WotLK 3.3.5a. This will allow addons to seemlessly work between versions, or make it easier to backport.`**
+**`Backport useful Blizzard Classic API functions/systems to WotLK 3.3.5a. This will allow addons to seemlessly work between versions, or make it easier to backport.`**
 
 ---
 
@@ -13,7 +13,7 @@
 # 📥 Installation
 
 1. Download Latest Release `[.zip, .gz, ...]`:
-    - [`📥 ️ClassicAPI`](https://gitlab.com/Tsoukie/classicapi/-/releases)
+	- <a href="https://gitlab.com/Tsoukie/classicapi/-/releases/permalink/latest" target="_blank">`📥 ClassicAPI`</a>
 2. Extract the downloaded compressed file _(eg. Right-Click -> Extract-All)_.
 3. Navigate within extracted folder(s) looking for the following: `!!!ClassicAPI`.
 4. Move folder(s) named `!!!ClassicAPI` to your `Interface\AddOns\` folder.
@@ -26,10 +26,11 @@
 ---
 # 💬 FAQ
 
-- **What is the motivation for this?** I got tired of manually trying to backport addons and thought of ways I could make it easier.
+- **What is the motivation for this?** I got tired of manually trying to backport addons and thought of ways I could make it a bit easier.
 
-- **X and Y doesn't work!**
-This is still _very_ much a work in progress. Of course features will be missing and things won't work flawlessly. It's still early in developement and I have a lot planned in the future.
+- **X and Y doesn't work!** This is still _very_ much a work in progress. Of course features will be missing and things won't work flawlessly. There are also **a lot** of things that are impossible to backport due to limitations with the older 3.3.5a client, but the plan is to _try_ to make as much work as possible. It's still early in developement and I have a lot planned in the future.
+
+- **Can you update this quicker? I want X and Y to work!** Updates come when I have free time. I have other hobbies/priorities, it's impossible to devote _all_ my time to working on this. Doing the best I can! :)
 
 - **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/classicapi/-/issues) with as much detail as possible.
 

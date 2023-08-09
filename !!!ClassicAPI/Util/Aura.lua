@@ -232,11 +232,6 @@ AURA_CLASS = {
         ["RAID_INCOMBAT"]    = SetClassAuraData(true, false, false),
         ["RAID_OUTOFCOMBAT"] = SetClassAuraData(true, CLASS_PLAYER == "DRUID", false),
     },
-    -- Thorns
-    [GetSpellInfo(53307)] = {
-        ["RAID_INCOMBAT"]    = SetClassAuraData(true, false, false),
-        ["RAID_OUTOFCOMBAT"] = SetClassAuraData(true, CLASS_PLAYER == "DRUID", false),
-    },
 
     --== MAGE ==--
     -- Arcane Intellect
@@ -327,6 +322,9 @@ AURA_CAN_APPLY = {
             [GetSpellInfo(53312)] = SetAuraInfo(true, true),  -- Nature's Grasp
             [GetSpellInfo(22842)] = SetAuraInfo(true, true),  -- Frenzied Regeneration
             [GetSpellInfo(2893)]  = SetAuraInfo(true, false), -- Abolish Poison
+            [GetSpellInfo(467)]   = SetAuraInfo(true, false), -- Thorns
+            [GetSpellInfo(1126)]  = SetAuraInfo(true, false), -- Mark of the Wild
+            [GetSpellInfo(21849)] = SetAuraInfo(true, false), -- Gift of the Wild
         },
     ["HUNTER"] =
         {
@@ -456,8 +454,8 @@ AURA_CAN_APPLY = {
         },
     ["WARLOCK"] =
     	{
-    		[GetSpellInfo(2947)] = SetAuraInfo(true, false), -- Fire Shield
-    		[GetSpellInfo(132)] = SetAuraInfo(true, false), -- Detect Invisibility
+    		[GetSpellInfo(2947)]  = SetAuraInfo(true, false), -- Fire Shield
+    		[GetSpellInfo(132)]   = SetAuraInfo(true, false), -- Detect Invisibility
     		[GetSpellInfo(19028)] = SetAuraInfo(true, false), -- Soul Link
     		[GetSpellInfo(54424)] = SetAuraInfo(true, false), -- Fel Intelligence
     	},
