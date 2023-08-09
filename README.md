@@ -30,7 +30,7 @@
 
 - **X and Y doesn't work!** This is still _very_ much a work in progress. Of course features will be missing and things won't work flawlessly. There are also **a lot** of things that are impossible to backport due to limitations with the older 3.3.5a client, but the plan is to _try_ to make as much work as possible. It's still early in developement and I have a lot planned in the future.
 
-- **Can you update this quicker? I want X and Y to work!** Updates come when I have free time. I have other hobbies/priorities, it's impossible to devote _all_ my time to working on this. Doing the best I can! :)
+- **Can you update this quicker/backport my favorite addon?** I work on this when I have some free time. I have other hobbies/priorities, it's impossible to devote _all_ my time to one thing. :/
 
 - **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/classicapi/-/issues) with as much detail as possible.
 
