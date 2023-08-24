@@ -7,6 +7,8 @@ local GetAddOnInfo = GetAddOnInfo
 local pcall = pcall
 local __xpcall = xpcall
 local tostring = tostring
+local __SendAddonMessage = SendAddonMessage
+local GetTime = GetTime
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
 	local Throt = Throt or Self.throttle or 0.1
@@ -57,14 +59,14 @@ function PassClickToParent(Self, ...)
 	end
 end
 
-function xpcall(Called, Erro, ...)
+--[[function xpcall(Called, Erro, ...)
 	-- Weakaura uses this a lot. It doesnt handle self.X function correctly on 3.3.5, so we emulate it.
 	local Success, a, b, c, d, e, f = pcall(Called, ...)
 	-- We really need a better way to pass the returns...
 	-- Could do a loop, slap them in an array and then do what we want.
 	-- But array size causes some memory problems when this is called every 0.1 seconds.
 
-	if ( not Success and Erro ) then
+	if ( Erro and not Success ) then
 		Erro(tostring(a))
 	end
 
@@ -73,6 +75,16 @@ end
 
 function _xpcall(...)
 	__xpcall(...) -- original
+end]]
+
+function SendAddonMessage(...)
+	-- Prevent new types from actually being called, thus preventing error.
+	local _, _, Type = ...
+	if ( Type ~= "PARTY" and Type ~= "RAID" and Type ~= "GUILD" and Type ~= "BATTLEGROUND" and Type ~= "WHISPER" ) then
+		return
+	end
+
+	__SendAddonMessage(...) -- original
 end
 
 function GetAddOnEnableState(character, addon)
@@ -104,3 +116,6 @@ function GetItemSubClassInfo(classID, subClassID)
 
 end
 
+function GetServerTime()
+	return GetTime()
+end

@@ -14,6 +14,6 @@ end
 
 function CooldownFrame_SetDisplayAsPercentage(self, percentage)
 	local seconds = 100
-	self:Pause()
+	--self:Pause()
 	self:SetCooldown(GetTime() - seconds * percentage, seconds)
 end

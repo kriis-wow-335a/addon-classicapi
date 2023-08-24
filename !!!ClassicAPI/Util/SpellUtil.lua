@@ -8,7 +8,7 @@ SpellMixin = SpellMixin or {}
 end
 
 function SpellMixin:SetSpellID(spellID)
-	self:Clear()
+	--self:Clear()
 	self.spellID = spellID
 end
 
@@ -21,7 +21,7 @@ function SpellMixin:Clear()
 end
 
 function SpellMixin:IsSpellEmpty()
-	return self:GetSpellID()
+	return not self:GetSpellID()
 	--[[local spellID = self:GetSpellID()
 	return not spellID or not C_Spell.DoesSpellExist(spellID)]]
 end
@@ -40,11 +40,11 @@ function SpellMixin:IsDataEvictable()
 end
 
 function SpellMixin:GetSpellName()
-	return (GetSpellInfo(self:GetSpellID()))
+	return GetSpellInfo(self:GetSpellID())
 end
 
 function SpellMixin:GetSpellTexture()
-	return (C_GetSpellTexture(self:GetSpellID()))
+	return C_GetSpellTexture(self:GetSpellID())
 end
 
 function SpellMixin:GetSpellSubtext()
@@ -61,16 +61,18 @@ function SpellMixin:ContinueOnSpellLoad(callbackFunction)
 		error("Usage: NonEmptySpell:ContinueOnLoad(callbackFunction)", 2)
 	end
 
-	SpellEventListener:AddCallback(self:GetSpellID(), callbackFunction)
+	--SpellEventListener:AddCallback(self:GetSpellID(), callbackFunction)
+	-- TODO: for performance, we need to delay this until in the world
+	callbackFunction()
 end
 
 -- Same as ContinueOnSpellLoad, except it returns a function that when called will cancel the continue
 function SpellMixin:ContinueWithCancelOnSpellLoad(callbackFunction)
-	if type(callbackFunction) ~= "function" or self:IsSpellEmpty() then
+	--[[if type(callbackFunction) ~= "function" or self:IsSpellEmpty() then
 		error("Usage: NonEmptySpell:ContinueWithCancelOnSpellLoad(callbackFunction)", 2)
 	end
 
-	return SpellEventListener:AddCancelableCallback(self:GetSpellID(), callbackFunction)
+	return SpellEventListener:AddCancelableCallback(self:GetSpellID(), callbackFunction)]]
 end
 
 -- Generic aliases for use with ContinuableContainer
