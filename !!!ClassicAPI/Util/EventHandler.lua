@@ -102,7 +102,7 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	-- The only problem with this is if we do want to trigger normal events like PARTY_MEMBERS_CHANGED, but it will convert it to GROUP_ROSTER_CHANGED
 	-- Right now there is no way to tell what the original event was
 	local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
-	if ( CompactTriggerEvent and IsEventRegistered(CompactTriggerEvent) ) then
+	if ( CompactTriggerEvent ) then
 		Event = CompactTriggerEvent
 
 		-- Check for special trigger function
