@@ -242,52 +242,6 @@ local function Method_ClearAndSetPoint(self, ...)
 	self:SetPoint(...)
 end
 
-local function Method_RegisterUnitEvent(self, event, unit1, unit2)
-	local Register = self.__RegisterUnitEvent
-
-	if ( not Register ) then
-		Register = CreateFrame("Frame")
-		self.__RegisterUnitEvent = Register
-
-		Register:SetScript("OnEvent", function(unitself, event, ...)
-			local eventData = Register[event]
-			if ( eventData ) then
-				local unit = ...
-				if ( eventData.unit1 == unit or eventData.unit2 == unit ) then
-					local OnEvent = self:GetScript("OnEvent")
-					if ( OnEvent ) then
-						OnEvent(self, event, ...)
-					end
-				end
-			end
-		end)
-
-		-- Hooking Unregistered to clean our unit registers, might be a better way, but it works for now.
-		self.__UnregisterEvent = self.UnregisterEvent
-		self.UnregisterEvent = function(...)
-			local _, event = ...
-			if ( Register[event] ) then
-				Register:UnregisterEvent(event)
-				Register[event] = nil
-			end
-
-			self.__UnregisterEvent(...)
-		end
-	end
-
-	local Event = Register[event]
-	if ( not Event ) then
-		Event = {}
-		Register[event] = Event
-		Register:RegisterEvent(event)
-	end
-
-	Event.unit1 = unit1
-	if ( unit2 ) then
-		Event.unit2 = unit2
-	end
-end
-
 local function Method_CreateLine(self, ...)
 	-- self is a nineslice
 	local Line = self:CreateTexture(...)
@@ -305,7 +259,6 @@ function Frame.__index:FixOpenPanel( ... ) Method_FixOpenPanel( self, ... ) end
 function Frame.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
 function Frame.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
 function Frame.__index:SetIgnoreParentScale( ... ) end -- TODO
-function Frame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent(self, ...) end
 function Frame.__index:CreateMaskTexture( ... ) end -- TODO
 function Frame.__index:SetClipsChildren( ... ) end -- TODO
 function Frame.__index:SetPortraitZoom( ... ) end -- TODO
@@ -326,7 +279,6 @@ function Button.__index:SetDisabledAtlas( atlasName, useAtlasSize, filterMode ) 
 function Button.__index:SetHighlightAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetHighlightTexture(), atlasName, useAtlasSize, filterMode )  end
 function Button.__index:SetForbidden( ... )  end -- TODO
 function Button.__index:IsForbidden( ... ) end -- TODO
-function Button.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent( self, ... ) end
 
 -- Slider Method
 function Slider.__index:SetShown( ... ) Method_SetShown( self, ... ) end
