@@ -59,7 +59,7 @@ function PassClickToParent(Self, ...)
 	end
 end
 
---[[function xpcall(Called, Erro, ...)
+function xpcall(Called, Erro, ...)
 	-- Weakaura uses this a lot. It doesnt handle self.X function correctly on 3.3.5, so we emulate it.
 	local Success, a, b, c, d, e, f = pcall(Called, ...)
 	-- We really need a better way to pass the returns...
@@ -75,7 +75,7 @@ end
 
 function _xpcall(...)
 	__xpcall(...) -- original
-end]]
+end
 
 function SendAddonMessage(...)
 	-- Prevent new types from actually being called, thus preventing error.
