@@ -1,14 +1,13 @@
 --[[  DEV NOTES
 
-Since this is fairly complex, lets just get it to work, then work on cleaning it up.
+	This needs to be optimized.
 
-Hook event methods and then do a compat conversion on the events.
-We hook Register Event, when certain events are passed we can then convert them.
-Once they are converted we GetScript for an OnEvent, if it exists then pass the new event name.
-This will be a bit of overhead, but it will work. We basically need to create our own callback system.
 ]]
 
 local TableRemove = table.remove
+local TableInsert = table.insert
+local BitBand = bit.band
+local IsType = type
 
 local EventHandler = CreateFrame("Frame")
 local MetaFrame = getmetatable(EventHandler)
@@ -42,7 +41,7 @@ local function EventData(Type, Event)
 	return EventData, DataTotal, Event
 end
 
-function CAPI_EventHandler_Unregister(Function, Event)
+local function CAPI_EventHandler_Unregister(Function, Event)
 	local Event = Event
 	local Callback, CallbackTotal
 	Callback, CallbackTotal, Event = EventData("REMOVE", Event)
@@ -57,12 +56,12 @@ function CAPI_EventHandler_Unregister(Function, Event)
 			end
 		else
 			EVENT[Event] = nil
-			EventHandler:___UnregisterEvent(Event)
+			___UnregisterEvent(EventHandler, Event)
 		end
 	end
 end
 
-function CAPI_EventHandler_Register(Function, Event)
+local function CAPI_EventHandler_Register(Function, Event)
 	local Index
 	local Event = Event
 	local Callback, CallbackTotal
@@ -89,7 +88,7 @@ function CAPI_EventHandler_Register(Function, Event)
 
 	-- Add it!
 	Callback[Index] = Function
-	EventHandler:___RegisterEvent(Event)
+	___RegisterEvent(EventHandler, Event)
 end
 
 local function CAPI_EventHandler_OnEvent(Self, Event, ...)
@@ -100,8 +99,10 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	end
 
 	-- Pass classic event back to callback (OnEvent)
+	-- The only problem with this is if we do want to trigger normal events like PARTY_MEMBERS_CHANGED, but it will convert it to GROUP_ROSTER_CHANGED
+	-- Right now there is no way to tell what the original event was
 	local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
-	if ( CompactTriggerEvent ) then
+	if ( CompactTriggerEvent and IsEventRegistered(CompactTriggerEvent) ) then
 		Event = CompactTriggerEvent
 
 		-- Check for special trigger function
@@ -124,7 +125,7 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	end
 end
 
-EventHandler:SetScript("OnEvent", OnEvent)
+EventHandler:SetScript("OnEvent", CAPI_EventHandler_OnEvent)
 
 --[[
 
@@ -143,16 +144,18 @@ local function Method_RegisterEvent(Self, Event)
 		if ( FrameOnEvent ) then
 
 			-- If we have a special "register" function, mostly used for libraries to emulate events.
-			local RegisterFunc = EventHandler[CompatRegisterEvent.."_REGISTER"]
+			local RegisterFunc = EventHandler[Event.."_REGISTER"]
 			if ( RegisterFunc ) then
-				RegisterFunc()
+				RegisterFunc(nil, Self)
 			end
 
-			if ( type(CompatRegisterEvent) == "table" ) then
+			if ( IsType(CompatRegisterEvent) == "table" ) then
 				for i=1,#CompatRegisterEvent do
+					-- Register callback
 					CAPI_EventHandler_Register(FrameOnEvent, CompatRegisterEvent[i])
 				end
 			else
+				-- Register callback
 				CAPI_EventHandler_Register(FrameOnEvent, CompatRegisterEvent)
 			end
 		end
@@ -169,12 +172,12 @@ local function Method_UnregisterEvent(Self, Event)
 		-- This is a identified classic event...
 
 		-- If we have a special "unregister" function, mostly used for libraries to emulate events.
-		local UnregisterFunc = EventHandler[CompatUnregisterEvent.."_UNREGISTER"]
+		local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
 		if ( UnregisterFunc ) then
-			UnregisterFunc()
+			UnregisterFunc(nil, Self)
 		end
 
-		if ( type(CompatUnregisterEvent) == "table" ) then
+		if ( IsType(CompatUnregisterEvent) == "table" ) then
 			for i=1,#CompatUnregisterEvent do
 				CAPI_EventHandler_Unregister(FrameOnEvent, CompatUnregisterEvent[i])
 			end
@@ -199,6 +202,7 @@ function MetaButton.__index:UnregisterEvent( ... ) Method_UnregisterEvent( self,
 ]]
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
+	-- TODO: Expand units to be unlimited
 	local RegisterUnitEvent = Self.___RegisterUnitEvent
 
 	if ( not RegisterUnitEvent ) then
@@ -208,7 +212,7 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 
 		-- Create unit-only onevent.
 		-- This will relay all valid info back to original onevent.
-		RegisterUnitEvent:SetScript("OnEvent", function(unitself, Event, ...)
+		RegisterUnitEvent:SetScript("OnEvent", function(_, Event, ...)
 			local EventData = RegisterUnitEvent[Event]
 			if ( EventData ) then
 				local Unit = ...
@@ -259,21 +263,18 @@ function MetaButton.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent( s
 local HEALCOMM
 local GUID_PLAYER
 local UHP = "UNIT_HEAL_PREDICTION"
-local UHP_UNITS = {"player", "target", "focus", "party1", "party2", "party3", "party4"} -- add all raid units!
+local UHP_UNITS = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
 
 local function UNIT_HEAL_PREDICTION(Self, Event, GUID, ...)
-	local IsRaid = IsInRaid()
+	local IsGrouped = IsInGroup()
+	local IsRaid = (IsGrouped) and IsInRaid()
 
 	for i=1,#UHP_UNITS do
-		if ( not IsRaid and i > 7 ) then
+		if ( (not IsGrouped and i > 4) or (not IsRaid and i > 8) ) then
 			return
 		end
 
 		local UnitID = UHP_UNITS[i]
-
-		-- TODO: Add recursion
-		-- But we need to really think about what is being triggered
-		-- On classic it didn't fire for beacon'd units... and this will, how can we stop it?
 
 		if ( UnitGUID(UnitID) == GUID ) then
 			CAPI_EventHandler_OnEvent(Self, Event, UnitID)
@@ -281,43 +282,47 @@ local function UNIT_HEAL_PREDICTION(Self, Event, GUID, ...)
 	end
 end
 
-local function HealComm_HealStarted(Event, SrcGUID, SpellID, Type, EndTime, ...)
+local function HealComm_HealStarted(Self, Event, SrcGUID, SpellID, Type, EndTime, ...)
 	if ( SrcGUID == GUID_PLAYER and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
-		UNIT_HEAL_PREDICTION(self, UHP, nil, ...)
+		UNIT_HEAL_PREDICTION(Self, UHP, ...)
 	end
 end
 
-local function HealComm_ModifierChanged(Event, SrcGUID)
-	UNIT_HEAL_PREDICTION(self, UHP, nil, SrcGUID)
+local function HealComm_ModifierChanged(Self, Event, SrcGUID)
+	UNIT_HEAL_PREDICTION(Self, UHP, SrcGUID)
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
-	if ( not HEALCOMM ) then
-		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true)
+function EventHandler:UNIT_HEAL_PREDICTION_REGISTER(Self)
+	if ( HEALCOMM == nil ) then
+		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
+
+		for i=1,40 do
+			TableInsert(UHP_UNITS, "raid"..i)
+		end
 	end
 
 	if ( HEALCOMM ) then
 		GUID_PLAYER = UnitGUID("player")
 
-		self.HealComm_HealStarted = HealComm_HealStarted
-		self.HealComm_ModifierChanged = HealComm_ModifierChanged
+		Self.HealComm_HealStarted = HealComm_HealStarted
+		Self.HealComm_ModifierChanged = HealComm_ModifierChanged
 
-		HEALCOMM.RegisterCallback(self, "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealStopped", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(Self, "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(Self, "HealComm_HealDelayed", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(Self, "HealComm_HealUpdated", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(Self, "HealComm_HealStopped", "HealComm_HealStarted")
 	end
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
+function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER(Self)
 	if ( HEALCOMM ) then
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealStopped", "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(Self, "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(Self, "HealComm_HealDelayed", "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(Self, "HealComm_HealUpdated", "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(Self, "HealComm_HealStopped", "HealComm_HealStarted")
 
-		self.HealComm_HealStarted = nil
-		self.HealComm_ModifierChanged = nil
+		Self.HealComm_HealStarted = nil
+		Self.HealComm_ModifierChanged = nil
 	end
 end
 
@@ -334,6 +339,6 @@ COMPAT_EVENT_REGISTER = {
 
 COMPAT_EVENT_TRIGGER = {
 	["PARTY_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
-	["RAID_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE"
-	["INSPECT_TALENT_READY"] = "INSPECT_READY"
+	["RAID_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
+	["INSPECT_TALENT_READY"] = "INSPECT_READY",
 }
