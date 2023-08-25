@@ -96,17 +96,17 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	end
 
 	-- Pass classic event back to callback (OnEvent)
-	-- The only problem with this is if we do want to trigger normal events like PARTY_MEMBERS_CHANGED, but it will convert it to GROUP_ROSTER_CHANGED
-	-- Right now there is no way to tell what the original event was
-	local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
-	if ( CompactTriggerEvent ) then
-		-- Check for special trigger function, only continue if return is true
-		local TriggerFunc = EventHandler[CompactTriggerEvent.."_TRIGGER"]
-		if ( TriggerFunc and TriggerFunc(Self, Event, ...) == false ) then
-			return
-		end
+	if ( COMPAT_EVENT_REGISTER[Event] ) then
+		local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
+		if ( CompactTriggerEvent ) then
+			-- Check for special trigger function, only continue if return is true
+			local TriggerFunc = EventHandler[CompactTriggerEvent.."_TRIGGER"]
+			if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
+				return
+			end
 
-		Event = CompactTriggerEvent
+			Event = CompactTriggerEvent
+		end
 	end
 
 	-- Run through every callback and fire, avoid running the loop if less than one.
@@ -133,11 +133,8 @@ local function Method_RegisterEvent(Self, Event)
 	local CompatRegisterEvent = COMPAT_EVENT_REGISTER[Event]
 
 	if ( CompatRegisterEvent ) then
-		-- This is a identified classic event...
-
 		local FrameOnEvent = Self:GetScript("OnEvent")
 		if ( FrameOnEvent ) then
-
 			-- If we have a special "register" function, mostly used for libraries to emulate events.
 			local RegisterFunc = EventHandler[Event.."_REGISTER"]
 			if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
@@ -151,7 +148,7 @@ local function Method_RegisterEvent(Self, Event)
 				end
 			else
 				-- Register callback
-				CAPI_EventHandler_Register(FrameOnEvent, CompatRegisterEvent)
+				CAPI_EventHandler_Register(FrameOnEvent, Event)
 			end
 		end
 	else
@@ -164,8 +161,6 @@ local function Method_UnregisterEvent(Self, Event)
 	local CompatUnregisterEvent = COMPAT_EVENT_REGISTER[Event]
 
 	if ( CompatUnregisterEvent ) then
-		-- This is a identified classic event...
-
 		-- If we have a special "unregister" function, mostly used for libraries to emulate events.
 		local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
 		if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
@@ -243,7 +238,7 @@ function CreateFrame(...)
 	if ( Frame ) then
 		local Type = StrLower(...)
 
-		if ( Type == "frame" or Type == "button" ) then
+		if ( Frame and (Type == "frame" or Type == "button") ) then
 			hooksecurefunc(Frame, "RegisterEvent", Method_RegisterEvent)
 			hooksecurefunc(Frame, "UnregisterEvent", Method_UnregisterEvent)
 
@@ -346,6 +341,7 @@ COMPAT_EVENT_REGISTER = {
 
 	["UNIT_HEAL_PREDICTION"] = 1,
 	["INSPECT_READY"] = 1,
+	[UHP] = 1,
 }
 
 COMPAT_EVENT_TRIGGER = {
