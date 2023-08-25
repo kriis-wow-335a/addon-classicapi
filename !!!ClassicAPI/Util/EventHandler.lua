@@ -243,7 +243,7 @@ function CreateFrame(...)
 	if ( Frame ) then
 		local Type = StrLower(...)
 
-		if ( Frame and (Type == "frame" or Type == "button") ) then
+		if ( Type == "frame" or Type == "button" ) then
 			hooksecurefunc(Frame, "RegisterEvent", Method_RegisterEvent)
 			hooksecurefunc(Frame, "UnregisterEvent", Method_UnregisterEvent)
 
