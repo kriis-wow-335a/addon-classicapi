@@ -1,8 +1,13 @@
 local IsType = type
 local BitBand = bit.band
+local UnitGUID = UnitGUID
 local StrLower = string.lower
 local TableRemove = table.remove
 local TableInsert = table.insert
+local getmetatable = getmetatable
+local hooksecurefunc = hooksecurefunc
+local GetNumPartyMembers = GetNumPartyMembers
+local GetNumRaidMembers = GetNumRaidMembers
 
 local EventHandler = CreateFrame("Frame")
 local ___RegisterEvent = EventHandler.RegisterEvent
@@ -99,7 +104,7 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	if ( COMPAT_EVENT_REGISTER[Event] ) then
 		local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
 		if ( CompactTriggerEvent ) then
-			-- Check for special trigger function, only continue if return is true
+			-- If we have a special "trigger" function
 			local TriggerFunc = EventHandler[CompactTriggerEvent.."_TRIGGER"]
 			if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
 				return
@@ -135,7 +140,7 @@ local function Method_RegisterEvent(Self, Event)
 	if ( CompatRegisterEvent ) then
 		local FrameOnEvent = Self:GetScript("OnEvent")
 		if ( FrameOnEvent ) then
-			-- If we have a special "register" function, mostly used for libraries to emulate events.
+			-- If we have a special "register" function
 			local RegisterFunc = EventHandler[Event.."_REGISTER"]
 			if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
 				return
@@ -151,9 +156,6 @@ local function Method_RegisterEvent(Self, Event)
 				CAPI_EventHandler_Register(FrameOnEvent, Event)
 			end
 		end
-	else
-		-- This is a normal register, non-classic specific event.
-		___RegisterEvent(Self, Event)
 	end
 end
 
@@ -161,7 +163,7 @@ local function Method_UnregisterEvent(Self, Event)
 	local CompatUnregisterEvent = COMPAT_EVENT_REGISTER[Event]
 
 	if ( CompatUnregisterEvent ) then
-		-- If we have a special "unregister" function, mostly used for libraries to emulate events.
+		-- If we have a special "unregister" function
 		local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
 		if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
 			return
@@ -174,14 +176,11 @@ local function Method_UnregisterEvent(Self, Event)
 		else
 			CAPI_EventHandler_Unregister(FrameOnEvent, CompatUnregisterEvent)
 		end
-	else
-		-- This is a normal unregister, non-classic specific event.
-		___UnregisterEvent(Self, Event)
 	end
 end
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
-	-- TODO: Expand units to be unlimited
+	-- TODO: Expand units to be unlimited!
 	local RegisterUnitEvent = Self.___RegisterUnitEvent
 
 	if ( not RegisterUnitEvent ) then
@@ -204,17 +203,13 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 			end
 		end)
 
-		-- Replace THIS frames unregister event, so if called we can remove our unit event if needed.
-		Self.___UnregisterEvent = Self.UnregisterEvent
-		Self.UnregisterEvent = function(...)
-			local _, Event = ...
+		-- Unregister RegisterUnitEvent if called on the parent.
+		hooksecurefunc(Self, "UnregisterEvent", function(_, Event)
 			if ( RegisterUnitEvent[Event] ) then
 				RegisterUnitEvent:UnregisterEvent(Event)
 				RegisterUnitEvent[Event] = nil
 			end
-
-			Self:___UnregisterEvent(Self, Event)
-		end
+		end)
 	end
 
 	local UnitEvent = RegisterUnitEvent[Event]
@@ -230,25 +225,15 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	end
 end
 
--- Hook securely! This is hacky, but it should _hopefully_ work!
-___CreateFrame = CreateFrame
-function CreateFrame(...)
-	local Frame = ___CreateFrame(...)
-
-	if ( Frame ) then
-		local Type = StrLower(...)
-
-		if ( Frame and (Type == "frame" or Type == "button") ) then
-			hooksecurefunc(Frame, "RegisterEvent", Method_RegisterEvent)
-			hooksecurefunc(Frame, "UnregisterEvent", Method_UnregisterEvent)
-
-			Frame.RegisterUnitEvent = Method_RegisterUnitEvent
-			Frame.UnregisterUnitEvent = Method_UnregisterUnitEvent
-		end
-	end
-
-	return Frame
-end
+-- Are we secure? I hope so...
+local MetaFrame = getmetatable(CreateFrame("Frame")).__index
+local MetaButton = getmetatable(CreateFrame("Button")).__index
+MetaFrame.RegisterUnitEvent = Method_RegisterUnitEvent
+MetaButton.RegisterUnitEvent = Method_RegisterUnitEvent
+hooksecurefunc(MetaFrame, "RegisterEvent", Method_RegisterEvent)
+hooksecurefunc(MetaFrame, "UnregisterEvent", Method_UnregisterEvent)
+hooksecurefunc(MetaButton, "RegisterEvent", Method_RegisterEvent)
+hooksecurefunc(MetaButton, "UnregisterEvent", Method_UnregisterEvent)
 
 --[[
 
@@ -325,7 +310,7 @@ function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER(Self)
 end
 
 local function GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
-	if ( Event == "PARTY_MEMBERS_CHANGED" and IsInRaid() ) then
+	if ( Event == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
 		-- Only fire "GROUP_ROSTER_UPDATE" for "RAID_ROSTER_UPDATE" if in a raid.
 		-- Can't REALLY remember if this is how it works... Help?
 		return false
@@ -338,8 +323,6 @@ COMPAT_EVENT_REGISTER = {
 		"PARTY_MEMBERS_CHANGED",
 		"RAID_ROSTER_UPDATE",
 	},
-
-	["UNIT_HEAL_PREDICTION"] = 1,
 	["INSPECT_READY"] = 1,
 	[UHP] = 1,
 }
