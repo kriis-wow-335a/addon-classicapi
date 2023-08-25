@@ -1,25 +1,22 @@
---[[  DEV NOTES
-
-	This needs to be optimized.
-
-]]
-
+local IsType = type
+local BitBand = bit.band
+local StrLower = string.lower
 local TableRemove = table.remove
 local TableInsert = table.insert
-local BitBand = bit.band
-local IsType = type
 
 local EventHandler = CreateFrame("Frame")
-local MetaFrame = getmetatable(EventHandler)
-local MetaButton = getmetatable(CreateFrame("Button"))
-
--- Original Methods
 local ___RegisterEvent = EventHandler.RegisterEvent
 local ___UnregisterEvent = EventHandler.UnregisterEvent
 
 local EVENT = {}
 local COMPAT_EVENT_REGISTER
 local COMPAT_EVENT_TRIGGER
+
+--[[
+
+	CALLBACK SYSTEM
+
+]]
 
 local function EventData(Type, Event)
 	local Event = Event
@@ -103,13 +100,13 @@ local function CAPI_EventHandler_OnEvent(Self, Event, ...)
 	-- Right now there is no way to tell what the original event was
 	local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
 	if ( CompactTriggerEvent ) then
-		Event = CompactTriggerEvent
-
-		-- Check for special trigger function
+		-- Check for special trigger function, only continue if return is true
 		local TriggerFunc = EventHandler[CompactTriggerEvent.."_TRIGGER"]
-		if ( TriggerFunc ) then
-			TriggerFunc(Self, Event, ...)
+		if ( TriggerFunc and TriggerFunc(Self, Event, ...) == false ) then
+			return
 		end
+
+		Event = CompactTriggerEvent
 	end
 
 	-- Run through every callback and fire, avoid running the loop if less than one.
@@ -129,7 +126,7 @@ EventHandler:SetScript("OnEvent", CAPI_EventHandler_OnEvent)
 
 --[[
 
-	METHOD OVERRIDE
+	METHOD REPLACEMENT 
 
 ]]
 local function Method_RegisterEvent(Self, Event)
@@ -137,16 +134,14 @@ local function Method_RegisterEvent(Self, Event)
 
 	if ( CompatRegisterEvent ) then
 		-- This is a identified classic event...
-		-- Add the frame to our callback storage for the 3.3.5a event, then listen through our OnEvent handler
-		-- if fired then loop through all frames cached for that event, then do GetScript("OnEvent") and fire our CLASSIC event.
 
 		local FrameOnEvent = Self:GetScript("OnEvent")
 		if ( FrameOnEvent ) then
 
 			-- If we have a special "register" function, mostly used for libraries to emulate events.
 			local RegisterFunc = EventHandler[Event.."_REGISTER"]
-			if ( RegisterFunc ) then
-				RegisterFunc(nil, Self)
+			if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
+				return
 			end
 
 			if ( IsType(CompatRegisterEvent) == "table" ) then
@@ -173,8 +168,8 @@ local function Method_UnregisterEvent(Self, Event)
 
 		-- If we have a special "unregister" function, mostly used for libraries to emulate events.
 		local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
-		if ( UnregisterFunc ) then
-			UnregisterFunc(nil, Self)
+		if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
+			return
 		end
 
 		if ( IsType(CompatUnregisterEvent) == "table" ) then
@@ -189,17 +184,6 @@ local function Method_UnregisterEvent(Self, Event)
 		___UnregisterEvent(Self, Event)
 	end
 end
-
-function MetaFrame.__index:RegisterEvent( ... ) Method_RegisterEvent( self, ... ) end
-function MetaButton.__index:RegisterEvent( ... ) Method_RegisterEvent( self, ... ) end
-function MetaFrame.__index:UnregisterEvent( ... ) Method_UnregisterEvent( self, ... ) end
-function MetaButton.__index:UnregisterEvent( ... ) Method_UnregisterEvent( self, ... ) end
-
---[[
-
-	RegisterUnitEvent Emulation
-
-]]
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	-- TODO: Expand units to be unlimited
@@ -251,12 +235,29 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	end
 end
 
-function MetaFrame.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent( self, ... ) end
-function MetaButton.__index:RegisterUnitEvent( ... ) Method_RegisterUnitEvent( self, ... ) end
+-- Hook securely! This is hacky, but it should _hopefully_ work!
+___CreateFrame = CreateFrame
+function CreateFrame(...)
+	local Frame = ___CreateFrame(...)
+
+	if ( Frame ) then
+		local Type = StrLower(...)
+
+		if ( Frame and (Type == "frame" or Type == "button") ) then
+			hooksecurefunc(Frame, "RegisterEvent", Method_RegisterEvent)
+			hooksecurefunc(Frame, "UnregisterEvent", Method_UnregisterEvent)
+
+			Frame.RegisterUnitEvent = Method_RegisterUnitEvent
+			Frame.UnregisterUnitEvent = Method_UnregisterUnitEvent
+		end
+	end
+
+	return Frame
+end
 
 --[[
 
-	Heal Prediction Event Emulation
+	UNIT_HEAL_PREDICTION EMULATION
 
 ]]
 
@@ -266,11 +267,11 @@ local UHP = "UNIT_HEAL_PREDICTION"
 local UHP_UNITS = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
 
 local function UNIT_HEAL_PREDICTION(Self, Event, GUID, ...)
-	local IsGrouped = IsInGroup()
-	local IsRaid = (IsGrouped) and IsInRaid()
+	local IsParty = (GetNumPartyMembers() > 0)
+	local IsRaid = (GetNumRaidMembers() > 0)
 
 	for i=1,#UHP_UNITS do
-		if ( (not IsGrouped and i > 4) or (not IsRaid and i > 8) ) then
+		if ( (not IsParty and i > 4) or (not IsRaid and i > 8) ) then
 			return
 		end
 
@@ -296,14 +297,16 @@ function EventHandler:UNIT_HEAL_PREDICTION_REGISTER(Self)
 	if ( HEALCOMM == nil ) then
 		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
-		for i=1,40 do
-			TableInsert(UHP_UNITS, "raid"..i)
+		if ( HEALCOMM ) then
+			GUID_PLAYER = UnitGUID("player")
+
+			for i=1,40 do
+				TableInsert(UHP_UNITS, "raid"..i)
+			end
 		end
 	end
 
 	if ( HEALCOMM ) then
-		GUID_PLAYER = UnitGUID("player")
-
 		Self.HealComm_HealStarted = HealComm_HealStarted
 		Self.HealComm_ModifierChanged = HealComm_ModifierChanged
 
@@ -326,11 +329,19 @@ function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER(Self)
 	end
 end
 
+local function GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
+	if ( Event == "PARTY_MEMBERS_CHANGED" and IsInRaid() ) then
+		-- Only fire "GROUP_ROSTER_UPDATE" for "RAID_ROSTER_UPDATE" if in a raid.
+		-- Can't REALLY remember if this is how it works... Help?
+		return false
+	end
+end
+
 -- Cross refrence event names.
 COMPAT_EVENT_REGISTER = {
 	["GROUP_ROSTER_UPDATE"] = {
 		"PARTY_MEMBERS_CHANGED",
-		"RAID_MEMBERS_CHANGED",
+		"RAID_ROSTER_UPDATE",
 	},
 
 	["UNIT_HEAL_PREDICTION"] = 1,
@@ -339,6 +350,6 @@ COMPAT_EVENT_REGISTER = {
 
 COMPAT_EVENT_TRIGGER = {
 	["PARTY_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
-	["RAID_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
+	["RAID_ROSTER_UPDATE"] = "GROUP_ROSTER_UPDATE",
 	["INSPECT_TALENT_READY"] = "INSPECT_READY",
 }

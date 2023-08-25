@@ -1,14 +1,15 @@
-local floor							= math.floor
-local mod							= mod
-local ceil							= math.ceil
 local _G = _G
-local UnitName = UnitName
-local GetAddOnInfo = GetAddOnInfo
+local mod = mod
 local pcall = pcall
-local __xpcall = xpcall
-local tostring = tostring
-local __SendAddonMessage = SendAddonMessage
+local ceil = math.ceil
 local GetTime = GetTime
+local __xpcall = xpcall
+local floor = math.floor
+local UnitName = UnitName
+local tostring = tostring
+local GetAddOnInfo = GetAddOnInfo
+local __SendAddonMessage = SendAddonMessage
+
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
 	local Throt = Throt or Self.throttle or 0.1
