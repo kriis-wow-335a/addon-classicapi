@@ -1,11 +1,10 @@
 local IsType = type
 local BitBand = bit.band
 local UnitGUID = UnitGUID
-local StrLower = string.lower
 local TableRemove = table.remove
 local TableInsert = table.insert
-local getmetatable = getmetatable
-local hooksecurefunc = hooksecurefunc
+local GetMetaTable = getmetatable
+local HookSecureFunc = hooksecurefunc
 local GetNumPartyMembers = GetNumPartyMembers
 local GetNumRaidMembers = GetNumRaidMembers
 
@@ -14,8 +13,8 @@ local ___RegisterEvent = EventHandler.RegisterEvent
 local ___UnregisterEvent = EventHandler.UnregisterEvent
 
 local EVENT = {}
-local COMPAT_EVENT_REGISTER
-local COMPAT_EVENT_TRIGGER
+local CLASSIC_EVENT
+local HANDLER_EVENT
 
 --[[
 
@@ -43,7 +42,7 @@ local function EventData(Type, Event)
 	return EventData, DataTotal, Event
 end
 
-local function CAPI_EventHandler_Unregister(Function, Event)
+local function EventHandler_Unregister(Function, Event, Event2)
 	local Event = Event
 	local Callback, CallbackTotal
 	Callback, CallbackTotal, Event = EventData("REMOVE", Event)
@@ -58,27 +57,24 @@ local function CAPI_EventHandler_Unregister(Function, Event)
 			end
 		else
 			EVENT[Event] = nil
-			___UnregisterEvent(EventHandler, Event)
+			___UnregisterEvent(EventHandler, Event2)
 		end
 	end
 end
 
-local function CAPI_EventHandler_Register(Function, Event)
+local function EventHandler_Register(Function, Event, Event2)
 	local Index
 	local Event = Event
 	local Callback, CallbackTotal
 	Callback, CallbackTotal, Event = EventData("INSERT", Event)
 
-	-- Does the function already exist? If so, then don't add it.
 	if ( CallbackTotal > 0 ) then
 		for i=1,CallbackTotal do
 			local Exists = Callback[i]
 			if ( Exists == false ) then
-				-- Check if we have an empty slot, if so then re-use that index.
 				Index = i
 				break
 			elseif ( Exists == Function ) then
-				-- If the function already exists in the callback system, then halt.
 				return
 			end
 		end
@@ -88,46 +84,32 @@ local function CAPI_EventHandler_Register(Function, Event)
 		Index = CallbackTotal + 1
 	end
 
-	-- Add it!
 	Callback[Index] = Function
-	___RegisterEvent(EventHandler, Event)
+	___RegisterEvent(EventHandler, Event2)
 end
 
-local function CAPI_EventHandler_OnEvent(Self, Event, ...)
-	-- Do we have callback data?
+local function EventHandler_Event(Self, Event, ...)
+	Event = HANDLER_EVENT[Event] or Event
+
 	local Callback, CallbackTotal = EventData(nil, Event)
 	if ( not Callback ) then
 		return
 	end
 
-	-- Pass classic event back to callback (OnEvent)
-	if ( COMPAT_EVENT_REGISTER[Event] ) then
-		local CompactTriggerEvent = COMPAT_EVENT_TRIGGER[Event]
-		if ( CompactTriggerEvent ) then
-			-- If we have a special "trigger" function
-			local TriggerFunc = EventHandler[CompactTriggerEvent.."_TRIGGER"]
-			if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
-				return
-			end
-
-			Event = CompactTriggerEvent
-		end
+	local TriggerFunc = EventHandler[Event.."_TRIGGER"]
+	if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
+		return
 	end
 
-	-- Run through every callback and fire, avoid running the loop if less than one.
-	if ( CallbackTotal > 1 ) then
-		for i=1,CallbackTotal do
-			local Function = Callback[i]
-			if ( Function ) then
-				Function(Self, Event, ...)
-			end
+	for i=1,CallbackTotal do
+		local Function = Callback[i]
+
+		if ( Function ) then
+			Function(Self, Event, ...)
 		end
-	else
-		Callback[1](Self, Event, ...)
 	end
 end
-
-EventHandler:SetScript("OnEvent", CAPI_EventHandler_OnEvent)
+EventHandler:SetScript("OnEvent", EventHandler_Event)
 
 --[[
 
@@ -135,46 +117,47 @@ EventHandler:SetScript("OnEvent", CAPI_EventHandler_OnEvent)
 
 ]]
 local function Method_RegisterEvent(Self, Event)
-	local CompatRegisterEvent = COMPAT_EVENT_REGISTER[Event]
+	local ClassicEvent = CLASSIC_EVENT[Event]
 
-	if ( CompatRegisterEvent ) then
-		local FrameOnEvent = Self:GetScript("OnEvent")
-		if ( FrameOnEvent ) then
-			-- If we have a special "register" function
+	if ( ClassicEvent ) then
+		local OnEvent = Self:GetScript("OnEvent")
+
+		if ( OnEvent ) then
 			local RegisterFunc = EventHandler[Event.."_REGISTER"]
 			if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
 				return
 			end
 
-			if ( IsType(CompatRegisterEvent) == "table" ) then
-				for i=1,#CompatRegisterEvent do
-					-- Register callback
-					CAPI_EventHandler_Register(FrameOnEvent, CompatRegisterEvent[i])
+			if ( IsType(ClassicEvent) == "table" ) then
+				for i=1,#ClassicEvent do
+					EventHandler_Register(OnEvent, Event, ClassicEvent[i])
 				end
 			else
-				-- Register callback
-				CAPI_EventHandler_Register(FrameOnEvent, Event)
+				EventHandler_Register(OnEvent, Event, ClassicEvent)
 			end
 		end
 	end
 end
 
 local function Method_UnregisterEvent(Self, Event)
-	local CompatUnregisterEvent = COMPAT_EVENT_REGISTER[Event]
+	local ClassicEvent = CLASSIC_EVENT[Event]
 
-	if ( CompatUnregisterEvent ) then
-		-- If we have a special "unregister" function
-		local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
-		if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
-			return
-		end
+	if ( ClassicEvent ) then
+		local OnEvent = Self:GetScript("OnEvent")
 
-		if ( IsType(CompatUnregisterEvent) == "table" ) then
-			for i=1,#CompatUnregisterEvent do
-				CAPI_EventHandler_Unregister(FrameOnEvent, CompatUnregisterEvent[i])
+		if ( OnEvent ) then
+			local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
+			if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
+				return
 			end
-		else
-			CAPI_EventHandler_Unregister(FrameOnEvent, CompatUnregisterEvent)
+
+			if ( IsType(ClassicEvent) == "table" ) then
+				for i=1,#ClassicEvent do
+					EventHandler_Unregister(OnEvent, Event, ClassicEvent[i])
+				end
+			else
+				EventHandler_Unregister(OnEvent, Event, ClassicEvent)
+			end
 		end
 	end
 end
@@ -184,17 +167,14 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	local RegisterUnitEvent = Self.___RegisterUnitEvent
 
 	if ( not RegisterUnitEvent ) then
-		-- Create a child frame to attach our unit-only onevent.
 		RegisterUnitEvent = CreateFrame("Frame")
 		Self.___RegisterUnitEvent = RegisterUnitEvent
 
-		-- Create unit-only onevent.
-		-- This will relay all valid info back to original onevent.
 		RegisterUnitEvent:SetScript("OnEvent", function(_, Event, ...)
-			local EventData = RegisterUnitEvent[Event]
+			local RegisteredUnit = RegisterUnitEvent[Event]
 			if ( EventData ) then
 				local Unit = ...
-				if ( EventData.Unit1 == Unit or EventData.Unit2 == Unit ) then
+				if ( RegisteredUnit[1] == Unit or RegisteredUnit[2] == Unit ) then
 					local OnEvent = Self:GetScript("OnEvent")
 					if ( OnEvent ) then
 						OnEvent(Self, Event, ...)
@@ -203,37 +183,36 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 			end
 		end)
 
-		-- Unregister RegisterUnitEvent if called on the parent.
-		hooksecurefunc(Self, "UnregisterEvent", function(_, Event)
+		HookSecureFunc(Self, "UnregisterEvent", function(_, Event)
 			if ( RegisterUnitEvent[Event] ) then
-				RegisterUnitEvent:UnregisterEvent(Event)
 				RegisterUnitEvent[Event] = nil
+				___UnregisterEvent(RegisterUnitEvent, Event) -- Prevent double method calls.
 			end
 		end)
 	end
 
-	local UnitEvent = RegisterUnitEvent[Event]
-	if ( not UnitEvent ) then
-		UnitEvent = {}
-		RegisterUnitEvent[Event] = UnitEvent
+	local RegisteredUnit = RegisterUnitEvent[Event]
+	if ( not RegisteredUnit ) then
+		RegisteredUnit = {}
+		RegisterUnitEvent[Event] = RegisteredUnit
 		RegisterUnitEvent:RegisterEvent(Event)
 	end
 
-	UnitEvent.Unit1 = Unit1
+	RegisteredUnit[1] = Unit1
 	if ( Unit2 ) then
-		UnitEvent.Unit2 = Unit2
+		RegisteredUnit[2] = Unit2
 	end
 end
 
--- Are we secure? I hope so...
-local MetaFrame = getmetatable(CreateFrame("Frame")).__index
-local MetaButton = getmetatable(CreateFrame("Button")).__index
-MetaFrame.RegisterUnitEvent = Method_RegisterUnitEvent
-MetaButton.RegisterUnitEvent = Method_RegisterUnitEvent
-hooksecurefunc(MetaFrame, "RegisterEvent", Method_RegisterEvent)
-hooksecurefunc(MetaFrame, "UnregisterEvent", Method_UnregisterEvent)
-hooksecurefunc(MetaButton, "RegisterEvent", Method_RegisterEvent)
-hooksecurefunc(MetaButton, "UnregisterEvent", Method_UnregisterEvent)
+-- To secure peace is to prepare for war.
+local FrameMeta = GetMetaTable(EventHandler).__index
+local ButtonMeta = GetMetaTable(CreateFrame("Button")).__index
+FrameMeta.RegisterUnitEvent = Method_RegisterUnitEvent
+ButtonMeta.RegisterUnitEvent = Method_RegisterUnitEvent
+HookSecureFunc(FrameMeta, "RegisterEvent", Method_RegisterEvent)
+HookSecureFunc(FrameMeta, "UnregisterEvent", Method_UnregisterEvent)
+HookSecureFunc(ButtonMeta, "RegisterEvent", Method_RegisterEvent)
+HookSecureFunc(ButtonMeta, "UnregisterEvent", Method_UnregisterEvent)
 
 --[[
 
@@ -242,7 +221,7 @@ hooksecurefunc(MetaButton, "UnregisterEvent", Method_UnregisterEvent)
 ]]
 
 local HEALCOMM
-local GUID_PLAYER
+local HEALCOMM_GUID_PLAYER
 local UHP = "UNIT_HEAL_PREDICTION"
 local UHP_UNITS = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
 
@@ -258,13 +237,13 @@ local function UNIT_HEAL_PREDICTION(Self, Event, GUID, ...)
 		local UnitID = UHP_UNITS[i]
 
 		if ( UnitGUID(UnitID) == GUID ) then
-			CAPI_EventHandler_OnEvent(Self, Event, UnitID)
+			EventHandler_Event(Self, Event, UnitID)
 		end
 	end
 end
 
 local function HealComm_HealStarted(Self, Event, SrcGUID, SpellID, Type, EndTime, ...)
-	if ( SrcGUID == GUID_PLAYER and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
+	if ( SrcGUID == HEALCOMM_GUID_PLAYER and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
 		UNIT_HEAL_PREDICTION(Self, UHP, ...)
 	end
 end
@@ -278,7 +257,7 @@ function EventHandler:UNIT_HEAL_PREDICTION_REGISTER(Self)
 		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
 		if ( HEALCOMM ) then
-			GUID_PLAYER = UnitGUID("player")
+			HEALCOMM_GUID_PLAYER = UnitGUID("player")
 
 			for i=1,40 do
 				TableInsert(UHP_UNITS, "raid"..i)
@@ -287,29 +266,29 @@ function EventHandler:UNIT_HEAL_PREDICTION_REGISTER(Self)
 	end
 
 	if ( HEALCOMM ) then
-		Self.HealComm_HealStarted = HealComm_HealStarted
-		Self.HealComm_ModifierChanged = HealComm_ModifierChanged
+		self.HealComm_HealStarted = HealComm_HealStarted
+		self.HealComm_ModifierChanged = HealComm_ModifierChanged
 
-		HEALCOMM.RegisterCallback(Self, "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(Self, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(Self, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(Self, "HealComm_HealStopped", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(self, "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(self, "HealComm_HealDelayed", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(self, "HealComm_HealUpdated", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(self, "HealComm_HealStopped", "HealComm_HealStarted")
 	end
 end
 
 function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER(Self)
 	if ( HEALCOMM ) then
-		HEALCOMM.UnregisterCallback(Self, "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(Self, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(Self, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(Self, "HealComm_HealStopped", "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(self, "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(self, "HealComm_HealDelayed")
+		HEALCOMM.UnregisterCallback(self, "HealComm_HealUpdated")
+		HEALCOMM.UnregisterCallback(self, "HealComm_HealStopped")
 
-		Self.HealComm_HealStarted = nil
-		Self.HealComm_ModifierChanged = nil
+		self.HealComm_HealStarted = nil
+		self.HealComm_ModifierChanged = nil
 	end
 end
 
-local function GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
+function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
 	if ( Event == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
 		-- Only fire "GROUP_ROSTER_UPDATE" for "RAID_ROSTER_UPDATE" if in a raid.
 		-- Can't REALLY remember if this is how it works... Help?
@@ -317,17 +296,22 @@ local function GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
 	end
 end
 
--- Cross refrence event names.
-COMPAT_EVENT_REGISTER = {
+--[[
+
+	EVENT SUPPORT
+
+]]
+
+CLASSIC_EVENT = {
 	["GROUP_ROSTER_UPDATE"] = {
 		"PARTY_MEMBERS_CHANGED",
 		"RAID_ROSTER_UPDATE",
 	},
-	["INSPECT_READY"] = 1,
-	[UHP] = 1,
+	["INSPECT_READY"] = "INSPECT_TALENT_READY",
+	[UHP] = UHP,
 }
 
-COMPAT_EVENT_TRIGGER = {
+HANDLER_EVENT = {
 	["PARTY_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
 	["RAID_ROSTER_UPDATE"] = "GROUP_ROSTER_UPDATE",
 	["INSPECT_TALENT_READY"] = "INSPECT_READY",

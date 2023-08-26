@@ -1,178 +1,35 @@
-local floor = math.floor
-local type = type
-local format = string.format
-local max = math.max
-local tonumber = tonumber
+local _G = _G
+local IsType = type
+local Max = math.max
+local Assert = assert
+local GetTime = GetTime
+local Floor = math.floor
+local ToNumber = tonumber
+local Format = string.format
+local TableInsert = table.insert
+local GetMetaTable = getmetatable
+local Format = string.format
+local Date = date
 
-local FrameData = {
-	CreateFrame("Frame"),
-	CreateFrame("Button"),
-	CreateFrame("Slider"),
-	CreateFrame("Cooldown"),
-	CreateFrame("StatusBar"),
-	CreateFrame("ScrollFrame"),
-	CreateFrame("CheckButton"),
-}
+local FrameRef = CreateFrame("Frame")
+local ButtonRef = CreateFrame("Button")
+local SliderRef = CreateFrame("Slider")
+local CooldownRef = CreateFrame("Cooldown")
+local StatusBarRef = CreateFrame("StatusBar")
+local ScrollFrameRef = CreateFrame("ScrollFrame")
+local CheckButtonRef = CreateFrame("CheckButton")
+local PlayerModelRef = CreateFrame("PlayerModel")
 
-local Texture, FontString
-local Frame = getmetatable(FrameData[1])
-local Button = getmetatable(FrameData[2])
-local Slider = getmetatable(FrameData[3])
-local Cooldown = getmetatable(FrameData[4])
-local StatusBar = getmetatable(FrameData[5])
-local ScrollFrame = getmetatable(FrameData[6])
-local CheckButton = getmetatable(FrameData[7])
-local PlayerModel = getmetatable(CreateFrame("PlayerModel"))
-
-for i, v in pairs(FrameData) do
-	-- TODO: Test if we can remove this loop.
-	if ( i ~= 4 ) then
-		Texture = getmetatable(v:CreateTexture())
-		FontString = getmetatable(v:CreateFontString())
-	end
-end
-
--- We can also emulate SetReverse so it hides the cooldown frame by
--- creating a hidden sub-cooldown and if onhide hook is set then hide on that.
--- though idk how to tell if from xml...
-local ___SetCooldown = FrameData[4].SetCooldown
-local function Method_SetCooldown(self, start, duration, modrate)
-	-- We're only "hooking" to set below for other methods.
-	self.___start = start
-	self.___duration = duration
-
-	___SetCooldown(self, start, duration, modrate)
-end
-
-local function Method_GetCooldownTimes(self)
-	-- This might not work entirely blizz-like, needs testing.
-	local start = self.___start or 0
-	local duration = self.___duration or 0
-
-	if ( duration > 0 ) then
-		if ( ((start + duration) - GetTime()) <= 0 ) then
-			start = 0
-			duration = 0
-
-			self.start = nil
-			self.duration = nil
-		end
-	end
-
-	return start, duration
-end
-
-local function GetCooldownDuration(self, ...)
-	local duration = 0
-
-	if ( self.___duration ) then
-		duration = self.___duration - (self.___start - GetTime())
-
-		if ( duration <= 0 ) then
-			self.start = nil
-			self.duration = nil
-		end
-	end
-
-	return duration
-end
-
-local function Method_SetShown(self, ...)
-	if ... then
-		self:Show()
-	else
-		self:Hide()
-	end
-end
-
-local function Method_SetEnabled(self, ...)
-	if ... then
-		self:Enable()
-	else
-		self:Disable()
-	end
-end
-
-local function Method_SetRemainingTime(self, _time, daysformat)
-	local time = _time
-	local dayInSeconds = 86400
-	local days = ""
-
-	self:SetText("")
-
-	if type(time) ~= "number" then
-		-- printc("EROR: Method_SetRemainingTime time is not number. Frame "..self:GetName())
-		return
-	end
-
-	if daysformat then
-		if time > 86400 then
-			self:SetText(floor(time / dayInSeconds)..format(" |4день:дня:дней;", time % 10))
-		else
-			self:SetText(date("!%X", time))
-		end
-	else
-		if time > dayInSeconds then
-			days = floor(time / dayInSeconds) .. "д "
-			time = time % dayInSeconds
-		end
-
-		if time and time >= 0 then
-			self:SetText(days .. date("!%X", time))
-		end
-	end
-end
-
-local function Method_SetSubTexCoord(self, left, right, top, bottom)
-	local ULx, ULy, LLx, LLy, URx, URy, LRx, LRy = self:GetTexCoord()
-
-	local leftedge = ULx
-	local rightedge = URx
-	local topedge = ULy
-	local bottomedge = LLy
-
-	local width  = rightedge - leftedge
-	local height = bottomedge - topedge
-
-	leftedge = ULx + width * left
-	topedge  = ULy  + height * top
-	rightedge = max(rightedge * right, ULx)
-	bottomedge = max(bottomedge * bottom, ULy)
-
-	ULx = leftedge
-	ULy = topedge
-	LLx = leftedge
-	LLy = bottomedge
-	URx = rightedge
-	URy = topedge
-	LRx = rightedge
-	LRy = bottomedge
-
-	self:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
-end
-
-local function Method_SetPortrait(self, displayID)
-	-- We could use the setportait function here?
-	local portrait = "Interface\\PORTRAITS\\Portrait_model_"..tonumber(displayID)
-	self:SetTexture(portrait)
-end
-
-local Panels = { "CollectionsJournal", "EncounterJournal" }
-local function Method_FixOpenPanel( self )
-	-- Hack, due to the oddities of the positioning system.
-	-- Necessary for the correct operation of the system of Professions.
-	for i = 1, #Panels do
-		local panel = _G[Panels[i]]
-
-		if panel then
-			if panel:IsShown() then
-				HideUIPanel(panel)
-				ShowUIPanel(self)
-				return true
-			end
-		end
-	end
-end
+local Frame = getmetatable(FrameRef).__index
+local Button = getmetatable(ButtonRef).__index
+local Slider = getmetatable(SliderRef).__index
+local Cooldown = getmetatable(CooldownRef).__index
+local StatusBar = getmetatable(StatusBarRef).__index
+local ScrollFrame = getmetatable(ScrollFrameRef).__index
+local CheckButton = getmetatable(CheckButtonRef).__index
+local PlayerModel = getmetatable(PlayerModelRef).__index
+local FrameTexture = getmetatable(FrameRef:CreateTexture()).__index
+local FrameFontString = getmetatable(FrameRef:CreateFontString()).__index
 
 local CONST_ATLAS_WIDTH			= 1
 local CONST_ATLAS_HEIGHT		= 2
@@ -184,164 +41,307 @@ local CONST_ATLAS_TILESHORIZ	= 7
 local CONST_ATLAS_TILESVERT		= 8
 local CONST_ATLAS_TEXTUREPATH	= 9
 
-local function Method_SetAtlas(self, atlasName, useAtlasSize)
-	assert(self, "SetAtlas: not found object");
-	assert(atlasName, "SetAtlas: AtlasName must be specified");
-	assert(ATLAS_INFO_STORAGE[atlasName], "SetAtlas: Atlas named "..atlasName.." does not exist");
+local GRAY_FONT_COLOR = GRAY_FONT_COLOR
+local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 
-	local atlas = ATLAS_INFO_STORAGE[atlasName];
+local PANELS = { "CollectionsJournal", "EncounterJournal" }
 
-	self:SetTexture(atlas[CONST_ATLAS_TEXTUREPATH] or "", atlas[CONST_ATLAS_TILESHORIZ], atlas[CONST_ATLAS_TILESVERT]);
+-- We can also emulate SetReverse so it hides the cooldown frame by
+-- creating a hidden sub-cooldown and if onhide hook is set then hide on that.
+-- though idk how to tell if from xml...
+local function Method_SetCooldown(Self, Start, Duration, Modrate)
+	Self.___Start = Start
+	Self.___Duration = Duration
+end
 
-	if useAtlasSize then
-		self:SetWidth(atlas[CONST_ATLAS_WIDTH])
-		self:SetHeight(atlas[CONST_ATLAS_HEIGHT])
+local function Method_GetCooldownTimes(Self)
+	-- This might not work entirely blizz-like, needs testing.
+	local Start = Self.___Start or 0
+	local Duration = Self.___Duration or 0
+
+	if ( Duration > 0 ) then
+		if ( ((Start + Duration) - GetTime()) <= 0 ) then
+			Start = 0
+			Duration = 0
+
+			Self.Start = nil
+			Self.Duration = nil
+		end
 	end
 
-	self:SetTexCoord(atlas[CONST_ATLAS_LEFT], atlas[CONST_ATLAS_RIGHT], atlas[CONST_ATLAS_TOP], atlas[CONST_ATLAS_BOTTOM])
-
-	self:SetHorizTile(atlas[CONST_ATLAS_TILESHORIZ])
-	self:SetVertTile(atlas[CONST_ATLAS_TILESVERT])
-
-	self.atlasName = atlasName;
+	return Start, Duration
 end
 
-local function Method_GetAtlas(self)
-	return self.atlasName
+local function GetCooldownDuration(Self, ...)
+	local Duration = 0
+
+	if ( Self.___Duration ) then
+		Duration = Self.___Duration - (Self.___Start - GetTime())
+
+		if ( Duration <= 0 ) then
+			Self.Start = nil
+			Self.Duration = nil
+		end
+	end
+
+	return Duration
 end
 
-local function Method_SmoothSetValue(self, value)
-	-- local smoothFrame = self._SmoothUpdateFrame or CreateFrame("Frame")
-	-- self._SmoothUpdateFrame =  smoothFrame
-end
-
-local function Method_SetDesaturated(self, toggle, color)
-	if toggle then
-		self:SetTextColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
+local function Method_SetShown(Self, ...)
+	if ... then
+		Self:Show()
 	else
-		if color then
-			self:SetTextColor(color.r, color.g, color.b)
+		Self:Hide()
+	end
+end
+
+local function Method_SetEnabled(Self, ...)
+	if ... then
+		Self:Enable()
+	else
+		Self:Disable()
+	end
+end
+
+local function Method_SetRemainingTime(Self, Time, DaysFormat)
+	local DayInSec = 86400
+	local Days = ""
+
+	Self:SetText("")
+
+	if ( Type(Time) ~= "number" ) then
+		-- printc("EROR: Method_SetRemainingTime time is not number. Frame "..Self:GetName())
+		return
+	end
+
+	if ( DaysFormat ) then
+		if ( Time > 86400 ) then
+			Self:SetText(Floor(Time / DayInSec)..Format(" |4день:дня:дней", Time % 10))
 		else
-			self:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+			Self:SetText(Date("!%X", Time))
+		end
+	else
+		if ( Time > DayInSec ) then
+			Days = Floor(Time / DayInSec) .. "д "
+			Time = Time % DayInSec
+		end
+
+		if ( Time and Time >= 0 ) then
+			Self:SetText(Days .. Date("!%X", Time))
 		end
 	end
 end
 
-local function Method_SetParentArray(self, arrayName, element, setInSelf)
-	local parent = not setInSelf and self:GetParent() or self
+local function Method_SetSubTexCoord(Self, Left, Right, Top, Bottom)
+	local UL_X, UL_Y, LL_X, LL_Y, UR_X, UR_Y, LR_X, LR_Y = Self:GetTexCoord()
 
-	if not parent[arrayName] then
-		parent[arrayName] = {}
+	local LeftEdge = UL_X
+	local RightEdge = UR_X
+	local TopEdge = UL_Y
+	local BottomEdge = LL_Y
+
+	local Width  = RightEdge - LeftEdge
+	local Height = BottomEdge - TopEdge
+
+	LeftEdge = UL_X + Width * Left
+	TopEdge  = UL_Y  + height * Top
+	RightEdge = Max(RightEdge * Right, UL_X)
+	BottomEdge = Max(BottomEdge * Bottom, UL_Y)
+
+	UL_X = LeftEdge
+	UL_Y = TopEdge
+	LL_X = LeftEdge
+	LL_Y = BottomEdge
+	UR_X = RightEdge
+	UR_Y = TopEdge
+	LR_X = RightEdge
+	LR_Y = BottomEdge
+
+	Self:SetTexCoord(UL_X, UL_Y, LL_X, LL_Y, UR_X, UR_Y, LR_X, LR_Y)
+end
+
+local function Method_SetPortrait(Self, DisplayID)
+	Self:SetTexture("Interface\\PORTRAITS\\Portrait_model_"..ToNumber(DisplayID))
+end
+
+local function Method_FixOpenPanel(Self)
+	-- Hack, due to the oddities of the positioning system.
+	-- Necessary for the correct operation of the system of Professions.
+	for i = 1, #PANELS do
+		local Panel = _G[PANELS[i]]
+
+		if ( Panel ) then
+			if Panel:IsShown() then
+				HideUIPanel(Panel)
+				ShowUIPanel(Self)
+				return true
+			end
+		end
+	end
+end
+
+local function Method_SetAtlas(Self, AtlasName, UseAtlasSize, FilterMode)
+	Assert(Self, "SetAtlas: not found object")
+	Assert(AtlasName, "SetAtlas: AtlasName must be specified")
+	Assert(ATLAS_INFO_STORAGE[AtlasName], "SetAtlas: Atlas named "..AtlasName.." does not exist")
+
+	local Atlas = ATLAS_INFO_STORAGE[AtlasName]
+
+	Self:SetTexture(Atlas[CONST_ATLAS_TEXTUREPATH] or "", Atlas[CONST_ATLAS_TILESHORIZ], Atlas[CONST_ATLAS_TILESVERT])
+
+	if ( UseAtlasSize ) then
+		Self:SetWidth(Atlas[CONST_ATLAS_WIDTH])
+		Self:SetHeight(Atlas[CONST_ATLAS_HEIGHT])
 	end
 
-	table.insert(parent[arrayName], element or self)
+	Self:SetTexCoord(Atlas[CONST_ATLAS_LEFT], Atlas[CONST_ATLAS_RIGHT], Atlas[CONST_ATLAS_TOP], Atlas[CONST_ATLAS_BOTTOM])
+
+	Self:SetHorizTile(Atlas[CONST_ATLAS_TILESHORIZ])
+	Self:SetVertTile(Atlas[CONST_ATLAS_TILESVERT])
+
+	Self.___AtlasName = AtlasName
 end
 
-local function Method_ClearAndSetPoint(self, ...)
-	self:ClearAllPoints()
-	self:SetPoint(...)
+local function Method_GetAtlas(Self)
+	return Self.___AtlasName
 end
 
-local function Method_CreateLine(self, ...)
-	-- self is a nineslice
-	local Line = self:CreateTexture(...)
+local function Method_SmoothSetValue(Self, value)
+	-- local SmoothFrame = Self._SmoothUpdateFrame or CreateFrame("Frame")
+	-- Self._SmoothUpdateFrame =  SmoothFrame
+end
+
+local function Method_SetDesaturated(Self, Toggle, Color)
+	if ( Toggle ) then
+		Self:SetTextColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
+	else
+		if ( Color ) then
+			Self:SetTextColor(Color.r, Color.g, Color.b)
+		else
+			Self:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+		end
+	end
+end
+
+local function Method_SetParentArray(Self, ArrayName, Element, SetInSelf)
+	local Parent = (not SetInSelf) and Self:GetParent() or Self
+
+	if ( not Parent[ArrayName] ) then
+		Parent[ArrayName] = {}
+	end
+
+	TableInsert(Parent[ArrayName], Element or Self)
+end
+
+local function Method_ClearAndSetPoint(Self, ...)
+	Self:ClearAllPoints()
+	Self:SetPoint(...)
+end
+
+local function Method_CreateLine(Self, ...)
+	-- Self is NineSlice
+	local Line = Self:CreateTexture(...)
 	Line.IsLine = true
 	return Line
 end
 
-local function Method_IsRectValid(self, ...)
+local function Method_IsRectValid(Self, ...)
 	return true
 end
 
--- Frame Method
-function Frame.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function Frame.__index:FixOpenPanel( ... ) Method_FixOpenPanel( self, ... ) end
-function Frame.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function Frame.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
-function Frame.__index:SetIgnoreParentScale( ... ) end -- TODO
-function Frame.__index:CreateMaskTexture( ... ) end -- TODO
-function Frame.__index:SetClipsChildren( ... ) end -- TODO
-function Frame.__index:SetPortraitZoom( ... ) end -- TODO
-function Frame.__index:IsRectValid( ... ) Method_IsRectValid(self, ...) end
-function Frame.__index:SetForbidden( ... )  end -- TODO
-function Frame.__index:IsForbidden( ... ) end -- TODO
+local function Method_TODO(Self, ...)
+	-- Empty, like my soul.
+end
+
+-- FRAME
+Frame.SetShown = Method_SetShown
+Frame.FixOpenPanel = Method_FixOpenPanel
+Frame.SetParentArray = Method_SetParentArray
+Frame.ClearAndSetPoint = Method_ClearAndSetPoint
+Frame.IsRectValid = Method_IsRectValid
+Frame.SetIgnoreParentScale = Method_TODO
+Frame.CreateMaskTexture = Method_TODO
+Frame.SetClipsChildren = Method_TODO
+Frame.SetPortraitZoom = Method_TODO
+Frame.SetForbidden = Method_TODO
+Frame.IsForbidden = Method_TODO
 	-- Line
-	function Frame.__index:CreateLine( ... ) return Method_CreateLine(self, ...) end -- TODO
+		Frame.CreateLine = Method_CreateLine
 
--- Button Method
-function Button.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function Button.__index:SetEnabled( ... ) Method_SetEnabled( self, ... ) end
-function Button.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function Button.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
-function Button.__index:SetNormalAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetNormalTexture(), atlasName, useAtlasSize, filterMode )  end
-function Button.__index:SetPushedAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetPushedTexture(), atlasName, useAtlasSize, filterMode )  end
-function Button.__index:SetDisabledAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetDisabledTexture(), atlasName, useAtlasSize, filterMode )  end
-function Button.__index:SetHighlightAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self:GetHighlightTexture(), atlasName, useAtlasSize, filterMode )  end
-function Button.__index:SetForbidden( ... )  end -- TODO
-function Button.__index:IsForbidden( ... ) end -- TODO
+	-- TEXTURE (FRAME)
+		FrameTexture.SetShown = Method_SetShown
+		FrameTexture.SetSubTexCoord = Method_SetSubTexCoord
+		FrameTexture.SetPortrait = Method_SetPortrait -- This doesn't actually exist in WoW API
+		FrameTexture.SetAtlas = Method_SetAtlas
+		FrameTexture.GetAtlas = Method_GetAtlas
+		FrameTexture.SetParentArray = Method_SetParentArray
+		FrameTexture.ClearAndSetPoint = Method_ClearAndSetPoint
+		FrameTexture.SetMask = Method_TODO
+		FrameTexture.GetNumMaskTextures = function(Self) return 0 end
+		FrameTexture.SetSnapToPixelGrid = Method_TODO
+		FrameTexture.SetTexelSnappingBias = Method_TODO
+		FrameTexture.SetColorTexture = function(Self, ...) Self:SetVertexColor(...) end
+			-- Line
+				FrameTexture.SetThickness = Method_TODO
+				FrameTexture.SetStartPoint = Method_TODO
+				FrameTexture.SetEndPoint = Method_TODO
+				FrameTexture.SetIgnoreParentAlpha = Method_TODO
 
--- Slider Method
-function Slider.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function Slider.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function Slider.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
+	-- FONTSTRING (FRAME)
+		FrameFontString.SetShown = Method_SetShown
+		FrameFontString.SetRemainingTime = Method_SetRemainingTime
+		FrameFontString.SetDesaturated = Method_SetDesaturated
+		FrameFontString.SetParentArray = Method_SetParentArray
+		FrameFontString.ClearAndSetPoint = Method_ClearAndSetPoint
 
--- Texture Method
-function Texture.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function Texture.__index:SetSubTexCoord( left, right, top, bottom ) Method_SetSubTexCoord( self, left, right, top, bottom ) end
-function Texture.__index:SetPortrait( displayID ) Method_SetPortrait( self, displayID ) end
-function Texture.__index:SetAtlas( atlasName, useAtlasSize, filterMode ) Method_SetAtlas( self, atlasName, useAtlasSize, filterMode ) end
-function Texture.__index:GetAtlas() return Method_GetAtlas( self ) end
-function Texture.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function Texture.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
-function Texture.__index:SetMask() end -- TODO
-function Texture.__index:GetNumMaskTextures() return 0 end -- TODO
-function Texture.__index:SetSnapToPixelGrid() end -- TODO
-function Texture.__index:SetTexelSnappingBias() end -- TODO
-function Texture.__index:SetColorTexture( ... ) self:SetVertexColor( ... ) end
-	-- Line
-		function Texture.__index:SetThickness( ... ) end -- TODO
-		function Texture.__index:SetStartPoint( ... ) end -- TODO
-		function Texture.__index:SetEndPoint( ... ) end -- TODO
-		function Texture.__index:SetIgnoreParentAlpha( ... ) end -- TODO
+-- BUTTON
+Button.SetShown = Method_SetShown
+Button.SetEnabled = Method_SetEnabled
+Button.SetParentArray = Method_SetParentArray
+Button.ClearAndSetPoint = Method_ClearAndSetPoint
+Button.SetNormalAtlas = function(Self, ...) Method_SetAtlas(Self:GetNormalTexture(), ...)  end
+Button.SetPushedAtlas = function(Self, ...) Method_SetAtlas(Self:GetPushedTexture(), ...)  end
+Button.SetDisabledAtlas = function(Self, ...) Method_SetAtlas(Self:GetDisabledTexture(), ...)  end
+Button.SetHighlightAtlas = function(Self, ...) Method_SetAtlas(Self:GetHighlightTexture(), ...)  end
+Button.SetForbidden = Method_TODO
+Button.IsForbidden = Method_TODO
 
--- StatusBar Method
-function StatusBar.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function StatusBar.__index:SmoothSetValue( value ) Method_SmoothSetValue( self, value ) end
-function StatusBar.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function StatusBar.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
+-- SLIDER
+Slider.SetShown = Method_SetShown
+Slider.SetParentArray = Method_SetParentArray
+Slider.ClearAndSetPoint = Method_ClearAndSetPoint
 
--- FontString Method
-function FontString.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function FontString.__index:SetRemainingTime( time, daysformat ) Method_SetRemainingTime( self, time, daysformat ) end
-function FontString.__index:SetDesaturated( toggle, color ) Method_SetDesaturated( self, toggle, color ) end
-function FontString.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function FontString.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
+-- STATUSBAR
+StatusBar.SetShown = Method_SetShown
+StatusBar.SmoothSetValue = Method_SmoothSetValue
+StatusBar.SetParentArray = Method_SetParentArray
+StatusBar.ClearAndSetPoint = Method_ClearAndSetPoint
 
--- ScrollFrame Method
-function ScrollFrame.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function ScrollFrame.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function ScrollFrame.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
+-- SCROLLFRAME
+ScrollFrame.SetShown = Method_SetShown
+ScrollFrame.SetParentArray = Method_SetParentArray
+ScrollFrame.ClearAndSetPoint = Method_ClearAndSetPoint
 
--- CheckButton Method
-function CheckButton.__index:SetShown( ... ) Method_SetShown( self, ... ) end
-function CheckButton.__index:SetEnabled( ... ) Method_SetEnabled( self, ... ) end
-function CheckButton.__index:SetParentArray( arrayName, element, setInSelf ) Method_SetParentArray( self, arrayName, element, setInSelf ) end
-function CheckButton.__index:ClearAndSetPoint( ... ) Method_ClearAndSetPoint( self, ... ) end
+-- CHECKBUTTON
+CheckButton.SetShown = Method_SetShown
+CheckButton.SetEnabled = Method_SetEnabled
+CheckButton.SetParentArray = Method_SetParentArray
+CheckButton.ClearAndSetPoint = Method_ClearAndSetPoint
 
--- Cooldown Method
-function Cooldown.__index:Clear( ... ) self:SetCooldown(0, 0) end
-function Cooldown.__index:SetHideCountdownNumbers( ... ) end -- TODO
-function Cooldown.__index:SetDrawBling( ... ) end -- TODO
-function Cooldown.__index:SetDrawSwipe( ... ) end -- TODO
-function Cooldown.__index:IsPaused( ... ) end -- TODO
-function Cooldown.__index:Pause( ... ) end -- TODO
-function Cooldown.__index:Resume( ... ) end -- TODO
-function Cooldown.__index:SetSwipeTexture( ... ) end -- TODO
-function Cooldown.__index:SetSwipeColor( ... ) end -- TODO
-function Cooldown.__index:SetCooldown( ... ) Method_SetCooldown( self, ... ) end
-function Cooldown.__index:GetCooldownTimes( ... ) return Method_GetCooldownTimes( self ) end
-function Cooldown.__index:GetCooldownDuration( ... ) return Method_GetCooldownDuration( self ) end
+-- COOLDOWN
+hooksecurefunc(Cooldown, "SetCooldown", Method_SetCooldown)
+Cooldown.Clear = function(Self) Self:SetCooldown(0, 0) end
+Cooldown.SetHideCountdownNumbers = function(Self, Hide) Self.noCooldownCount = (Hide) and true or nil end
+Cooldown.SetDrawBling = Method_TODO
+Cooldown.SetDrawSwipe = Method_TODO
+Cooldown.IsPaused = Method_TODO
+Cooldown.Pause = Method_TODO
+Cooldown.Resume = Method_TODO
+Cooldown.SetSwipeTexture = Method_TODO
+Cooldown.SetSwipeColor = Method_TODO
+Cooldown.GetCooldownTimes = Method_GetCooldownTimes
+Cooldown.GetCooldownDuration = Method_GetCooldownDuration
 
--- PlayerModel Method
-function PlayerModel.__index:ClearTransform( ... ) end -- TODO
-function PlayerModel.__index:SetPortraitZoom( ... ) end -- TODO: just make it zoom into parent (snip: WA to calc)
+-- PLAYERMODEL
+PlayerModel.ClearTransform = Method_TODO
+PlayerModel.SetPortraitZoom = Method_TODO -- Just make it zoom into parent (code: WA => calc)
