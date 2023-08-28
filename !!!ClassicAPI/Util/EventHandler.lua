@@ -1,8 +1,6 @@
 local IsType = type
 local BitBand = bit.band
 local UnitGUID = UnitGUID
-local TableRemove = table.remove
-local TableInsert = table.insert
 local GetMetaTable = getmetatable
 local HookSecureFunc = hooksecurefunc
 local GetNumPartyMembers = GetNumPartyMembers
@@ -12,7 +10,7 @@ local EventHandler = CreateFrame("Frame")
 local ___RegisterEvent = EventHandler.RegisterEvent
 local ___UnregisterEvent = EventHandler.UnregisterEvent
 
-local EVENT = {}
+local EVENT_STORAGE = {}
 local CLASSIC_EVENT
 local HANDLER_EVENT
 
@@ -22,90 +20,86 @@ local HANDLER_EVENT
 
 ]]
 
-local function EventData(Type, Event)
-	local Event = Event
-	local EventData = EVENT[Event]
+local function EventHandler_Unregister(Self, Function, Event, Event2)
+	local EventData = EVENT_STORAGE[Event]
 
-	-- Main Event
-	if ( not EventData and Type == "INSERT" ) then
-		local Storage = {}
-		EVENT[Event] = Storage
-		EventData = Storage
-	end
-
-	local DataTotal = 0
 	if ( EventData ) then
-		DataTotal = #EventData
-	end
+		local EventDataTotal, Index = 0
 
-	-- Return the data.
-	return EventData, DataTotal, Event
-end
+		for i=1,#EventData do
+			local Callback = EventData[i]
 
-local function EventHandler_Unregister(Function, Event, Event2)
-	local Event = Event
-	local Callback, CallbackTotal
-	Callback, CallbackTotal, Event = EventData("REMOVE", Event)
+			if ( Callback ) then
+				EventDataTotal = EventDataTotal + 1
 
-	if ( Callback ) then
-		if ( CallbackTotal > 1 ) then
-			for i=1,CallbackTotal do
-				if ( Callback[i] == Function ) then
-					Callback[i] = false
-					break
+				if ( Callback.Func == Function ) then
+					Index = i
+					if ( EventDataTotal > 1 ) then break end
 				end
 			end
-		else
-			EVENT[Event] = nil
-			___UnregisterEvent(EventHandler, Event2)
+		end
+
+		if ( Index ) then
+			if ( EventDataTotal == 1 ) then
+				EVENT_STORAGE[Event] = nil
+				___UnregisterEvent(EventHandler, Event2)
+
+				local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
+				if ( UnregisterFunc ) then
+					UnregisterFunc(nil, Self)
+				end
+			else
+				EventData[Index] = false
+			end
 		end
 	end
 end
 
-local function EventHandler_Register(Function, Event, Event2)
-	local Index
-	local Event = Event
-	local Callback, CallbackTotal
-	Callback, CallbackTotal, Event = EventData("INSERT", Event)
+local function EventHandler_Register(Self, Function, Event, Event2)
+	local EventData = EVENT_STORAGE[Event]
+	local EventDataTotal = 0
 
-	if ( CallbackTotal > 0 ) then
-		for i=1,CallbackTotal do
-			local Exists = Callback[i]
-			if ( Exists == false ) then
-				Index = i
-				break
-			elseif ( Exists == Function ) then
+	if ( not EventData ) then
+		local _ = {}
+		EVENT_STORAGE[Event] = _
+		EventData = _
+	else
+		EventDataTotal = #EventData
+
+		for i=1,EventDataTotal do
+			if ( EventData[i].Func == Function ) then
 				return
 			end
 		end
 	end
 
-	if ( not Index ) then
-		Index = CallbackTotal + 1
-	end
-
-	Callback[Index] = Function
+	EventData[EventDataTotal + 1] = {Func = Function, Self = Self}
 	___RegisterEvent(EventHandler, Event2)
 end
 
 local function EventHandler_Event(Self, Event, ...)
 	Event = HANDLER_EVENT[Event] or Event
 
-	local Callback, CallbackTotal = EventData(nil, Event)
-	if ( not Callback ) then
-		return
-	end
-
 	local TriggerFunc = EventHandler[Event.."_TRIGGER"]
 	if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
 		return
 	end
 
-	for i=1,CallbackTotal do
-		local Function = Callback[i]
+	local EventData, Shuffle = EVENT_STORAGE[Event], 1
+	for i=1,#EventData do
+		local Callback = EventData[i]
 
-		if ( Function ) then
-			Function(Self, Event, ...)
+		if ( Callback ) then
+			Callback.Func(Callback.Self, Event, ...)
+
+			if ( i ~= Shuffle ) then
+				EventData[Shuffle] = Callback
+				EventData[i] = nil
+			end
+
+			Shuffle = Shuffle + 1
+		else
+			EventData[i] = nil
 		end
 	end
 end
@@ -130,10 +124,10 @@ local function Method_RegisterEvent(Self, Event)
 
 			if ( IsType(ClassicEvent) == "table" ) then
 				for i=1,#ClassicEvent do
-					EventHandler_Register(OnEvent, Event, ClassicEvent[i])
+					EventHandler_Register(Self, OnEvent, Event, ClassicEvent[i])
 				end
 			else
-				EventHandler_Register(OnEvent, Event, ClassicEvent)
+				EventHandler_Register(Self, OnEvent, Event, ClassicEvent)
 			end
 		end
 	end
@@ -146,17 +140,12 @@ local function Method_UnregisterEvent(Self, Event)
 		local OnEvent = Self:GetScript("OnEvent")
 
 		if ( OnEvent ) then
-			local UnregisterFunc = EventHandler[Event.."_UNREGISTER"]
-			if ( UnregisterFunc and UnregisterFunc(nil, Self) == false ) then
-				return
-			end
-
 			if ( IsType(ClassicEvent) == "table" ) then
 				for i=1,#ClassicEvent do
-					EventHandler_Unregister(OnEvent, Event, ClassicEvent[i])
+					EventHandler_Unregister(Self, OnEvent, Event, ClassicEvent[i])
 				end
 			else
-				EventHandler_Unregister(OnEvent, Event, ClassicEvent)
+				EventHandler_Unregister(Self, OnEvent, Event, ClassicEvent)
 			end
 		end
 	end
@@ -164,17 +153,17 @@ end
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	-- TODO: Expand units to be unlimited!
-	local RegisterUnitEvent = Self.___RegisterUnitEvent
+	local UnitEvent = Self.___UnitEvent
 
-	if ( not RegisterUnitEvent ) then
-		RegisterUnitEvent = CreateFrame("Frame")
-		Self.___RegisterUnitEvent = RegisterUnitEvent
+	if ( not UnitEvent ) then
+		UnitEvent = CreateFrame("Frame")
+		Self.___UnitEvent = UnitEvent
 
-		RegisterUnitEvent:SetScript("OnEvent", function(_, Event, ...)
-			local RegisteredUnit = RegisterUnitEvent[Event]
-			if ( EventData ) then
+		UnitEvent:SetScript("OnEvent", function(_, Event, ...)
+			local Units = UnitEvent[Event]
+			if ( Units ) then
 				local Unit = ...
-				if ( RegisteredUnit[1] == Unit or RegisteredUnit[2] == Unit ) then
+				if ( Units[1] == Unit or Units[2] == Unit ) then
 					local OnEvent = Self:GetScript("OnEvent")
 					if ( OnEvent ) then
 						OnEvent(Self, Event, ...)
@@ -184,27 +173,26 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 		end)
 
 		HookSecureFunc(Self, "UnregisterEvent", function(_, Event)
-			if ( RegisterUnitEvent[Event] ) then
-				RegisterUnitEvent[Event] = nil
-				___UnregisterEvent(RegisterUnitEvent, Event) -- Prevent double method calls.
+			if ( UnitEvent[Event] ) then
+				UnitEvent[Event] = nil
+				___UnregisterEvent(UnitEvent, Event) -- Stop extra method call.
 			end
 		end)
 	end
 
-	local RegisteredUnit = RegisterUnitEvent[Event]
-	if ( not RegisteredUnit ) then
-		RegisteredUnit = {}
-		RegisterUnitEvent[Event] = RegisteredUnit
-		RegisterUnitEvent:RegisterEvent(Event)
+	local Units = UnitEvent[Event]
+	if ( not Units ) then
+		Units = {}
+		UnitEvent[Event] = Units
+		UnitEvent:RegisterEvent(Event)
 	end
 
-	RegisteredUnit[1] = Unit1
+	Units[1] = Unit1
 	if ( Unit2 ) then
-		RegisteredUnit[2] = Unit2
+		Units[2] = Unit2
 	end
 end
 
--- To secure peace is to prepare for war.
 local FrameMeta = GetMetaTable(EventHandler).__index
 local ButtonMeta = GetMetaTable(CreateFrame("Button")).__index
 FrameMeta.RegisterUnitEvent = Method_RegisterUnitEvent
@@ -221,77 +209,72 @@ HookSecureFunc(ButtonMeta, "UnregisterEvent", Method_UnregisterEvent)
 ]]
 
 local HEALCOMM
-local HEALCOMM_GUID_PLAYER
+local HEALCOMM_GUID
 local UHP = "UNIT_HEAL_PREDICTION"
-local UHP_UNITS = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
+local UHP_UNIT = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
 
-local function UNIT_HEAL_PREDICTION(Self, Event, GUID, ...)
-	local IsParty = (GetNumPartyMembers() > 0)
-	local IsRaid = (GetNumRaidMembers() > 0)
+local function UNIT_HEAL_PREDICTION(_, Event, GUID, ...)
+	local Raid = GetNumRaidMembers()
+	local Unit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
 
-	for i=1,#UHP_UNITS do
-		if ( (not IsParty and i > 4) or (not IsRaid and i > 8) ) then
-			return
-		end
-
-		local UnitID = UHP_UNITS[i]
-
+	for i=1,Unit do
+		local UnitID = UHP_UNIT[i]
 		if ( UnitGUID(UnitID) == GUID ) then
-			EventHandler_Event(Self, Event, UnitID)
+			EventHandler_Event(nil, Event, UnitID)
 		end
 	end
 end
 
-local function HealComm_HealStarted(Self, Event, SrcGUID, SpellID, Type, EndTime, ...)
-	if ( SrcGUID == HEALCOMM_GUID_PLAYER and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
-		UNIT_HEAL_PREDICTION(Self, UHP, ...)
+local function HealComm_HealStarted(_, Event, SrcGUID, SpellID, Type, EndTime, ...)
+	if ( SrcGUID == HEALCOMM_GUID and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
+		UNIT_HEAL_PREDICTION(_, UHP, ...)
 	end
 end
 
-local function HealComm_ModifierChanged(Self, Event, SrcGUID)
-	UNIT_HEAL_PREDICTION(Self, UHP, SrcGUID)
+local function HealComm_ModifierChanged(_, Event, SrcGUID)
+	UNIT_HEAL_PREDICTION(_, UHP, SrcGUID)
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_REGISTER(Self)
+function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
 	if ( HEALCOMM == nil ) then
 		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
 		if ( HEALCOMM ) then
-			HEALCOMM_GUID_PLAYER = UnitGUID("player")
+			HEALCOMM_GUID = UnitGUID("player")
 
 			for i=1,40 do
-				TableInsert(UHP_UNITS, "raid"..i)
+				UHP_UNIT[#UHP_UNIT+1] = "raid"..i
 			end
 		end
 	end
 
-	if ( HEALCOMM ) then
-		self.HealComm_HealStarted = HealComm_HealStarted
-		self.HealComm_ModifierChanged = HealComm_ModifierChanged
+	local EH = EventHandler
+	if ( HEALCOMM and not EH.HealComm_HealStarted) then
+		EH.HealComm_HealStarted = HealComm_HealStarted
+		EH.HealComm_ModifierChanged = HealComm_ModifierChanged
 
-		HEALCOMM.RegisterCallback(self, "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(self, "HealComm_HealStopped", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(EH, "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(EH, "HealComm_HealDelayed", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(EH, "HealComm_HealUpdated", "HealComm_HealStarted")
+		HEALCOMM.RegisterCallback(EH, "HealComm_HealStopped", "HealComm_HealStarted")
 	end
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER(Self)
-	if ( HEALCOMM ) then
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealDelayed")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealUpdated")
-		HEALCOMM.UnregisterCallback(self, "HealComm_HealStopped")
+function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
+	local EH = EventHandler
+	if ( HEALCOMM and EH.HealComm_HealStarted ) then
+		HEALCOMM.UnregisterCallback(EH, "HealComm_HealStarted")
+		HEALCOMM.UnregisterCallback(EH, "HealComm_HealDelayed")
+		HEALCOMM.UnregisterCallback(EH, "HealComm_HealUpdated")
+		HEALCOMM.UnregisterCallback(EH, "HealComm_HealStopped")
 
-		self.HealComm_HealStarted = nil
-		self.HealComm_ModifierChanged = nil
+		EH.HealComm_HealStarted = nil
+		EH.HealComm_ModifierChanged = nil
 	end
 end
 
-function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(Self, Event, ...)
+function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(_, Event)
 	if ( Event == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
-		-- Only fire "GROUP_ROSTER_UPDATE" for "RAID_ROSTER_UPDATE" if in a raid.
-		-- Can't REALLY remember if this is how it works... Help?
 		return false
 	end
 end
@@ -303,10 +286,7 @@ end
 ]]
 
 CLASSIC_EVENT = {
-	["GROUP_ROSTER_UPDATE"] = {
-		"PARTY_MEMBERS_CHANGED",
-		"RAID_ROSTER_UPDATE",
-	},
+	["GROUP_ROSTER_UPDATE"] = {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"},
 	["INSPECT_READY"] = "INSPECT_TALENT_READY",
 	[UHP] = UHP,
 }
