@@ -8,5 +8,5 @@
 	<Include file="SharedUIPanelTemplates.xml" />
 	<Include file="SecureUIPanelTemplates.xml" />
 
-	<Script file="OptionsWindow.lua" />
+	<Script file="InterfaceOptions.lua" />
 </Ui>
