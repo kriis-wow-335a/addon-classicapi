@@ -7,4 +7,6 @@
 	<Include file="Backdrop.xml" />
 	<Include file="SharedUIPanelTemplates.xml" />
 	<Include file="SecureUIPanelTemplates.xml" />
+
+	<Script file="OptionsWindow.lua" />
 </Ui>
