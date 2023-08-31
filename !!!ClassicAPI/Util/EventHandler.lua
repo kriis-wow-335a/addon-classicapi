@@ -1,4 +1,3 @@
-local Select = select
 local BitBand = bit.band
 local UnitGUID = UnitGUID
 local GetMetaTable = getmetatable
