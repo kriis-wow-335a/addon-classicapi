@@ -1,4 +1,4 @@
-local IsType = type
+local Select = select
 local BitBand = bit.band
 local UnitGUID = UnitGUID
 local GetMetaTable = getmetatable
@@ -77,7 +77,7 @@ local function EventHandler_Register(Self, Function, Event, Event2)
 	___RegisterEvent(EventHandler, Event2)
 end
 
-local function EventHandler_Event(Self, Event, ...)
+local function EventHandler_Fire(Self, Event, ...)
 	Event = HANDLER_EVENT[Event] or Event
 
 	local TriggerFunc = EventHandler[Event.."_TRIGGER"]
@@ -103,7 +103,7 @@ local function EventHandler_Event(Self, Event, ...)
 		end
 	end
 end
-EventHandler:SetScript("OnEvent", EventHandler_Event)
+EventHandler:SetScript("OnEvent", EventHandler_Fire)
 
 --[[
 
@@ -122,7 +122,7 @@ local function Method_RegisterEvent(Self, Event)
 				return
 			end
 
-			if ( IsType(ClassicEvent) == "table" ) then
+			if ( ClassicEvent[1] ) then
 				for i=1,#ClassicEvent do
 					EventHandler_Register(Self, OnEvent, Event, ClassicEvent[i])
 				end
@@ -140,7 +140,7 @@ local function Method_UnregisterEvent(Self, Event)
 		local OnEvent = Self:GetScript("OnEvent")
 
 		if ( OnEvent ) then
-			if ( IsType(ClassicEvent) == "table" ) then
+			if ( ClassicEvent[1] ) then
 				for i=1,#ClassicEvent do
 					EventHandler_Unregister(Self, OnEvent, Event, ClassicEvent[i])
 				end
@@ -152,7 +152,6 @@ local function Method_UnregisterEvent(Self, Event)
 end
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
-	-- TODO: Expand units to be unlimited!
 	local UnitEvent = Self.___UnitEvent
 
 	if ( not UnitEvent ) then
@@ -204,7 +203,7 @@ HookSecureFunc(ButtonMeta, "UnregisterEvent", Method_UnregisterEvent)
 
 --[[
 
-	UNIT_HEAL_PREDICTION EMULATION
+	UNIT_HEAL_PREDICTION
 
 ]]
 
@@ -213,26 +212,32 @@ local HEALCOMM_GUID
 local UHP = "UNIT_HEAL_PREDICTION"
 local UHP_UNIT = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
 
-local function UNIT_HEAL_PREDICTION(_, Event, GUID, ...)
-	local Raid = GetNumRaidMembers()
-	local Unit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
+local function UNIT_HEAL_PREDICTION(Limit, GUID, ...)
+	if ( not Limit ) then
+		local Raid = GetNumRaidMembers()
+		Limit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
+	end
 
-	for i=1,Unit do
+	if ( ... ) then
+		UNIT_HEAL_PREDICTION(Limit, ...)
+	end
+
+	for i=1,Limit do
 		local UnitID = UHP_UNIT[i]
 		if ( UnitGUID(UnitID) == GUID ) then
-			EventHandler_Event(nil, Event, UnitID)
+			EventHandler_Fire(nil, UHP, UnitID)
 		end
 	end
 end
 
 local function HealComm_HealStarted(_, Event, SrcGUID, SpellID, Type, EndTime, ...)
 	if ( SrcGUID == HEALCOMM_GUID and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
-		UNIT_HEAL_PREDICTION(_, UHP, ...)
+		UNIT_HEAL_PREDICTION(nil, ...)
 	end
 end
 
-local function HealComm_ModifierChanged(_, Event, SrcGUID)
-	UNIT_HEAL_PREDICTION(_, UHP, SrcGUID)
+local function HealComm_ModifierChanged(_, _, SrcGUID)
+	UNIT_HEAL_PREDICTION(nil, SrcGUID)
 end
 
 function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
