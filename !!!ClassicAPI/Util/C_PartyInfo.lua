@@ -6,7 +6,7 @@ local NewTicker = C_Timer.NewTicker
 C_PartyInfo = C_PartyInfo or {}
 
 local countdownTicker
-C_PartyInfo.DoCountdown = function(count)
+function C_PartyInfo.DoCountdown(count)
 	if ( countdownTicker ) then
 		return
 	end

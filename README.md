@@ -28,7 +28,7 @@
 
 - **What is the motivation for this?** I got tired of manually trying to backport addons and thought of ways I could make it a bit easier.
 
-- **X and Y doesn't work!** This is still _very_ much a work in progress. Of course features will be missing and things won't work flawlessly. There are also **a lot** of things that are impossible to backport due to limitations with the older 3.3.5a client, but the plan is to _try_ to make as much work as possible. It's still early in developement and I have a lot planned in the future.
+- **X and Y doesn't work!** This is still _very_ much a work in progress. Features will be missing and things won't work flawlessly. There are also **a lot** of things that are impossible to backport due to limitations with the older 3.3.5a client, but the plan is to _try_ to make as much work as possible. It's still early in developement and I have a lot planned in the future.
 
 - **Can you update this quicker/backport my favorite addon?** I have other hobbies/priorities, it's impossible to devote _all_ my time to backporting addons. I basically work on this when I have some free time. I don't do requests and any issues created requesting I backport their favorite addon _will_ be deleted/ignored.
 

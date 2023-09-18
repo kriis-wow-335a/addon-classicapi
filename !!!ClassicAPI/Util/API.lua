@@ -8,8 +8,6 @@ local floor = math.floor
 local UnitName = UnitName
 local tostring = tostring
 local GetAddOnInfo = GetAddOnInfo
-local __SendAddonMessage = SendAddonMessage
-
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
 	local Throt = Throt or Self.throttle or 0.1
@@ -76,16 +74,6 @@ end
 
 function _xpcall(...)
 	__xpcall(...) -- original
-end
-
-function SendAddonMessage(...)
-	-- Prevent new types from actually being called, thus preventing error.
-	local _, _, Type = ...
-	if ( Type ~= "PARTY" and Type ~= "RAID" and Type ~= "GUILD" and Type ~= "BATTLEGROUND" and Type ~= "WHISPER" ) then
-		return
-	end
-
-	__SendAddonMessage(...) -- original
 end
 
 function GetAddOnEnableState(character, addon)
