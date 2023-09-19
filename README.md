@@ -30,6 +30,8 @@
 
 - **Can I run 3.3.5a addons alongside this?** Yes.
 
+- **Can I download and run any Classic addon?** As of right now, no. Some simpler addons _may_ work, but more advanced ones likely still require tweaking.
+
 - **Can you backport my favorite addon?** I can't devote all my time to this project, or backporting addons. I work on this when I have some free time. Currently I'm not allowing requests for backporting addons and all requests will be ignored.
 
 - **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/classicapi/-/issues) with as much detail as possible.
