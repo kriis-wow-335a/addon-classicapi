@@ -1,5 +1,5 @@
 # ClassicAPI for WotLK (3.3.5a - Private Server)
-**`Backport useful Blizzard Classic API functions/systems to WotLK 3.3.5a. This will allow addons to seemlessly work between versions, or make it easier to backport.`**
+**`Backport useful Blizzard Classic API functions/systems to WotLK 3.3.5a.`**
 
 ---
 
