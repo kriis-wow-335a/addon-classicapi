@@ -12,13 +12,9 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 		if ( LibHealComm ) then
 			if ( not GUID ) then
 				Unit = UnitGUID(Unit)
-
-				if ( Healer ) then
-					Healer = UnitGUID(Healer)
-				end
 			end
 
-			return LibHealComm:GetHealAmount(Unit, LibHealComm.CASTED_HEALS, GetTime() + 5, Healer)
+			return LibHealComm:GetHealAmount(Unit, LibHealComm.CASTED_HEALS, GetTime() + 5, UnitGUID("player"))
 		end
 	end
 end
