@@ -22,20 +22,7 @@ function AreColorsEqual(left, right)
 	return left == right;
 end
 
---[[
-RAID_CLASS_COLORS = {};
-do
-	local classes = {"HUNTER", "WARLOCK", "PRIEST", "PALADIN", "MAGE", "ROGUE", "DRUID", "SHAMAN", "WARRIOR", "DEATHKNIGHT", "MONK", "DEMONHUNTER", "EVOKER"};
-	for i, className in ipairs(classes) do
-		RAID_CLASS_COLORS[className] = C_ClassColor.GetClassColor(className);
-	end
-end
-
 for k, v in pairs(RAID_CLASS_COLORS) do
-	v.colorStr = v:GenerateHexColor();
-end]]
-
-for k, v in pairs(RAID_CLASS_COLORS) do -- Workaround for above.
 	local colorMixin = CreateColor(v.r, v.g, v.b, 1);
 	colorMixin.colorStr = colorMixin:GenerateHexColor();
 	RAID_CLASS_COLORS[k] = colorMixin;
