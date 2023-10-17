@@ -144,7 +144,7 @@ local function Method_SetSubTexCoord(Self, Left, Right, Top, Bottom)
 	local Height = BottomEdge - TopEdge
 
 	LeftEdge = UL_X + Width * Left
-	TopEdge  = UL_Y  + height * Top
+	TopEdge  = UL_Y  + Height * Top
 	RightEdge = Max(RightEdge * Right, UL_X)
 	BottomEdge = Max(BottomEdge * Bottom, UL_Y)
 
