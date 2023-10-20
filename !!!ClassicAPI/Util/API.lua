@@ -7,6 +7,7 @@ local __xpcall = xpcall
 local floor = math.floor
 local UnitName = UnitName
 local tostring = tostring
+local securecall = securecall
 local GetAddOnInfo = GetAddOnInfo
 
 function AnimateTexCoords(Self, Width, Height, FWidth, FHeight, NumFrames, Elapsed, Throt)
@@ -74,6 +75,28 @@ end
 
 function _xpcall(...)
 	__xpcall(...) -- original
+end
+
+local function secureexecutenext(tbl, prev, func, ...)
+    local key, value = next(tbl, prev)
+
+    if key ~= nil then
+        pcall(func, key, value, ...)  -- Errors are silently discarded!
+    end
+
+    return key
+end
+
+function secureexecuterange(tbl, func, ...)
+    local key = nil
+
+    repeat
+        key = securecall(secureexecutenext, tbl, key, func, ...)
+    until key == nil
+end
+
+function securecallfunction(func, ...)
+	return securecall(func, ...)
 end
 
 function GetAddOnEnableState(character, addon)
