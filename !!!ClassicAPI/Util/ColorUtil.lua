@@ -1,15 +1,15 @@
+if ( ColorMixin or CreateColor ) then return end
+
 function ExtractColorValueFromHex(str, index)
 	return tonumber(str:sub(index, index + 1), 16) / 255;
 end
 
-if ( not CreateColorFromHexString ) then
-	function CreateColorFromHexString(hexColor)
-		if #hexColor == 8 then
-			local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
-			return CreateColor(r, g, b, a);
-		else
-			--GMError("CreateColorFromHexString input must be hexadecimal digits in this format: AARRGGBB.");
-		end
+function CreateColorFromHexString(hexColor)
+	if #hexColor == 8 then
+		local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
+		return CreateColor(r, g, b, a);
+	else
+		--GMError("CreateColorFromHexString input must be hexadecimal digits in this format: AARRGGBB.");
 	end
 end
 
