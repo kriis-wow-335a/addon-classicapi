@@ -2,12 +2,14 @@ function ExtractColorValueFromHex(str, index)
 	return tonumber(str:sub(index, index + 1), 16) / 255;
 end
 
-function CreateColorFromHexString(hexColor)
-	if #hexColor == 8 then
-		local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
-		return CreateColor(r, g, b, a);
-	else
-		--GMError("CreateColorFromHexString input must be hexadecimal digits in this format: AARRGGBB.");
+if ( not CreateColorFromHexString ) then
+	function CreateColorFromHexString(hexColor)
+		if #hexColor == 8 then
+			local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
+			return CreateColor(r, g, b, a);
+		else
+			--GMError("CreateColorFromHexString input must be hexadecimal digits in this format: AARRGGBB.");
+		end
 	end
 end
 
@@ -23,6 +25,10 @@ function AreColorsEqual(left, right)
 end
 
 for k, v in pairs(RAID_CLASS_COLORS) do
+	if ( v.colorStr ) then
+		break
+	end
+
 	local colorMixin = CreateColor(v.r, v.g, v.b, 1);
 	colorMixin.colorStr = colorMixin:GenerateHexColor();
 	RAID_CLASS_COLORS[k] = colorMixin;

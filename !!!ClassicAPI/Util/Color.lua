@@ -1,3 +1,5 @@
+if ( ColorMixin or CreateColor ) then return end
+
 ColorMixin = {}
 
 function CreateColor(r, g, b, a)
@@ -58,15 +60,4 @@ end
 
 function WrapTextInColorCode(text, colorHexString)
     return ("|c%s%s|r"):format(colorHexString, text)
-end
-
---[[
-
-	COMPAT
-
-]]
-
--- (s0high UI): Issue#9
-function ColorMixin:WrapTextInColorTableCode(text)
-    return WrapTextInColorCode(text, self:GenerateHexColor())
 end
