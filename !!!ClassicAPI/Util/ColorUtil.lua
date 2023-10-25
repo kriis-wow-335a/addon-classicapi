@@ -26,7 +26,7 @@ end
 
 for k, v in pairs(RAID_CLASS_COLORS) do
 	if ( v.colorStr ) then
-		break
+		return
 	end
 
 	local colorMixin = CreateColor(v.r, v.g, v.b, 1);

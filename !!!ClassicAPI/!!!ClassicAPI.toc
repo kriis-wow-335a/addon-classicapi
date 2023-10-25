@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: !!!ClassicAPI
 ## Notes: Backported Classic's API for cross-compatible addons. - Author: |cff7f7fffTsoukie|r
-## Version: 1.1.13
+## Version: 1.1.14
 ## Author: Tsoukie
 Lib\Load.xml
 Load.xml
