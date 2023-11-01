@@ -75,10 +75,10 @@ if ( not C_Timer or C_Timer._version ~= 3 ) then
 		return ticker
 	end
 
-	function Timer:After(duration, callback)
-		if ( self ~= Timer ) then
-			callback = duration
-			duration = self
+	function Timer.After(duration, callback, _)
+		if ( _ ) then
+			duration = callback
+			callback = _
 		end
 
 		AddDelayedCall({
@@ -88,20 +88,20 @@ if ( not C_Timer or C_Timer._version ~= 3 ) then
 		})
 	end
 
-	function Timer:NewTimer(duration, callback)
-		if ( self ~= Timer ) then
-			callback = duration
-			duration = self
+	function Timer.NewTimer(duration, callback, _)
+		if ( _ ) then
+			duration = callback
+			callback = _
 		end
 
 		return CreateTicker(duration, callback, 1)
 	end
 
-	function Timer:NewTicker(duration, callback, iterations)
-		if ( self ~= Timer ) then
-			iterations = callback
-			callback = duration
-			duration = self
+	function Timer.NewTicker(duration, callback, iterations, _)
+		if ( _ ) then
+			duration = callback
+			callback = iterations
+			iterations = _
 		end
 
 		return CreateTicker(duration, callback, iterations)
