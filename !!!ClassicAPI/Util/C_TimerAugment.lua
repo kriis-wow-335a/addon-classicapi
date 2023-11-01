@@ -1,11 +1,12 @@
-if not C_Timer or C_Timer._version ~= 2 then
+if ( not C_Timer or C_Timer._version ~= 3 ) then
 	local setmetatable = setmetatable
 	local type = type
 	local tinsert = table.insert
 	local tremove = table.remove
 
-	C_Timer = C_Timer or {}
-	C_Timer._version = 2
+	local Timer = C_Timer or {}
+	C_Timer = Timer
+	Timer._version = 3
 
 	local TickerPrototype = {}
 	local TickerMetatable = {
@@ -16,42 +17,43 @@ if not C_Timer or C_Timer._version ~= 2 then
 	local waitTable = {}
 	local waitFrame = TimerFrame or CreateFrame("Frame", "TimerFrame")
 	waitFrame:SetScript("OnUpdate", function(self, elapsed)
-		local total = #waitTable
+		local wait = #waitTable
+		local total = wait
 		local i = 1
 
 		while i <= total do
 			local ticker = waitTable[i]
 
-			if ticker._cancelled then
+			if ( ticker._cancelled ) then
 				tremove(waitTable, i)
 				total = total - 1
-			elseif ticker._delay > elapsed then
+			elseif ( ticker._delay > elapsed ) then
 				ticker._delay = ticker._delay - elapsed
 				i = i + 1
 			else
 				ticker._callback(ticker)
 
-				if ticker._remainingIterations == -1 then
+				if ( ticker._remainingIterations == -1 ) then
 					ticker._delay = ticker._duration
 					i = i + 1
-				elseif ticker._remainingIterations > 1 then
+				elseif ( ticker._remainingIterations > 1 ) then
 					ticker._remainingIterations = ticker._remainingIterations - 1
 					ticker._delay = ticker._duration
 					i = i + 1
-				elseif ticker._remainingIterations == 1 then
+				elseif ( ticker._remainingIterations == 1 ) then
 					tremove(waitTable, i)
 					total = total - 1
 				end
 			end
 		end
 
-		if #waitTable == 0 then
+		if ( wait == 0 ) then
 			self:Hide()
 		end
 	end)
 
 	local function AddDelayedCall(ticker, oldTicker)
-		if oldTicker and type(oldTicker) == "table" then
+		if ( oldTicker and type(oldTicker) == "table" ) then
 			ticker = oldTicker
 		end
 
@@ -73,7 +75,12 @@ if not C_Timer or C_Timer._version ~= 2 then
 		return ticker
 	end
 
-	function C_Timer.After(duration, callback)
+	function Timer:After(duration, callback)
+		if ( self ~= Timer ) then
+			callback = duration
+			duration = self
+		end
+
 		AddDelayedCall({
 			_remainingIterations = 1,
 			_delay = duration,
@@ -81,11 +88,22 @@ if not C_Timer or C_Timer._version ~= 2 then
 		})
 	end
 
-	function C_Timer.NewTimer(duration, callback)
+	function Timer:NewTimer(duration, callback)
+		if ( self ~= Timer ) then
+			callback = duration
+			duration = self
+		end
+
 		return CreateTicker(duration, callback, 1)
 	end
 
-	function C_Timer.NewTicker(duration, callback, iterations)
+	function Timer:NewTicker(duration, callback, iterations)
+		if ( self ~= Timer ) then
+			iterations = callback
+			callback = duration
+			duration = self
+		end
+
 		return CreateTicker(duration, callback, iterations)
 	end
 
