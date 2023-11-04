@@ -4,7 +4,7 @@ if ( not C_Timer or C_Timer._version ~= 3 ) then
 	local tinsert = table.insert
 	local tremove = table.remove
 
-	local Timer = C_Timer or {}
+	local Timer = {}
 	C_Timer = Timer
 	Timer._version = 3
 
@@ -17,6 +17,10 @@ if ( not C_Timer or C_Timer._version ~= 3 ) then
 	local waitTable = {}
 	local waitFrame = TimerFrame or CreateFrame("Frame", "TimerFrame")
 	waitFrame:SetScript("OnUpdate", function(self, elapsed)
+		if ( C_Timer ~= Timer ) then
+			C_Timer = Timer -- Force our C_Timer
+		end
+
 		local wait = #waitTable
 		local total = wait
 		local i = 1
