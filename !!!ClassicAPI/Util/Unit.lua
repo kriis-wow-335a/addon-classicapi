@@ -79,9 +79,3 @@ function UnitFullName(Unit)
 
 	return name, realm
 end
-
-function GetUnitName(Unit, showServerName)
-	local name, realm = UnitName(Unit)
-
-	return realm and realm ~= "" and name .. "-" .. realm or name
-end
