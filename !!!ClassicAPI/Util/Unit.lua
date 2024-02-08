@@ -70,8 +70,18 @@ function C_UnitChannelInfo(Unit)
 	return name, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellId
 end
 
-function UnitFullName(unitID)
-	local name, realm = UnitName(unit)
-	local namerealm = realm and realm ~= "" and name .. "-" .. realm or name
-	return namerealm
+function UnitFullName(Unit)
+	local name, realm = UnitName(Unit)
+
+	if ( Unit == "player" ) then
+		realm = GetNormalizedRealmName()
+	end
+
+	return name, realm
+end
+
+function GetUnitName(Unit, showServerName)
+	local name, realm = UnitName(Unit)
+
+	return realm and realm ~= "" and name .. "-" .. realm or name
 end

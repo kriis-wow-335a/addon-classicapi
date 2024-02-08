@@ -28,7 +28,7 @@
 
 - **What is the motivation for this?** After backporting a few addons, I thought of ways to make the process a bit simpler. This is a large task, so features will be missing and things won't work flawlessly. This is still _very_ much a work in progress. There are also limitations with the older 3.3.5a client and will prevent certain features from being backported. The plan is make as much work as possible.
 
-- **Can I run 3.3.5a addons alongside this?** Yes.
+- **Can I run 3.3.5a addons alongside this?** Yes. Though some addons do have a small chance to conflict, especially if they're also backported.
 
 - **Can I download and run any Classic addon?** As of right now, no. Some simpler addons _may_ work, but more advanced ones likely still require tweaking.
 

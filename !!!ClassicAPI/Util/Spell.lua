@@ -41,3 +41,11 @@ function C_GetSpellInfo(spell)
 	end
 	return name, rank, icon, castTime, minRange, maxRange
 end
+
+function GetSpellSubtext(id)
+	if ( id ) then
+		local _, rank = GetSpellInfo(id)
+
+		return rank
+	end
+end

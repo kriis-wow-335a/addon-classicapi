@@ -5,6 +5,7 @@ local ceil = math.ceil
 local GetTime = GetTime
 local __xpcall = xpcall
 local floor = math.floor
+local gsub = string.gsub
 local UnitName = UnitName
 local tostring = tostring
 local securecall = securecall
@@ -130,4 +131,13 @@ end
 
 function GetServerTime()
 	return GetTime()
+end
+
+function GetNormalizedRealmName()
+	return gsub(GetRealmName(), "[-%s]", "")
+end
+
+function Ambiguate(fullName, context)
+	-- TODO: Make diff context work properly.
+	return fullName
 end
