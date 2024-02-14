@@ -3,7 +3,7 @@ local mod = mod
 local pcall = pcall
 local ceil = math.ceil
 local GetTime = GetTime
-local __xpcall = xpcall
+--local __xpcall = xpcall
 local floor = math.floor
 local gsub = string.gsub
 local UnitName = UnitName
@@ -60,7 +60,7 @@ function PassClickToParent(Self, ...)
 	end
 end
 
-function xpcall(Called, Erro, ...)
+--[[function xpcall(Called, Erro, ...)
 	-- Weakaura uses this a lot. It doesnt handle self.X function correctly on 3.3.5, so we emulate it.
 	local Success, a, b, c, d, e, f = pcall(Called, ...)
 	-- We really need a better way to pass the returns...
@@ -76,7 +76,7 @@ end
 
 function _xpcall(...)
 	__xpcall(...) -- original
-end
+end]]
 
 local function secureexecutenext(tbl, prev, func, ...)
     local key, value = next(tbl, prev)
@@ -113,13 +113,13 @@ function HasVehicleActionBar()
 	return _G.VehicleMenuBar:IsShown()
 end
 
---- WA TEST
-function GetSchoolString(arg)
+--[[function GetSchoolString(arg)
+	-- TODO
 	-- Return name of spell school?
 	return "_UNKNOWN_"
 	--print(arg)
 	--SchoolStringTable[school]
-end
+end]]
 
 function GetDifficultyInfo(id)
 	--return "0 Player (Heroic)", "party", false, false, false, false, nil
