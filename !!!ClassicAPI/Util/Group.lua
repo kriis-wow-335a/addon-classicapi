@@ -12,6 +12,7 @@ local UnitName = UnitName
 local PromoteToAssistant = PromoteToAssistant
 local DemoteAssistant = DemoteAssistant
 local NewTicker = C_Timer.NewTicker
+local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
 
 function IsRaidMarkerActive(index)
     return false
@@ -20,11 +21,17 @@ end
 function GetDisplayedAllyFrames()
 end
 
-function IsInGroup()
+function IsInGroup(LE_CATEGORY)
+	if ( LE_CATEGORY and LE_CATEGORY == LE_PARTY_CATEGORY_INSTANCE ) then
+		return false
+	end
 	return GetNumRaidMembers() > 0 or GetNumPartyMembers() > 0
 end
 
-function IsInRaid()
+function IsInRaid(LE_CATEGORY)
+	if ( LE_CATEGORY and LE_CATEGORY ~= LE_PARTY_CATEGORY_INSTANCE ) then
+		return false
+	end
 	return GetNumRaidMembers() > 0
 end
 
