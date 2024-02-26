@@ -1,10 +1,6 @@
 -- Allow radio buttons within UIDropDownMenu.
 hooksecurefunc("UIDropDownMenu_AddButton", function(ButtonInfo, Level)
-	if ( not UIDROPDOWNMENU_OPEN_MENU ) then
-		return
-	end
-
-	if ( not ButtonInfo.notCheckable ) then
+	if ( UIDROPDOWNMENU_OPEN_MENU and not ButtonInfo.notCheckable ) then
 		local ListFrame = _G["DropDownList"..(Level or 1)]
 		local ListFrameIndex = (ListFrame) and ListFrame.numButtons or 1
 		local Radio = _G[ListFrame:GetName().."Button"..ListFrameIndex.."Check"]
