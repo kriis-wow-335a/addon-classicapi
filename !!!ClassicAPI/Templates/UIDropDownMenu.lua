@@ -1,79 +1,34 @@
-local function UIDropDownMenu_CreateUnChecked(object)
-    local uncheck = _G[object:GetName().."UnCheck"];
-    if ( uncheck ) then
-        return;
-    end
+-- Allow radio buttons within UIDropDownMenu.
+hooksecurefunc("UIDropDownMenu_AddButton", function(ButtonInfo, Level)
+	if ( not UIDROPDOWNMENU_OPEN_MENU ) then
+		return
+	end
 
-    uncheck = object:CreateTexture("$parentUnCheck", "BORDER");
-    _G[object:GetName().."UnCheck"] = uncheck;
-    uncheck:SetSize(16, 16);
-    uncheck:SetPoint("Left");
-end
+	if ( not ButtonInfo.notCheckable ) then
+		local ListFrame = _G["DropDownList"..(Level or 1)]
+		local ListFrameIndex = (ListFrame) and ListFrame.numButtons or 1
+		local Radio = _G[ListFrame:GetName().."Button"..ListFrameIndex.."Check"]
 
-hooksecurefunc("UIDropDownMenu_AddButton", function(info, level)
-    if ( not level ) then
-        level = 1;
-    end
+		if ( ButtonInfo.disabled or (ButtonInfo.isRadio and not ButtonInfo.checked) ) then
+			Radio:SetDesaturated(true)
+			Radio:SetAlpha(.25)
+		else
+			Radio:SetDesaturated(false)
+			Radio:SetAlpha(1)
+		end
 
-    local listFrame = _G["DropDownList"..level];
-    local index = listFrame and listFrame.numButtons or 1;
+		if ( ButtonInfo.isRadio ) then
+			Radio:SetTexture("Interface\\Buttons\\UI-RadioButton")
+			Radio:Show()
 
-    listFrame = listFrame or _G["DropDownList"..level];
-    local listFrameName = listFrame:GetName();
-
-    local button = _G[listFrameName.."Button"..index];
-    UIDropDownMenu_CreateUnChecked(button);
-
-    if ( not info.notCheckable ) then
-        local check = _G[listFrameName.."Button"..index.."Check"];
-        local uncheck = _G[listFrameName.."Button"..index.."UnCheck"];
-        if ( info.disabled ) then
-            check:SetDesaturated(true);
-            check:SetAlpha(0.5);
-            uncheck:SetDesaturated(true);
-            uncheck:SetAlpha(0.5);
-        else
-            check:SetDesaturated(false);
-            check:SetAlpha(1);
-            uncheck:SetDesaturated(false);
-            uncheck:SetAlpha(1);
-        end
-
-        if ( info.isRadio ) then
-            --check:SetTexCoord(0.0, 0.5, 0.5, 1.0);
-            check:SetTexCoord(0.25, 0.5, 0, 1);
-            check:SetTexture("Interface\\Buttons\\UI-RadioButton");
-            --uncheck:SetTexCoord(0.5, 1.0, 0.5, 1.0);
-            uncheck:SetTexCoord(0.75, 1, 0, 1);
-            uncheck:SetTexture("Interface\\Buttons\\UI-RadioButton");
-        else
-            check:SetTexCoord(0, 1, 0, 1);
-            check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check");
-        end
-
-        -- Checked can be a function now
-        local checked = info.checked;
-        if ( type(checked) == "function" ) then
-            checked = checked(button);
-        end
-        -- Show the check if checked
-        if ( checked ) then
-            button:LockHighlight();
-            check:Show();
-            uncheck:Hide();
-        else
-            button:UnlockHighlight();
-            check:Hide();
-            uncheck:Show();
-        end
-    else
-        _G[listFrameName.."Button"..index.."Check"]:Hide();
-        _G[listFrameName.."Button"..index.."UnCheck"]:Hide();
-    end
-
-    if ( not info.isRadio ) then
-        _G[listFrameName.."Button"..index.."UnCheck"]:Hide();
-    end
-
-    button.checked = info.checked;
+			if ( ButtonInfo.checked ) then
+				Radio:SetTexCoord(.25, .5, 0, 1)
+			else
+				Radio:SetTexCoord(0, .25, 0, 1)
+			end
+		else
+			Radio:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+			Radio:SetTexCoord(0, 1, 0, 1)
+		end
+	end
 end)

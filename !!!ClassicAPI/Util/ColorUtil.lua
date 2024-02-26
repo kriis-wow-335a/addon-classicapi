@@ -1,4 +1,20 @@
-if ( ColorMixin or CreateColor ) then return end
+local _G = _G
+local RAID_CLASS_COLORS = _G.RAID_CLASS_COLORS
+
+local CONFLICT -- Flagged when something has added colorStr before CAPI.
+
+for k, v in pairs(RAID_CLASS_COLORS) do
+	if ( v.colorStr ) then
+		CONFLICT = 1
+		return
+	end
+
+	RAID_CLASS_COLORS[k].colorStr = CreateColor(v.r, v.g, v.b, 1):GenerateHexColor();
+end
+
+if ( CONFLICT ) then
+	return
+end
 
 function ExtractColorValueFromHex(str, index)
 	return tonumber(str:sub(index, index + 1), 16) / 255;
@@ -22,16 +38,6 @@ function AreColorsEqual(left, right)
 		return left:IsEqualTo(right);
 	end
 	return left == right;
-end
-
-for k, v in pairs(RAID_CLASS_COLORS) do
-	if ( v.colorStr ) then
-		return
-	end
-
-	local colorMixin = CreateColor(v.r, v.g, v.b, 1);
-	colorMixin.colorStr = colorMixin:GenerateHexColor();
-	RAID_CLASS_COLORS[k] = colorMixin;
 end
 
 function GetClassColor(classFilename)

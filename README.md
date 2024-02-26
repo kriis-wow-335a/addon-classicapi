@@ -1,6 +1,8 @@
 # ClassicAPI for WotLK (3.3.5a - Private Server)
 **`Backport useful Blizzard Classic API functions/systems to WotLK 3.3.5a.`**
 
+<img src="https://i.imgur.com/viZROsQ.jpeg" width="100%">
+
 ---
 
 ### ⚠ Note: Still in early development and many features will be missing.
