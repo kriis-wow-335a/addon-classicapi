@@ -1,17 +1,16 @@
+local _, Private = ...
+
 local BitBand = bit.band
-local UnitGUID = UnitGUID
 local GetMetaTable = getmetatable
 local HookSecureFunc = hooksecurefunc
-local GetNumPartyMembers = GetNumPartyMembers
-local GetNumRaidMembers = GetNumRaidMembers
 
 local EventHandler = CreateFrame("Frame")
 local ___RegisterEvent = EventHandler.RegisterEvent
 local ___UnregisterEvent = EventHandler.UnregisterEvent
 
 local EVENT_STORAGE = {}
-local CLASSIC_EVENT
-local HANDLER_EVENT
+local CLASSIC_EVENT = {}
+local HANDLER_EVENT = {}
 
 --[[
 
@@ -106,9 +105,10 @@ EventHandler:SetScript("OnEvent", EventHandler_Fire)
 
 --[[
 
-	METHOD REPLACEMENT 
+	METHOD HOOK(S)
 
 ]]
+
 local function Method_RegisterEvent(Self, Event)
 	local ClassicEvent = CLASSIC_EVENT[Event]
 
@@ -191,6 +191,29 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	end
 end
 
+--[[
+	MODERN EVENT TO 335 EVENT: EventHandler_AddClassicEvent
+	----
+	arg1: Modern Event
+	arg2: 335 Client Event (Table or String)
+	arg3: Return ClassicEvent back to registered frame(s) OnEvent func (*If required)
+
+]]
+
+local function EventHandler_AddClassicEvent(ClassicEvent, Event, IsHandlerEvent)
+	CLASSIC_EVENT[ClassicEvent] = Event
+
+	if ( IsHandlerEvent ~= false ) then
+		if ( Event[1] ) then
+			for i=1,#Event do
+				HANDLER_EVENT[Event[i]] = ClassicEvent
+			end
+		else
+			HANDLER_EVENT[Event] = ClassicEvent
+		end
+	end
+end
+
 local FrameMeta = GetMetaTable(EventHandler).__index
 local ButtonMeta = GetMetaTable(CreateFrame("Button")).__index
 FrameMeta.RegisterUnitEvent = Method_RegisterUnitEvent
@@ -200,103 +223,9 @@ HookSecureFunc(FrameMeta, "UnregisterEvent", Method_UnregisterEvent)
 HookSecureFunc(ButtonMeta, "RegisterEvent", Method_RegisterEvent)
 HookSecureFunc(ButtonMeta, "UnregisterEvent", Method_UnregisterEvent)
 
---[[
-
-	UNIT_HEAL_PREDICTION
-
-]]
-
-local HEALCOMM
-local HEALCOMM_GUID
-local UHP = "UNIT_HEAL_PREDICTION"
-local UHP_UNIT = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
-
-local function UNIT_HEAL_PREDICTION(Limit, GUID, ...)
-	if ( not Limit ) then
-		local Raid = GetNumRaidMembers()
-		Limit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
-	end
-
-	if ( ... ) then
-		UNIT_HEAL_PREDICTION(Limit, ...)
-	end
-
-	for i=1,Limit do
-		local UnitID = UHP_UNIT[i]
-		if ( UnitGUID(UnitID) == GUID ) then
-			EventHandler_Fire(nil, UHP, UnitID)
-		end
-	end
-end
-
-local function HealComm_HealStarted(_, Event, SrcGUID, SpellID, Type, EndTime, ...)
-	if ( SrcGUID == HEALCOMM_GUID and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
-		UNIT_HEAL_PREDICTION(nil, ...)
-	end
-end
-
-local function HealComm_ModifierChanged(_, _, SrcGUID)
-	UNIT_HEAL_PREDICTION(nil, SrcGUID)
-end
-
-function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
-	if ( HEALCOMM == nil ) then
-		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
-
-		if ( HEALCOMM ) then
-			HEALCOMM_GUID = UnitGUID("player")
-
-			for i=1,40 do
-				UHP_UNIT[#UHP_UNIT+1] = "raid"..i
-			end
-		end
-	end
-
-	local EH = EventHandler
-	if ( HEALCOMM and not EH.HealComm_HealStarted) then
-		EH.HealComm_HealStarted = HealComm_HealStarted
-		EH.HealComm_ModifierChanged = HealComm_ModifierChanged
-
-		HEALCOMM.RegisterCallback(EH, "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EH, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EH, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EH, "HealComm_HealStopped", "HealComm_HealStarted")
-	end
-end
-
-function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
-	local EH = EventHandler
-	if ( HEALCOMM and EH.HealComm_HealStarted ) then
-		HEALCOMM.UnregisterCallback(EH, "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(EH, "HealComm_HealDelayed")
-		HEALCOMM.UnregisterCallback(EH, "HealComm_HealUpdated")
-		HEALCOMM.UnregisterCallback(EH, "HealComm_HealStopped")
-
-		EH.HealComm_HealStarted = nil
-		EH.HealComm_ModifierChanged = nil
-	end
-end
-
-function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(_, Event)
-	if ( Event == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
-		return false
-	end
-end
-
---[[
-
-	EVENT SUPPORT
-
-]]
-
-CLASSIC_EVENT = {
-	["GROUP_ROSTER_UPDATE"] = {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"},
-	["INSPECT_READY"] = "INSPECT_TALENT_READY",
-	[UHP] = UHP,
-}
-
-HANDLER_EVENT = {
-	["PARTY_MEMBERS_CHANGED"] = "GROUP_ROSTER_UPDATE",
-	["RAID_ROSTER_UPDATE"] = "GROUP_ROSTER_UPDATE",
-	["INSPECT_TALENT_READY"] = "INSPECT_READY",
-}
+-- Private Namespace
+Private.EventHandler = EventHandler
+Private.EventHandler_Register = EventHandler_Register
+Private.EventHandler_Unregister = EventHandler_Unregister
+Private.EventHandler_Fire = EventHandler_Fire
+Private.EventHandler_AddClassicEvent = EventHandler_AddClassicEvent

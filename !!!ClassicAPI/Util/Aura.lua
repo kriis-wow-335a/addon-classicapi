@@ -2,39 +2,12 @@ local UnitAura = UnitAura
 local UnitBuff = UnitBuff
 local UnitDebuff = UnitDebuff
 local GetSpellInfo = GetSpellInfo
+local UnitAffectingCombat = UnitAffectingCombat
 
 local AURA_CLASS
 local AURA_CAN_APPLY
 
 local _, CLASS_PLAYER = UnitClass("player")
-
-function C_UnitAura(...)
-	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitAura(...)
-	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
-end
-
-function C_UnitBuff(...)
-	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitBuff(...)
-	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
-end
-
-function C_UnitDebuff(...)
-	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitDebuff(...)
-	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
-end
-
-function CompactUnitFrame_UtilShouldDisplayDebuff(...)
-	local _, _, _, _, _, _, _, Caster, _, _, SpellID = UnitDebuff(...)
-
-	if ( SpellID ) then
-		local HasCustom, AlwaysShowMine, ShowForMySpec = SpellGetVisibilityInfo(SpellID, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
-		if ( HasCustom ) then
-			return ShowForMySpec or (AlwaysShowMine and (Caster == "player" or Caster == "pet" or Caster == "vehicle"))
-		end
-
-		return true
-	end
-end
 
 function SpellIsPriorityAura(SpellID)
 	return false
@@ -101,6 +74,37 @@ function SpellGetVisibilityInfo(SpellID, Type)
 				end
 			end
 		end
+	end
+end
+
+local SpellCanApplyAura = SpellCanApplyAura
+local SpellGetVisibilityInfo = SpellGetVisibilityInfo
+
+function C_UnitAura(...)
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitAura(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
+end
+
+function C_UnitBuff(...)
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitBuff(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID, SpellCanApplyAura(Name)
+end
+
+function C_UnitDebuff(...)
+	local Name, Rank, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID = UnitDebuff(...)
+	return Name, Icon, Count, Type, Duration, Expire, Caster, Steal, Consolidate, ID
+end
+
+function CompactUnitFrame_UtilShouldDisplayDebuff(...)
+	local _, _, _, _, _, _, _, Caster, _, _, SpellID = UnitDebuff(...)
+
+	if ( SpellID ) then
+		local HasCustom, AlwaysShowMine, ShowForMySpec = SpellGetVisibilityInfo(SpellID, UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT")
+		if ( HasCustom ) then
+			return ShowForMySpec or (AlwaysShowMine and (Caster == "player" or Caster == "pet" or Caster == "vehicle"))
+		end
+
+		return true
 	end
 end
 
