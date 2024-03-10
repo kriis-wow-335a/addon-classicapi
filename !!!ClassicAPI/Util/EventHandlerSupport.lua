@@ -17,7 +17,7 @@ local _ = Private.EventHandler_AddClassicEvent
 local GetNumRaidMembers = GetNumRaidMembers
 
 _("INSPECT_READY", "INSPECT_TALENT_READY")
-_("SPELL_DATA_LOAD_RESULT", "SPELL_DATA_LOAD_RESULT", false)
+_("SPELL_DATA_LOAD_RESULT")
 -- UNIT_HEAL_PREDICTION : HealPrediction.lua
 
 -- GROUP_ROSTER_UPDATE

@@ -2,6 +2,7 @@ local PickupSpell = PickupSpell
 local GetSpellName  = GetSpellName
 local GetSpellInfo = GetSpellInfo
 local GameTooltip = GameTooltip
+local UIParent = UIParent
 
 function PickupSpellBookItem(id, bookType)
 	return PickupSpell(id, bookType)

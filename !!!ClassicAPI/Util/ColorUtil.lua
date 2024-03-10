@@ -2,10 +2,10 @@ local ColorMixin = ColorMixin
 if ( ColorMixin and not ColorMixin.___CAPI ) then return end
 ColorMixin.___CAPI = nil
 
-local _G = _G
-local RAID_CLASS_COLORS = _G.RAID_CLASS_COLORS
+local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 for k, v in pairs(RAID_CLASS_COLORS) do
+	-- TODO: We _should_ replace entire table.
 	RAID_CLASS_COLORS[k].colorStr = CreateColor(v.r, v.g, v.b, 1):GenerateHexColor();
 end
 

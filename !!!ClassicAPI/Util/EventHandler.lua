@@ -200,10 +200,10 @@ end
 
 ]]
 
-local function EventHandler_AddClassicEvent(ClassicEvent, Event, IsHandlerEvent)
-	CLASSIC_EVENT[ClassicEvent] = Event
+local function EventHandler_AddClassicEvent(ClassicEvent, Event)
+	CLASSIC_EVENT[ClassicEvent] = (Event) and Event or ClassicEvent
 
-	if ( IsHandlerEvent ~= false ) then
+	if ( Event ) then
 		if ( Event[1] ) then
 			for i=1,#Event do
 				HANDLER_EVENT[Event[i]] = ClassicEvent
@@ -225,7 +225,7 @@ HookSecureFunc(ButtonMeta, "UnregisterEvent", Method_UnregisterEvent)
 
 -- Private Namespace
 Private.EventHandler = EventHandler
+Private.EventHandler_Fire = EventHandler_Fire
 Private.EventHandler_Register = EventHandler_Register
 Private.EventHandler_Unregister = EventHandler_Unregister
-Private.EventHandler_Fire = EventHandler_Fire
 Private.EventHandler_AddClassicEvent = EventHandler_AddClassicEvent

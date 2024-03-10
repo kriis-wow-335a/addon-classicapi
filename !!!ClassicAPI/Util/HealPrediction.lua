@@ -114,4 +114,4 @@ function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
 	end
 end
 
-Private.EventHandler_AddClassicEvent("UNIT_HEAL_PREDICTION", "UNIT_HEAL_PREDICTION", false)
+Private.EventHandler_AddClassicEvent("UNIT_HEAL_PREDICTION")

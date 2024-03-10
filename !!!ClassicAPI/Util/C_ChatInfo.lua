@@ -1,7 +1,7 @@
-C_ChatInfo = C_ChatInfo or {}
-
 local _G = _G
-local __SendAddonMessage = _G.SendAddonMessage
+local C_ChatInfo = C_ChatInfo or {}
+
+local SendAddonMessage = _G.SendAddonMessage
 
 local CTL = _G.ChatThrottleLib
 local CTL_SendAddonMessage = CTL.SendAddonMessage
@@ -56,8 +56,11 @@ function C_ChatInfo.SendAddonMessage(...)
 	if ( Type ~= "PARTY" and Type ~= "RAID" and Type ~= "GUILD" and Type ~= "BATTLEGROUND" and Type ~= "WHISPER" ) then
 		return
 	end
-	return __SendAddonMessage(...)
+	return SendAddonMessage(...)
 end
 
 C_ChatInfo.SwapChatChannelsByChannelIndex = TODO
 C_ChatInfo.UncensorChatLine = TODO
+
+-- Global
+_G.C_ChatInfo = C_ChatInfo

@@ -1,115 +1,130 @@
-local setmetatable = setmetatable
-local type = type
-local tinsert = table.insert
-local tremove = table.remove
+local _G = _G
+local Type = type
 
-local Timer = C_Timer or {}
-C_Timer = Timer
-Timer._version = 2 -- This needs to be 2, so others don't replace.
+local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
 
-local TickerPrototype = {}
-local TickerMetatable = {
-	__index = TickerPrototype,
-	__metatable = true
-}
+local Queue = {}
+local Method = {}
+local Meta = { __index = Method, __metatable = true }
 
-local waitTable = {}
-local waitFrame = TimerFrame or CreateFrame("Frame", "TimerFrame")
-waitFrame:SetScript("OnUpdate", function(self, elapsed)
-	local wait = #waitTable
-	local total = wait
-	local i = 1
+local function OnUpdate(Self, Elapsed)
+	local QueueNum, Shuffle = #Queue, 1
 
-	while i <= total do
-		local ticker = waitTable[i]
+	for Index=1,QueueNum do
+		local Timer = Queue[Index]
 
-		if ( ticker._cancelled ) then
-			tremove(waitTable, i)
-			total = total - 1
-		elseif ( ticker._delay > elapsed ) then
-			ticker._delay = ticker._delay - elapsed
-			i = i + 1
-		else
-			ticker._callback(ticker)
+		if ( Timer ) then
+			-- / Start
+			if ( Timer._cancelled ) then
+				Queue[Index] = false
+			elseif ( Timer._delay > Elapsed ) then
+				Timer._delay = Timer._delay - Elapsed
+			else
+				Timer._callback(Timer)
 
-			if ( ticker._remainingIterations == -1 ) then
-				ticker._delay = ticker._duration
-				i = i + 1
-			elseif ( ticker._remainingIterations > 1 ) then
-				ticker._remainingIterations = ticker._remainingIterations - 1
-				ticker._delay = ticker._duration
-				i = i + 1
-			elseif ( ticker._remainingIterations == 1 ) then
-				tremove(waitTable, i)
-				total = total - 1
+				if ( Timer._remainingIterations == -1 ) then
+					Timer._delay = Timer._duration
+				elseif ( Timer._remainingIterations > 1 ) then
+					Timer._remainingIterations = Timer._remainingIterations - 1
+					Timer._delay = Timer._duration
+				elseif ( Timer._remainingIterations == 1 ) then
+					Queue[Index] = false
+				end
 			end
+			-- / End
+
+			if ( Index ~= Shuffle ) then
+				Queue[Shuffle] = Timer
+				Queue[Index] = nil
+			end
+
+			Shuffle = Shuffle + 1
+		else
+			Queue[Index] = nil
 		end
 	end
 
-	if ( wait == 0 ) then
-		self:Hide()
+	if ( QueueNum == 0 ) then
+		C_Timer:Hide()
 	end
-end)
-
-local function AddDelayedCall(ticker, oldTicker)
-	if ( oldTicker and type(oldTicker) == "table" ) then
-		ticker = oldTicker
-	end
-
-	tinsert(waitTable, ticker)
-	waitFrame:Show()
 end
 
-_G.AddDelayedCall = AddDelayedCall
+local function Add(Timer, Previous)
+	if ( Previous and Type(Previous) == "table" ) then
+		Timer = Previous
+	end
 
-local function CreateTicker(duration, callback, iterations)
-	local ticker = setmetatable({}, TickerMetatable)
-	ticker._remainingIterations = iterations or -1
-	ticker._duration = duration
-	ticker._delay = duration
-	ticker._callback = callback
-
-	AddDelayedCall(ticker)
-
-	return ticker
+	local Count = #Queue
+	Queue[Count + 1] = Timer
+	if ( Count == 0 ) then
+		C_Timer:Show()
+	end
 end
 
-function Timer.After(duration, callback, _)
+local function CreateTicker(Duration, Callback, Iteration)
+	local Timer = setmetatable({
+		_remainingIterations = (Iteration or -1),
+		_duration = Duration,
+		_delay = Duration,
+		_callback = Callback
+	}, Meta)
+
+	Add(Timer)
+
+	return Timer
+end
+
+--[[
+	METHOD
+]]
+
+function C_Timer.After(Duration, Callback, _)
 	if ( _ ) then
-		duration = callback
-		callback = _
+		Duration = Callback
+		Callback = _
 	end
 
-	AddDelayedCall({
+	Add({
 		_remainingIterations = 1,
-		_delay = duration,
-		_callback = callback
+		_delay = Duration,
+		_callback = Callback
 	})
 end
 
-function Timer.NewTimer(duration, callback, _)
+function C_Timer.NewTimer(Duration, Callback, _)
 	if ( _ ) then
-		duration = callback
-		callback = _
+		Duration = Callback
+		Callback = _
 	end
 
-	return CreateTicker(duration, callback, 1)
+	return CreateTicker(Duration, Callback, 1)
 end
 
-function Timer.NewTicker(duration, callback, iterations, _)
+function C_Timer.NewTicker(Duration, Callback, Iteration, _)
 	if ( _ ) then
-		duration = callback
-		callback = iterations
-		iterations = _
+		Duration = Callback
+		Callback = Iteration
+		Iteration = _
 	end
 
-	return CreateTicker(duration, callback, iterations)
+	return CreateTicker(Duration, Callback, Iteration)
 end
 
-function TickerPrototype:Cancel()
+--[[
+	META METHOD
+]]
+function Method:Cancel()
 	self._cancelled = true
 end
 
-function TickerPrototype:IsCancelled()
+function Method:IsCancelled()
 	return self._cancelled
 end
+
+-- Global
+_G.C_Timer = C_Timer
+_G.AddDelayedCall = Add
+
+C_Timer._version = 2 -- Required: So others don't override.
+C_Timer:SetScript("OnUpdate", OnUpdate)
+C_Timer:Hide()
