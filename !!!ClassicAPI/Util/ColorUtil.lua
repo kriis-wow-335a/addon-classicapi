@@ -1,12 +1,17 @@
 local ColorMixin = ColorMixin
-if ( ColorMixin and not ColorMixin.___CAPI ) then return end
+if ( CreateColor or (ColorMixin and not ColorMixin.___CAPI) ) then return end
 ColorMixin.___CAPI = nil
 
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 for k, v in pairs(RAID_CLASS_COLORS) do
-	-- TODO: We _should_ replace entire table.
-	RAID_CLASS_COLORS[k].colorStr = CreateColor(v.r, v.g, v.b, 1):GenerateHexColor();
+	if ( v.colorStr ) then
+		break
+	end
+
+	local colorMixin = CreateColor(v.r, v.g, v.b, 1);
+	colorMixin.colorStr = colorMixin:GenerateHexColor();
+	RAID_CLASS_COLORS[k] = colorMixin;
 end
 
 function ExtractColorValueFromHex(str, index)
@@ -49,7 +54,7 @@ end
 function GetClassColoredTextForUnit(unit, text)
 	local classFilename = select(2, UnitClass(unit));
 	local color = GetClassColorObj(classFilename);
-	if(color) then 
+	if (color) then 
 		return color:WrapTextInColorCode(text);
 	end
 end
