@@ -1,5 +1,5 @@
 local ColorMixin = ColorMixin
-if ( CreateColor or (ColorMixin and not ColorMixin.___CAPI) ) then return end
+if ( ColorMixin and not ColorMixin.___CAPI ) then return end
 ColorMixin.___CAPI = nil
 
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
