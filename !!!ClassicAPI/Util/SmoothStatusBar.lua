@@ -38,13 +38,10 @@ if ( not SmoothStatusBarMixin ) then
 		end
 
 		if ( BarsActive == 0 ) then
-			Self:Hide()
+			Self:SetScript("OnUpdate", nil)
 			BarsActive = nil
 		end
 	end
-
-	Bars:SetScript("OnUpdate", ProcessSmoothStatusBars)
-	Bars:Hide()
 
 	SmoothStatusBarMixin = {}
 
@@ -62,7 +59,7 @@ if ( not SmoothStatusBarMixin ) then
 		Bars[self] = Value
 
 		if ( not BarsActive ) then
-			Bars:Show()
+			Bars:SetScript("OnUpdate", ProcessSmoothStatusBars)
 		end
 	end
 

@@ -132,10 +132,6 @@ function GetDifficultyInfo(ID)
 	--return "0 Player (Heroic)", "party", false, false, false, false, nil
 end
 
-function GetItemSubClassInfo(ClassID, SubClassID)
-	-- TODO
-end
-
 function GetServerTime()
 	-- This will cause problems. We could use game time somehow.
 	return GetTime()

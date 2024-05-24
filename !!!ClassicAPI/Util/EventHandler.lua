@@ -77,27 +77,30 @@ end
 
 local function EventHandler_Fire(Self, Event, ...)
 	Event = HANDLER_EVENT[Event] or Event
+	local EventData = EVENT_STORAGE[Event]
 
-	local TriggerFunc = EventHandler[Event.."_TRIGGER"]
-	if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
-		return
-	end
+	if ( EventData ) then
+		local TriggerFunc = EventHandler[Event.."_TRIGGER"]
+		if ( TriggerFunc and TriggerFunc(nil, Self, Event, ...) == false ) then
+			return
+		end
 
-	local EventData, Shuffle = EVENT_STORAGE[Event], 1
-	for i=1,#EventData do
-		local Callback = EventData[i]
+		local Shuffle = 1
+		for i=1,#EventData do
+			local Callback = EventData[i]
 
-		if ( Callback ) then
-			Callback.Func(Callback.Self, Event, ...)
+			if ( Callback ) then
+				Callback.Func(Callback.Self, Event, ...)
 
-			if ( i ~= Shuffle ) then
-				EventData[Shuffle] = Callback
+				if ( i ~= Shuffle ) then
+					EventData[Shuffle] = Callback
+					EventData[i] = nil
+				end
+
+				Shuffle = Shuffle + 1
+			else
 				EventData[i] = nil
 			end
-
-			Shuffle = Shuffle + 1
-		else
-			EventData[i] = nil
 		end
 	end
 end

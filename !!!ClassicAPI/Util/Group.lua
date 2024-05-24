@@ -40,7 +40,14 @@ function GetNumSubgroupMembers()
 end
 
 function GetNumGroupMembers()
-	return IsInRaid() and GetNumRaidMembers() or GetNumPartyMembers()
+	local Total = GetNumRaidMembers()
+
+	if ( Total < 1 ) then
+		Total = GetNumPartyMembers()
+		Total = (Total > 0) and Total+1 or 0
+	end
+
+	return Total
 end
 
 function UnitIsGroupLeader(unit)

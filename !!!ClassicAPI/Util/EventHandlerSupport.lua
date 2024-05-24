@@ -18,6 +18,8 @@ local GetNumRaidMembers = GetNumRaidMembers
 
 _("INSPECT_READY", "INSPECT_TALENT_READY")
 _("SPELL_DATA_LOAD_RESULT")
+_("ITEM_DATA_LOAD_RESULT")
+-- UNIT_CONNECTION : Unit.lua
 -- UNIT_HEAL_PREDICTION : HealPrediction.lua
 
 -- GROUP_ROSTER_UPDATE

@@ -32,7 +32,7 @@ function C_GetSpellTexture(spell, bookType)
 	else
 		_, _, icon = GetSpellInfo(spell)
 	end
-	return icon
+	return icon, icon
 end
 
 function C_GetSpellInfo(spell)
