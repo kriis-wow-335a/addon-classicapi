@@ -14,10 +14,6 @@ local DemoteAssistant = DemoteAssistant
 local NewTicker = C_Timer.NewTicker
 local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
 
-function IsRaidMarkerActive(index)
-    return false
-end
-
 function GetDisplayedAllyFrames()
 end
 
