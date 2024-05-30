@@ -25,7 +25,9 @@ local C_UIDropDownMenuDelegate = CreateFrame("FRAME");
 	local f = CreateFrame("Button", "C_DropDownList1", nil, "C_UIDropDownListTemplate");
 	f:SetID(1);
 	f:SetSize(180, 10);
+	f:SetToplevel(true);
 	f:SetFrameStrata("FULLSCREEN_DIALOG");
+	f:Hide();
 	local fontName, fontHeight, fontFlags = _G["C_DropDownList1Button1NormalText"]:GetFont();
 	C_UIDROPDOWNMENU_DEFAULT_TEXT_HEIGHT = fontHeight;
 
@@ -33,7 +35,12 @@ local C_UIDropDownMenuDelegate = CreateFrame("FRAME");
 	local f = CreateFrame("Button", "C_DropDownList2", nil, "C_UIDropDownListTemplate");
 	f:SetID(2);
 	f:SetSize(180, 10);
+	f:SetToplevel(true);
 	f:SetFrameStrata("FULLSCREEN_DIALOG");
+	f:Hide();
+
+	UIMenus[#UIMenus+1] = "C_DropDownList1"
+	UIMenus[#UIMenus+1] = "C_DropDownList2"
 
 function C_UIDropDownMenuDelegate_OnAttributeChanged (self, attribute, value)
 	if ( attribute == "createframes" and value == true ) then
@@ -220,12 +227,10 @@ function C_UIDropDownMenu_CreateFrames(level, index)
 end
 
 function C_UIDropDownMenu_AddButton(info, level)
-	--[[
-	Might to uncomment this if there are performance issues
-	]]
+	--[[ Might to uncomment this if there are performance issues
 	if ( not C_UIDROPDOWNMENU_OPEN_MENU ) then
 		return;
-	end
+	end]]
 
 	if ( not level ) then
 		level = 1;
@@ -431,7 +436,7 @@ function C_UIDropDownMenu_AddButton(info, level)
 	button.checked = info.checked;
 
 	-- Allow radio buttons within UIDropDownMenu.
-	if ( not button.notCheckable ) then
+	if ( C_UIDROPDOWNMENU_OPEN_MENU and not button.notCheckable ) then
 		if ( info.disabled or (info.isRadio and not info.checked) ) then
 			check:SetDesaturated(true)
 			check:SetAlpha(.25)
@@ -848,7 +853,7 @@ function C_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, 
 			end
 			
 			listFrame:ClearAllPoints();
-			listFrame.parentLevel = tonumber(strmatch(anchorFrame:GetName(), "DropDownList(%d+)"));
+			listFrame.parentLevel = tonumber(strmatch(anchorFrame:GetName(), "C_DropDownList(%d+)"));
 			listFrame.parentID = anchorFrame:GetID();
 			listFrame:SetPoint(point, anchorFrame, relativePoint, xOffset, yOffset);
 		end
