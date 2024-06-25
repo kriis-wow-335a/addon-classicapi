@@ -2,6 +2,7 @@
 	Known problematic addons and solutions.
 ]]
 
+local _G = _G
 local Select = select
 local Processor, DB
 
