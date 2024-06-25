@@ -1,5 +1,5 @@
 # ClassicAPI for WotLK (3.3.5a - Private Server)
-__`Backport useful Blizzard Classic API functions/systems to WotLK 3.3.5a.`__
+__`Blizzard Classic API emulation for WotLK 3.3.5a.`__
 
 <img src="https://i.imgur.com/viZROsQ.jpeg" width="100%">
 

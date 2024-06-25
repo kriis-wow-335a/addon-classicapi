@@ -52,6 +52,8 @@
 	<Script file="Util\SpellUtil.lua" />
 	<Script file="Util\ItemUtil.lua" />
 
+	<Script file="Util\AddOnCompat.lua" />
+
 	<!-- Templates -->
 	<Include file="Templates\Load.xml" />
 </Ui>
