@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: !!!ClassicAPI
 ## Notes: Blizzard Classic API Emulation
-## Version: 1.1.30
+## Version: 1.1.31
 ## Author: Tsoukie
 Lib\Load.xml
 Load.xml

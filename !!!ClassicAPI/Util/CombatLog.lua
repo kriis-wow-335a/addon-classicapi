@@ -1,3 +1,5 @@
+local Select = select
+
 function CombatLogGetCurrentEventInfo(...)
 	if ( ... ) then
 		-- 3.3.5 payload
@@ -10,6 +12,6 @@ function CombatLogGetCurrentEventInfo(...)
 
 		-- Return modern payload
 		-- Note: Going to straight pass 9th on, may not work if blizz changed order.
-		return Timestamp, SubEvent, HideCaster, SrcGUID, SrcName, SrcFlag, SrcRaidFlag, DstGUID, DstName, DstFlag, DstRaidFlag, select(9, ...)
+		return Timestamp, SubEvent, HideCaster, SrcGUID, SrcName, SrcFlag, SrcRaidFlag, DstGUID, DstName, DstFlag, DstRaidFlag, Select(9, ...)
 	end
 end

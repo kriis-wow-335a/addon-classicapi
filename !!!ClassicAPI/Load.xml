@@ -18,7 +18,6 @@
 	<Script file="Util\C_FriendList.lua" />
 	<Script file="Util\C_IncomingSummon.lua" />
 	<Script file="Util\C_Map.lua" />
-	<Script file="Util\C_PartyInfo.lua" />
 	<Script file="Util\C_PvP.lua" />
 	<Script file="Util\C_Texture.lua" />
 	<Script file="Util\C_Talent.lua" />
