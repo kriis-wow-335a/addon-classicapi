@@ -31,17 +31,21 @@ __`Blizzard Classic API emulation for WotLK 3.3.5a.`__
 
 # 💬 FAQ
 
+> What does this addon actually do?
+
+It's simply an addon that stores/emulates missing functions, variables, events and systems to allow certain addons to run on the 3.3.5a client. It does not patch, or modify your client in any way.
+
 > What is the motivation for this?
 
-After backporting a few addons, I thought of ways to make the process a bit simpler. This is a large task, so features will be missing and things won't work flawlessly. I'm just a single person and this is still _very_ much a work in progress. There are also limitations with the older 3.3.5a client and will prevent certain features from being backported. The plan is make as much work as possible.
+After backporting addons, I wanted to make the backporting process a bit simpler for future projects. This is _very_ much a work in progress. Many features will be missing and things won't work flawlessly. It should also be mentioned a lot of features are simply impossible to emulate/backport. Despite many limitations the goal is to get as much working as possible to alleviate time spent backporting.
 
 > Can I run 3.3.5a addons alongside this?
 
-Yes. Though some addons do have a small chance to conflict, especially if they're also backported.
+Yes. Though some addons do have a small chance to conflict, especially if they're also backported. I'm actively working to avoid these types of issues as much as possible.
 
 > Can I download and run any Classic addon?
 
-Currently, no. Some very simple addons _may_ work, but more advanced ones likely still require changes.
+No. Some very simple addons _may_ work, but more advanced ones likely still require changes to be completely compatible.
 
 > I found a bug!
 

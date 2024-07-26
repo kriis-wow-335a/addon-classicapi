@@ -329,6 +329,8 @@ end
 
 local EventHandler_Fire = Private.EventHandler_Fire
 
+Private.EventHandler_AddClassicEvent("ITEM_DATA_LOAD_RESULT")
+
 function ItemEventListener:QueryItemDataStart(init)
 	if init and self.Pending or self.Pending == 2 then
 		self:SetScript("OnUpdate", self.QueryItemData)

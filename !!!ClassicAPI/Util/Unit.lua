@@ -1,17 +1,21 @@
 local _, Private = ...
 
 local UnitGUID = UnitGUID
-local UnitIsConnected = UnitIsConnected
-local GetPlayerMapPosition = GetPlayerMapPosition
 local UnitIsTapped = UnitIsTapped
-local UnitIsTappedByPlayer = UnitIsTappedByPlayer
-local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
+local UnitIsConnected = UnitIsConnected
 local GetNumRaidMembers = GetNumRaidMembers
 local GetNumPartyMembers = GetNumPartyMembers
+local UnitIsTappedByPlayer = UnitIsTappedByPlayer
+local GetPlayerMapPosition = GetPlayerMapPosition
+local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
 
-local UNIT_ID_ALL = {"player", "target", "focus", "pet", "party1", "party2", "party3", "party4"}
+local UNIT_ID_ALL = {"player", "pet", "target", "focus", "party1", "party2", "party3", "party4"}
 for i=1, 40 do
 	UNIT_ID_ALL[#UNIT_ID_ALL+1] = "raid"..i
+end
+
+function Private.GetUnitID(Index)
+	return UNIT_ID_ALL[Index]
 end
 
 function Private.FindUnitID(GUID, Limit)

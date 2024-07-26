@@ -1,6 +1,7 @@
 local _, Private = ...
 
-local BitBand = bit.band
+-- EventHandler v1
+
 local GetMetaTable = getmetatable
 local HookSecureFunc = hooksecurefunc
 
@@ -8,9 +9,9 @@ local EventHandler = CreateFrame("Frame")
 local ___RegisterEvent = EventHandler.RegisterEvent
 local ___UnregisterEvent = EventHandler.UnregisterEvent
 
-local EVENT_STORAGE = {}
-local CLASSIC_EVENT = {}
-local HANDLER_EVENT = {}
+local EVENT_STORAGE = {} -- Active Events
+local CLASSIC_EVENT = {} -- New -> Old
+local HANDLER_EVENT = {} -- Old -> New
 
 --[[
 
@@ -18,19 +19,19 @@ local HANDLER_EVENT = {}
 
 ]]
 
-local function EventHandler_Unregister(Self, Function, Event, Event2)
+local function EventHandler_Unregister(Self, Event, Event2)
 	local EventData = EVENT_STORAGE[Event]
 
 	if ( EventData ) then
 		local EventDataTotal, Index = 0
 
 		for i=1,#EventData do
-			local Callback = EventData[i]
+			local Obj = EventData[i]
 
-			if ( Callback ) then
+			if ( Obj ) then
 				EventDataTotal = EventDataTotal + 1
 
-				if ( Callback.Func == Function ) then
+				if ( Obj == Self ) then
 					Index = i
 					if ( EventDataTotal > 1 ) then break end
 				end
@@ -53,7 +54,7 @@ local function EventHandler_Unregister(Self, Function, Event, Event2)
 	end
 end
 
-local function EventHandler_Register(Self, Function, Event, Event2)
+local function EventHandler_Register(Self, Event, Event2)
 	local EventData = EVENT_STORAGE[Event]
 	local EventDataTotal = 0
 
@@ -65,13 +66,13 @@ local function EventHandler_Register(Self, Function, Event, Event2)
 		EventDataTotal = #EventData
 
 		for i=1,EventDataTotal do
-			if ( EventData[i].Func == Function ) then
+			if ( EventData[i] == Self ) then
 				return
 			end
 		end
 	end
 
-	EventData[EventDataTotal + 1] = {Func = Function, Self = Self}
+	EventData[EventDataTotal + 1] = Self
 	___RegisterEvent(EventHandler, Event2)
 end
 
@@ -87,13 +88,16 @@ local function EventHandler_Fire(Self, Event, ...)
 
 		local Shuffle = 1
 		for i=1,#EventData do
-			local Callback = EventData[i]
+			local Obj = EventData[i]
 
-			if ( Callback ) then
-				Callback.Func(Callback.Self, Event, ...)
+			if ( Obj ) then
+				local OnEvent = Obj:GetScript("OnEvent")
+				if ( OnEvent ) then
+					OnEvent(Obj, Event, ...)
+				end
 
 				if ( i ~= Shuffle ) then
-					EventData[Shuffle] = Callback
+					EventData[Shuffle] = Obj
 					EventData[i] = nil
 				end
 
@@ -116,21 +120,17 @@ local function Method_RegisterEvent(Self, Event)
 	local ClassicEvent = CLASSIC_EVENT[Event]
 
 	if ( ClassicEvent ) then
-		local OnEvent = Self:GetScript("OnEvent")
+		local RegisterFunc = EventHandler[Event.."_REGISTER"]
+		if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
+			return
+		end
 
-		if ( OnEvent ) then
-			local RegisterFunc = EventHandler[Event.."_REGISTER"]
-			if ( RegisterFunc and RegisterFunc(nil, Self) == false ) then
-				return
+		if ( ClassicEvent[1] ) then
+			for i=1,#ClassicEvent do
+				EventHandler_Register(Self, Event, ClassicEvent[i])
 			end
-
-			if ( ClassicEvent[1] ) then
-				for i=1,#ClassicEvent do
-					EventHandler_Register(Self, OnEvent, Event, ClassicEvent[i])
-				end
-			else
-				EventHandler_Register(Self, OnEvent, Event, ClassicEvent)
-			end
+		else
+			EventHandler_Register(Self, Event, ClassicEvent)
 		end
 	end
 end
@@ -139,26 +139,22 @@ local function Method_UnregisterEvent(Self, Event)
 	local ClassicEvent = CLASSIC_EVENT[Event]
 
 	if ( ClassicEvent ) then
-		local OnEvent = Self:GetScript("OnEvent")
-
-		if ( OnEvent ) then
-			if ( ClassicEvent[1] ) then
-				for i=1,#ClassicEvent do
-					EventHandler_Unregister(Self, OnEvent, Event, ClassicEvent[i])
-				end
-			else
-				EventHandler_Unregister(Self, OnEvent, Event, ClassicEvent)
+		if ( ClassicEvent[1] ) then
+			for i=1,#ClassicEvent do
+				EventHandler_Unregister(Self, Event, ClassicEvent[i])
 			end
+		else
+			EventHandler_Unregister(Self, Event, ClassicEvent)
 		end
 	end
 end
 
 local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
-	local UnitEvent = Self.___UnitEvent
+	local UnitEvent = Self.___UnitEventHandler
 
 	if ( not UnitEvent ) then
 		UnitEvent = CreateFrame("Frame")
-		Self.___UnitEvent = UnitEvent
+		Self.___UnitEventHandler = UnitEvent
 
 		UnitEvent:SetScript("OnEvent", function(_, Event, ...)
 			local Units = UnitEvent[Event]
@@ -198,8 +194,7 @@ end
 	MODERN EVENT TO 335 EVENT: EventHandler_AddClassicEvent
 	----
 	arg1: Modern Event
-	arg2: 335 Client Event (Table or String)
-	arg3: Return ClassicEvent back to registered frame(s) OnEvent func (*If required)
+	arg2: 335 Event (Table or String)
 
 ]]
 
