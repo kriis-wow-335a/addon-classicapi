@@ -280,7 +280,7 @@ Frame.IsForbidden = Method_TODO
 		FrameTexture.GetNumMaskTextures = function(Self) return 0 end
 		FrameTexture.SetSnapToPixelGrid = Method_TODO
 		FrameTexture.SetTexelSnappingBias = Method_TODO
-		FrameTexture.SetColorTexture = function(Self, ...) Self:SetVertexColor(...) end
+		FrameTexture.SetColorTexture = function(Self, ...) Self:SetTexture(...) end
 			-- Line
 				FrameTexture.SetThickness = Method_TODO
 				FrameTexture.SetStartPoint = Method_TODO

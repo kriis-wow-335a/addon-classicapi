@@ -9,7 +9,6 @@
 
 	<Script file="Util\Unit.lua" />
 	<Script file="Util\Cooldown.lua" />
-	<Script file="Util\CombatLog.lua" />
 	<Script file="Util\Group.lua" />
 	<Script file="Util\Spell.lua" />
 	<Script file="Util\HealPrediction.lua" />

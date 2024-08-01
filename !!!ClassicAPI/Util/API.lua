@@ -145,3 +145,13 @@ function Ambiguate(FullName, Context)
 	-- TODO: Make diff context work properly.
 	return FullName
 end
+
+function CombatLogGetCurrentEventInfo(Timestamp, SubEvent, SrcGUID, SrcName, SrcFlag, DstGUID, DstName, DstFlag, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12)
+	if ( Timestamp ) then
+		-- Modern payload (Missing)
+		local HideCaster, SrcRaidFlag, DstRaidFlag = false, nil, nil
+
+		-- Note: Blizzard could have changed order of payload from 9th onwards.
+		return Timestamp, SubEvent, HideCaster, SrcGUID, SrcName, SrcFlag, SrcRaidFlag, DstGUID, DstName, DstFlag, DstRaidFlag, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12
+	end
+end
