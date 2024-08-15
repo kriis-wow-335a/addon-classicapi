@@ -689,7 +689,7 @@ if( playerClass == "DRUID" ) then
 		talentData[GiftofNature] = {mod = 0.02, current = 0}
 		-- Empowered Touch (Add, increases spell power HT/Nourish gains)
 		local EmpoweredTouch = GetSpellInfo(33879)
-		talentData[EmpoweredTouch] = {mod = 0.2, current = 0}
+		talentData[EmpoweredTouch] = {mod = 0.2, current = 0, spent = 0}
 		-- Empowered Rejuvenation (Multi, this ups both the direct heal and the hot)
 		local EmpoweredRejuv = GetSpellInfo(33886)
 		talentData[EmpoweredRejuv] = {mod = 0.04, current = 0}
@@ -1142,7 +1142,7 @@ if( playerClass == "PRIEST" ) then
 		talentData[SpiritualHealing] = {mod = 0.02, current = 0}
 		-- Empowered Healing (Add, also 0.04 for FH/BH)
 		local EmpoweredHealing = GetSpellInfo(33158)
-		talentData[EmpoweredHealing] = {mod = 0.08, current = 0}
+		talentData[EmpoweredHealing] = {mod = 0.08, current = 0, spent = 0}
 		-- Blessed Resilience (Add)
 		local BlessedResilience = GetSpellInfo(33142)
 		talentData[BlessedResilience] = {mod = 0.01, current = 0}
@@ -1330,10 +1330,10 @@ if( playerClass == "SHAMAN" ) then
 		talentData[ImpChainHeal] = {mod = 0.10, current = 0}
 		-- Tidal Waves (Add, this is a buff)
 		local TidalWaves = GetSpellInfo(51566)
-		talentData[TidalWaves] = {mod = 0.04, current = 0}
+		talentData[TidalWaves] = {mod = 0.04, current = 0, spent = 0}
 		-- Healing Way (Multi, this goes from 8 -> 16 -> 25 so have to manually do the conversion)
 		local HealingWay = GetSpellInfo(29206)
-		talentData[HealingWay] = {mod = 0, current = 0}
+		talentData[HealingWay] = {mod = 0, current = 0, spent = 0}
 		-- Purification (Add)
 		local Purification = GetSpellInfo(16178)
 		talentData[Purification] = {mod = 0.02, current = 0}
