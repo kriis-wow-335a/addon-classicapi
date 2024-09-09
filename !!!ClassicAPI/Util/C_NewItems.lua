@@ -1,8 +1,6 @@
 if ( C_NewItems ) then return end
 C_NewItems = CreateFrame("Frame")
 
-local CursorHasItem = CursorHasItem
-local C_Timer_After = C_Timer.After
 local GetContainerItemID = GetContainerItemID
 local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
@@ -30,7 +28,7 @@ local GetContainerItemInfo = GetContainerItemInfo
 
 ]]
 
-local INVENTORY, ITEM_LOCK
+local INVENTORY
 local MIN, MAX = 0, 4
 
 local function SetContainer(ContainerIndex, SlotIndex)
@@ -72,11 +70,11 @@ local function UpdateContainer(ContainerIndex, Initial)
 
 	if ( Container ) then
 		for SlotIndex=1, Container.Size do
-			local Slot, ID, Stack, New, _ = Container[SlotIndex], GetContainerItemID(ContainerIndex, SlotIndex)
+			local Slot, ID, Stack, Locked, New, _ = Container[SlotIndex], GetContainerItemID(ContainerIndex, SlotIndex)
 
 			if ( ID ) then
-				_, Stack = GetContainerItemInfo(ContainerIndex, SlotIndex)
-				New = ( not Initial and ID ~= ITEM_LOCK and (not Slot.Stack or Slot.New == ID or (Slot.Stack ~= Stack and Stack > Slot.Stack)) ) and ID or nil
+				_, Stack, Locked = GetContainerItemInfo(ContainerIndex, SlotIndex)
+				New = ( not Initial and not Locked and (not Slot.Stack or Slot.New == ID or (Slot.Stack ~= Stack and Stack > Slot.Stack)) ) and ID or nil
 			end
 
 			Slot.New = New
@@ -85,31 +83,27 @@ local function UpdateContainer(ContainerIndex, Initial)
 	end
 end
 
-local function ItemLock(ContainerIndex, SlotIndex)
-	if ( ContainerIndex ) then
-		local Container = INVENTORY[ContainerIndex]
+local function ItemUnlock(ContainerIndex, SlotIndex)
+	local Container = INVENTORY[ContainerIndex]
 
-		if ( Container and not ITEM_LOCK and CursorHasItem() ) then
-			ITEM_LOCK = GetContainerItemID(ContainerIndex, SlotIndex) -- Sadly, we lock ID for all.
+	if ( Container ) then
+		local Slot = Container[SlotIndex]
+
+		if ( Slot ) then
+			local _, Stack = GetContainerItemInfo(ContainerIndex, SlotIndex)
+			Slot.New = nil
+			Slot.Stack = Stack
 		end
-	else
-		ITEM_LOCK = nil
 	end
 end
 
 local function EventHandler(Self, Event, ...)
 	if ( Event == "BAG_UPDATE" ) then
 		UpdateContainer(...)
-	elseif ( Event == "ITEM_LOCKED" ) then
-		ItemLock(...)
+	elseif ( ... >= 20 ) then
+		SetContainer(...) -- Bag update.
 	else
-		local ContainerIndex, SlotIndex = ...
-
-		if ( ContainerIndex >= 20 ) then
-			SetContainer(...)  -- Bag update.
-		elseif ( SlotIndex and ITEM_LOCK and ITEM_LOCK == GetContainerItemID(...) ) then
-			C_Timer_After(.15, ItemLock) -- Hello, latency?
-		end
+		ItemUnlock(...) -- Item moved.
 	end
 end
 
@@ -122,7 +116,6 @@ local function Construct()
 	end
 
 	C_NewItems:SetScript("OnEvent", EventHandler)
-	C_NewItems:RegisterEvent("ITEM_LOCKED")
 	C_NewItems:RegisterEvent("ITEM_UNLOCKED")
 end
 
