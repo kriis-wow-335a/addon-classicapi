@@ -1,4 +1,4 @@
-local GetAccountExpansionLevel = GetAccountExpansionLevel()
+local ExpansionLevel = GetAccountExpansionLevel()
 
 	WOW_PROJECT_MAINLINE = 1
 	WOW_PROJECT_CLASSIC = 2
@@ -19,19 +19,15 @@ WOW_PROJECT_ID = WOW_PROJECT_WRATH_CLASSIC
 	LE_EXPANSION_SHADOWLANDS = 8
 	LE_EXPANSION_DRAGONFLIGHT = 9
 	LE_EXPANSION_WAR_WITHIN = 10
-LE_EXPANSION_LEVEL_CURRENT = GetAccountExpansionLevel
+LE_EXPANSION_LEVEL_CURRENT = ExpansionLevel
 
 -- RCE Expansion
-if ( GetAccountExpansionLevel == 0 ) then
+if ( ExpansionLevel == 0 ) then
 	WOW_PROJECT_ID_RCE = WOW_PROJECT_CLASSIC
-elseif ( GetAccountExpansionLevel == 1 ) then
+elseif ( ExpansionLevel == 1 ) then
 	WOW_PROJECT_ID_RCE = WOW_PROJECT_BURNING_CRUSADE_CLASSIC
-elseif ( GetAccountExpansionLevel == 2 ) then
-	WOW_PROJECT_ID_RCE = WOW_PROJECT_WRATH_CLASSIC
-elseif ( GetAccountExpansionLevel == 3 ) then
-	WOW_PROJECT_ID_RCE = WOW_PROJECT_WRATH_CLASSIC
 else
-	WOW_PROJECT_ID_RCE = WOW_PROJECT_MAINLINE
+	WOW_PROJECT_ID_RCE = WOW_PROJECT_WRATH_CLASSIC
 end
 
 LE_PARTY_CATEGORY_HOME = 1

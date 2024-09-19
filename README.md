@@ -1,5 +1,5 @@
-# ClassicAPI for WotLK (3.3.5a - Private Server)
-__`Blizzard Classic API emulation for WotLK 3.3.5a.`__
+# ClassicAPI for 3.3.5a client
+__`Blizzard Classic API emulation for 3.3.5a client.`__
 
 <img src="https://i.imgur.com/viZROsQ.jpeg" width="100%">
 
