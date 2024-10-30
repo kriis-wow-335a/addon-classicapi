@@ -11,7 +11,7 @@ function CooldownFrame_Set(Self, Start, Duration, Enable, ForceShowDrawEdge, Mod
 end
 
 function CooldownFrame_Clear(Self)
-	Self:Hide()
+	Self:SetCooldown(0, 0)
 end
 
 function CooldownFrame_SetDisplayAsPercentage(Self, Percentage)
