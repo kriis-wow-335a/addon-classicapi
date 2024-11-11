@@ -1317,7 +1317,8 @@ if( playerClass == "PALADIN" ) then
 		}
 
 		AuraHandler = function(unit, guid)
-			if( unitHasAura(unit, BeaconofLight) ) then
+			local name, _, _, _, _, _, caster = unitHasAura(unit, BeaconofLight)
+			if( name and caster == "player" ) then
 				activeBeaconGUID = guid
 			elseif( activeBeaconGUID == guid ) then
 				activeBeaconGUID = nil
