@@ -1,7 +1,6 @@
 local _, Private = ...
 
 local BitBand = bit.band
-local LibStub = LibStub
 local GetTime = GetTime
 local UnitGUID = UnitGUID
 local UnitName = UnitName
@@ -19,7 +18,7 @@ local HEALCOMM_PLAYER_GUID
 
 function UnitGetIncomingHeals(Unit, Healer, GUID)
 	if ( Unit ) then
-		if ( HEALCOMM == nil ) then
+		if ( HEALCOMM == nil and LibStub ) then
 			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 		end
 
@@ -43,7 +42,7 @@ end
 
 function UnitHasIncomingResurrection(Unit)
 	if ( Unit ) then
-		if ( RESCOMM == nil ) then
+		if ( RESCOMM == nil and LibStub ) then
 			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
 		end
 		return (RESCOMM) and RESCOMM:IsUnitBeingRessed(UnitName(Unit))
@@ -78,7 +77,7 @@ end
 
 function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
 	if ( not HEALCOMM_PLAYER_GUID ) then
-		if ( HEALCOMM == nil ) then
+		if ( HEALCOMM == nil and LibStub ) then
 			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 		end
 
