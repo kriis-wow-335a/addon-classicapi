@@ -4,13 +4,19 @@ local BitBand = bit.band
 local GetTime = GetTime
 local UnitGUID = UnitGUID
 local UnitName = UnitName
-local FindUnitID = Private.FindUnitID
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
+local GetNumRaidMembers = GetNumRaidMembers
+local GetNumPartyMembers = GetNumPartyMembers
 
 local RESCOMM
 local HEALCOMM
 local HEALCOMM_PLAYER_GUID
+
+local UNIT_INDEX = {"player", "pet", "target", "focus", "party1", "party2", "party3", "party4"}
+for i=1, 40 do
+	UNIT_INDEX[#UNIT_INDEX+1] = "raid"..i
+end
 
 --[[
 	FUNCTIONS
@@ -55,9 +61,16 @@ end
 ]]
 
 local function UNIT_HEAL_PREDICTION(Limit, GUID, ...)
-	local UnitID, Limit = FindUnitID(GUID, Limit)
-	if ( UnitID ) then
-		EventHandler_Fire(nil, "UNIT_HEAL_PREDICTION", UnitID)
+	if ( not Limit ) then
+		local Raid = GetNumRaidMembers()
+		Limit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
+	end
+
+	for i=1, Limit do
+		local UnitID = UNIT_INDEX[i]
+		if ( GUID == UnitGUID(UnitID) ) then
+			EventHandler_Fire(nil, "UNIT_HEAL_PREDICTION", UnitID)
+		end
 	end
 
 	if ( ... ) then
