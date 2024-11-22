@@ -13,9 +13,18 @@ local RESCOMM
 local HEALCOMM
 local HEALCOMM_PLAYER_GUID
 
-local UNIT_INDEX = {"player", "pet", "target", "focus", "party1", "party2", "party3", "party4"}
+local UNIT_INDEX = {"player", "pet", "target", "focus"}
+
+for i=1,4 do
+	local Index = #UNIT_INDEX+1
+	UNIT_INDEX[Index] = "party"..i
+	UNIT_INDEX[Index+1] = "partypet"..i
+end
+
 for i=1, 40 do
-	UNIT_INDEX[#UNIT_INDEX+1] = "raid"..i
+	local Index = #UNIT_INDEX+1
+	UNIT_INDEX[Index] = "raid"..i
+	UNIT_INDEX[Index+1] = "raidpet"..i
 end
 
 --[[
@@ -26,6 +35,10 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 	if ( Unit ) then
 		if ( HEALCOMM == nil and LibStub ) then
 			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
+
+			if ( HEALCOMM and not HEALCOMM_PLAYER_GUID ) then
+				HEALCOMM_PLAYER_GUID = UnitGUID("player")
+			end
 		end
 
 		if ( HEALCOMM ) then
@@ -33,7 +46,7 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 				Unit = UnitGUID(Unit)
 			end
 
-			return HEALCOMM:GetHealAmount(Unit, HEALCOMM.CASTED_HEALS, GetTime() + 5, UnitGUID("player"))
+			return HEALCOMM:GetHealAmount(Unit, HEALCOMM.CASTED_HEALS, GetTime() + 5, HEALCOMM_PLAYER_GUID)
 		end
 	end
 end
@@ -63,7 +76,7 @@ end
 local function UNIT_HEAL_PREDICTION(Limit, GUID, ...)
 	if ( not Limit ) then
 		local Raid = GetNumRaidMembers()
-		Limit = 4 + (Raid > 0 and 4 + Raid or GetNumPartyMembers())
+		Limit = 4 + (Raid > 0 and 8 + (Raid*2) or (GetNumPartyMembers()*2))
 	end
 
 	for i=1, Limit do
@@ -89,12 +102,10 @@ local function HealComm_ModifierChanged(_, _, SrcGUID)
 end
 
 function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
-	if ( not HEALCOMM_PLAYER_GUID ) then
-		if ( HEALCOMM == nil and LibStub ) then
-			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
-		end
+	if ( HEALCOMM == nil and LibStub ) then
+		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
-		if ( HEALCOMM ) then
+		if ( HEALCOMM and not HEALCOMM_PLAYER_GUID ) then
 			HEALCOMM_PLAYER_GUID = UnitGUID("player")
 		end
 	end
