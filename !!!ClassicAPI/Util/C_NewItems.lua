@@ -3,11 +3,11 @@ C_NewItems = CreateFrame("Frame")
 
 local _, Private = ...
 
-local GetContainerItemID = GetContainerItemID
 local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
+local GetContainerItemID = GetContainerItemID
 local After = C_Timer.After
-local Time = GetTime
+local GetTime = GetTime
 local Type = type
 
 local EventHandler = Private.EventHandler
