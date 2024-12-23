@@ -1,5 +1,5 @@
 # ClassicAPI for 3.3.5a client
-__`Blizzard Classic API emulation for 3.3.5a client.`__
+__`Library to emulate aspects of the Classic API for the 3.3.5a client.`__
 
 <img src="https://i.imgur.com/viZROsQ.jpeg" width="100%">
 
