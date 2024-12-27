@@ -6,26 +6,13 @@ local _, Private = ...
 local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
 local GetContainerItemID = GetContainerItemID
+local CursorHasItem = CursorHasItem
 local After = C_Timer.After
 local GetTime = GetTime
 local Type = type
 
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
-
---[[
-
-	C_NewItems Helper
-	-----
-	Information:
-		An item is considered "new" if it goes to an empty slot, or
-		a stack is increased.
-
-	Known:
-		Extracted bank items are considered new, when they shouldn't.
-
-]]
-
 
 local CONSTRUCTED, INVENTORY, INVENTORY_BAG, INVENTORY_BUCKET, SPLIT_UI
 local MIN, MAX = 0, 4
@@ -112,10 +99,14 @@ local function Query(Event, ContainerIndex)
 							Slot[3] = nil
 						end
 
-						if ( Event == "CONSTRUCT" or Buffer or not StackCurrent or StackCurrent < (Stack or 0) ) then
+						if ( Event == "CONSTRUCT" or Buffer or (StackCurrent or -1) < (Stack or 0) ) then
 							if ( not (Buffer and Stack == 9998 and not StackCurrent) ) then
 								Slot[1] = StackCurrent
 								Slot[2] = nil
+
+								if ( not StackCurrent and Slot == SPLIT_UI.split ) then
+									SPLIT_UI.split = nil -- Went to unknown location.
+								end
 							end
 						else
 							local CurrentID = GetContainerItemID(ContainerIndex, SlotIndex)
@@ -162,25 +153,26 @@ local function PickupContainerItem(ContainerIndex, SlotIndex)
 			else
 				local Origin = SPLIT_UI.split
 
-				if ( Origin ) then
-					if ( Origin ~= Slot ) then
-						local UI = Type(Origin) == "number"
-						local Time = GetTime()
+				if ( Origin ~= Slot ) then
+					local Time, Stack = GetTime()
 
-						Slot[3] = Time
-
-						if ( UI ) then
-							Slot[1] = 9998 -- Wait if empty slot, @Query()#116
+					if ( Origin ) then
+						if ( Type(Origin) == "number" ) then
+							Stack = 9998
 						else
-							Slot[1] = 9999
 							Origin[1] = 9999
 							Origin[3] = Time
 						end
 					end
 
-					SPLIT_UI.split = nil
+					Slot[1] = Stack or 9999
+					Slot[3] = Time
 				end
+
+				SPLIT_UI.split = nil
 			end
+		else
+			SPLIT_UI.split = nil
 		end
 	end
 end
@@ -221,7 +213,7 @@ local function Construct()
 	CONSTRUCTED = true
 end
 
-EventHandler.AddEvent("BAG_UPDATE") -- Allow faux events due to inconsistency.
+EventHandler.AddEvent("BAG_UPDATE")
 EventHandler.AddEvent("BAG_NEW_ITEMS_UPDATED")
 
 --[[
