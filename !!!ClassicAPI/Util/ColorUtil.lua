@@ -1,10 +1,10 @@
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local CreateColor = CreateColor
 local ColorMixin = ColorMixin
+local UnitClass = UnitClass
 local Mixin = Mixin
 
 for _, classColor in pairs(RAID_CLASS_COLORS) do
-	if ( classColor.colorStr ) then break end
 	Mixin(classColor, ColorMixin);
 	classColor.colorStr = classColor:GenerateHexColor();
 end
