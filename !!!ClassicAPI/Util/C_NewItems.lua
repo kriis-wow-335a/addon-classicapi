@@ -1,7 +1,5 @@
 if ( C_NewItems ) then return end
 
-local _, Private = ...
-
 local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
 local GetContainerItemID = GetContainerItemID
@@ -9,9 +7,6 @@ local CursorHasItem = CursorHasItem
 local After = C_Timer.After
 local GetTime = GetTime
 local Type = type
-
-local EventHandler = Private.EventHandler
-local EventHandler_Fire = EventHandler.Fire
 
 local C_NewItems = CreateFrame("Frame")
 
