@@ -4,7 +4,6 @@ local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
 local GetContainerItemID = GetContainerItemID
 local CursorHasItem = CursorHasItem
-local After = C_Timer.After
 local GetTime = GetTime
 local Type = type
 
