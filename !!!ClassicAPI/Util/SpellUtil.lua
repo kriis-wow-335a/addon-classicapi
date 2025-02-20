@@ -1,5 +1,5 @@
-Spell = Spell or {}
-SpellMixin = SpellMixin or {}
+local Spell = Spell or {}
+local SpellMixin = SpellMixin or {}
 
 --[[static]] function Spell:CreateFromSpellID(spellID)
 	local spell = CreateFromMixins(SpellMixin)
@@ -83,3 +83,7 @@ end
 function SpellMixin:IsRecordDataCached()
 	return self:IsSpellDataCached()
 end
+
+-- Global
+_G.Spell = Spell
+_G.SpellMixin = SpellMixin

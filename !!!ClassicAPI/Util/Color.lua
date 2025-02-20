@@ -1,4 +1,4 @@
-ColorMixin = ColorMixin or {}
+local ColorMixin = ColorMixin or {}
 
 function CreateColor(r, g, b, a)
     local color = CreateFromMixins(ColorMixin)
@@ -65,3 +65,6 @@ if ( CharacterFrame_Collapse and not ColorMixin.WrapTextInColorTableCode ) then 
 	    return WrapTextInColorCode(text, self:GenerateHexColor())
 	end
 end
+
+-- Global
+_G.ColorMixin = ColorMixin

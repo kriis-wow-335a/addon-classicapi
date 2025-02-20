@@ -4,7 +4,7 @@ local GetScreenResolutions = GetScreenResolutions
 local GetScreenWidth = GetScreenWidth
 local GetScreenHeight = GetScreenHeight
 
-PixelUtil = {};
+local PixelUtil = {};
 
 function PixelUtil.GetPixelToUIUnitFactor()
     local physicalWidth, physicalHeight = match((({GetScreenResolutions()})[GetCurrentResolution()] or ""), "(%d+).-(%d+)");
@@ -74,3 +74,6 @@ end
 function GetPhysicalScreenSize()
 	return GetScreenWidth(), GetScreenHeight()
 end
+
+-- Global
+_G.PixelUtil = PixelUtil

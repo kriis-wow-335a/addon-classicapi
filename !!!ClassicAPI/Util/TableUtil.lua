@@ -2,7 +2,7 @@ local tRemove = table.remove;
 local tInsert = table.insert;
 local tWipe = table.wipe;
 
-TableUtil = TableUtil or {};
+local TableUtil = TableUtil or {};
 
 TableUtil.Constants =
 {
@@ -592,3 +592,6 @@ function TableUtil.CreatePriorityTable(comparator, isAssociative)
 
 	return t;
 end
+
+-- Global
+_G.TableUtil = TableUtil

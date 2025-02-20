@@ -1,3 +1,6 @@
-if ( C_NamePlates ) then return end -- (https://github.com/FrostAtom/awesome_wotlk)
+if ( C_NamePlate ) then return end -- (https://github.com/FrostAtom/awesome_wotlk)
 
-C_NamePlates = {}
+--local C_NamePlate = C_NamePlate or {}
+
+-- Global
+--_G.C_NamePlate = C_NamePlate

@@ -159,7 +159,7 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 end
 
 --[[
-	EventHandler: AddModernEvent
+	EventHandler: AddEvent
 	----------
 	arg1 (String): Modern Event
 	arg2 (String): Authentic Event
@@ -194,3 +194,26 @@ EventHandler.AddEvent = EventHandler_AddEvent
 
 -- Private Namespace
 Private.EventHandler = EventHandler
+
+--[[
+
+	EventHandler: EventTrace Support
+
+]]
+
+local EventTrace = SlashCmdList.EVENTTRACE
+function SlashCmdList.EVENTTRACE(MSG)
+	EventTrace(MSG)
+
+	local ETF = _G["EventTraceFrame"]
+	local function Start()
+		for k in pairs(EVENT_ARCHIVE) do ETF:RegisterEvent(k) end
+	end
+	Start()
+	HookSecureFunc("EventTraceFrame_StartEventCapture", Start)
+	HookSecureFunc("EventTraceFrame_StopEventCapture", function()
+		for k in pairs(EVENT_ARCHIVE) do ETF:UnregisterEvent(k) end
+	end)
+
+	SlashCmdList.EVENTTRACE = EventTrace
+end

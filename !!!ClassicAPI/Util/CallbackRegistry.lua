@@ -29,7 +29,7 @@ end);
 
 local CallbackType = EnumUtil.MakeEnum("Closure", "Function");
 
-CallbackRegistryMixin = {};
+local CallbackRegistryMixin = {};
 
 function CallbackRegistryMixin:OnLoad()
 	local callbackTables = {};
@@ -194,3 +194,6 @@ end
 function CallbackRegistryMixin.DoesFrameHaveEvent(frame, event)
 	return frame.Event and frame.Event[event];
 end
+
+-- Global
+_G.CallbackRegistryMixin = CallbackRegistryMixin

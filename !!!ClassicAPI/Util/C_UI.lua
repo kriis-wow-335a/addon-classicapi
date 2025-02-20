@@ -1,5 +1,6 @@
-C_UI = C_UI or {}
+local C_UI = C_UI or {}
 
-function C_UI.Reload()
-	ReloadUI()
-end
+C_UI.Reload = ReloadUI
+
+-- Global
+_G.C_UI = C_UI

@@ -1,13 +1,8 @@
-C_GossipInfo = C_GossipInfo or {}
+local C_GossipInfo = C_GossipInfo or {}
 
-function C_GossipInfo.GetText()
-	return GetGossipText()
-end
+C_GossipInfo.GetText = GetGossipText
+C_GossipInfo.GetNumActiveQuests = GetNumGossipActiveQuests
+C_GossipInfo.GetNumAvailableQuests = GetNumGossipAvailableQuests
 
-function C_GossipInfo.GetNumActiveQuests()
-	return GetNumGossipActiveQuests()
-end
-
-function C_GossipInfo.GetNumAvailableQuests()
-	return GetNumGossipAvailableQuests()
-end
+-- Global
+_G.C_GossipInfo = C_GossipInfo

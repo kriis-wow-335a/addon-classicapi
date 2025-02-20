@@ -1,3 +1,5 @@
+local _, Private = ...
+
 local GetNumRaidMembers = GetNumRaidMembers
 local GetNumPartyMembers = GetNumPartyMembers
 local GetPartyLeaderIndex = GetPartyLeaderIndex
@@ -13,9 +15,6 @@ local PromoteToAssistant = PromoteToAssistant
 local DemoteAssistant = DemoteAssistant
 local NewTicker = C_Timer.NewTicker
 local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
-
-function GetDisplayedAllyFrames()
-end
 
 function IsInGroup(LE_CATEGORY)
 	if ( LE_CATEGORY and LE_CATEGORY == LE_PARTY_CATEGORY_INSTANCE ) then
@@ -134,3 +133,11 @@ function GetGroupMemberCountsForDisplay()
 	data.NOROLE = 0;
 	return data;
 end
+
+_G.GetDisplayedAllyFrames = Private.Void
+
+--[[
+	EventHandler: GROUP_ROSTER_UPDATE / GROUP_JOINED / GROUP_LEFT
+]]
+
+Private.EventHandler.AddEvent("GROUP_ROSTER_UPDATE", "PARTY_MEMBERS_CHANGED")

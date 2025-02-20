@@ -1,4 +1,4 @@
-SOUNDKIT = SOUNDKIT or {}
+local SOUNDKIT = SOUNDKIT or {}
 
 -- https://github.com/liquidbase/wowui-source/blob/master/SoundKitConstants.lua
 
@@ -9,3 +9,6 @@ SOUNDKIT.IG_SPELLBOOK_OPEN = "igSpellBookOpen"
 SOUNDKIT.IG_SPELLBOOK_CLOSE = "igSpellBookClose"
 SOUNDKIT.GS_LOGIN_CHANGE_REALM_OK = "uChatScrollButton"
 SOUNDKIT.GS_LOGIN_CHANGE_REALM_CANCEL = "uChatScrollButton"
+
+-- Global
+_G.SOUNDKIT = SOUNDKIT

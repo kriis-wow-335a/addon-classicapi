@@ -1,6 +1,5 @@
 if ( not C_Timer ) then
 	local _G = _G
-	local Call = pcall
 	local Next = next
 
 	local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
@@ -14,7 +13,7 @@ if ( not C_Timer ) then
 	end
 
 	local function Caller(Self)
-		Call(Self.Callback)
+		Self.Callback()
 
 		if ( Self.Callback ) then
 			local Iteration = Self.Iteration

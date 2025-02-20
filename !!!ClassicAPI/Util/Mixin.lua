@@ -3,7 +3,7 @@ local select = select
 function Mixin(object, ...)
 	for i = 1, select("#", ...) do
 		local mixin = select(i, ...)
-		if ( mixin ) then -- prevent errors on 3.3.5
+		if ( mixin ) then
 			for k, v in pairs(mixin) do
 				object[k] = v
 			end

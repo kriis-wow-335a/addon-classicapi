@@ -153,7 +153,7 @@ end
 -- If useAtlasSize is true, the frame will be resized to be the same size as the atlas element.
 -- Use the constants in TextureKitConstants for both
 
-TextureKitConstants = {
+local TextureKitConstants = {
     SetVisibility = true;
     DoNotSetVisibility = false;
 
@@ -249,3 +249,6 @@ function SetupTextureKitsFromRegionInfo(textureKit, frame, regionInfoList)
         SetupTextureKitOnFrame(textureKit, frame[region], regionInfo.formatString, regionInfo.setVisibility, regionInfo.useAtlasSize);
     end
 end
+
+-- Global
+_G.TextureKitConstants = TextureKitConstants
