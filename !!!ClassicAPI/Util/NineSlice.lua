@@ -295,7 +295,8 @@ local layouts =
 };
 --------------------------------------------------
 -- NINE SLICE UTILS
-NineSliceUtil = {};
+local NineSliceUtil = {};
+
 function NineSliceUtil.ApplyUniqueCornersLayout(self, textureKit)
     NineSliceUtil.ApplyLayout(self, layouts.UniqueCornersLayout, textureKit);
 end
@@ -345,9 +346,10 @@ end
 function NineSliceUtil.AddLayout(layoutName, layout)
     layouts[layoutName] = layout;
 end
+
 --------------------------------------------------
 -- NINE SLICE PANEL MIXIN
-NineSlicePanelMixin = {};
+local NineSlicePanelMixin = {};
 
 function NineSlicePanelMixin:GetFrameLayoutType()
     return self.layoutType or self:GetParent().layoutType;
@@ -359,3 +361,7 @@ function NineSlicePanelMixin:OnLoad()
         NineSliceUtil.ApplyLayout(self, layout, self.layoutTextureKit);
     end
 end
+
+-- Global
+_G.NineSlicePanelMixin = NineSlicePanelMixin
+_G.NineSliceUtil = NineSliceUtil

@@ -1,4 +1,4 @@
-AuraUtil = AuraUtil or {}
+local AuraUtil = AuraUtil or {}
 
 local UnitAura = UnitAura
 
@@ -13,6 +13,7 @@ local function FindAuraRecurse(predicate, unit, filter, auraIndex, predicateArg1
     local name, rank, icon, count, type, duration, expire, caster, steal, consolidate, id = UnitAura(unit, auraIndex, filter);
     return FindAuraRecurse(predicate, unit, filter, auraIndex, predicateArg1, predicateArg2, predicateArg3, name, icon, count, type, duration, expire, caster, steal, consolidate, id);
 end
+
 -- Find an aura by any predicate, you can pass in up to 3 predicate specific parameters
 -- The predicate will also receive all aura params, if the aura data matches return true
 function AuraUtil.FindAura(predicate, unit, filter, predicateArg1, predicateArg2, predicateArg3)
@@ -65,3 +66,6 @@ do
     end
 
 end
+
+-- Global
+_G.AuraUtil = AuraUtil

@@ -5,7 +5,7 @@ local UnitInPartyShard = UnitInPartyShard
 local GetGroupMemberCounts = GetGroupMemberCounts
 local UnitExists = UnitExists
 
-PartyUtil = {};
+local PartyUtil = {};
 
 local unitTags = { "player", "party1", "party2", "party3", "party4" };
 
@@ -86,3 +86,6 @@ function PartyUtil.GetPhasedReasonString(phaseReason, unitToken)
 		return GetShardedString(unitToken);
 	end
 end
+
+-- Global
+_G.PartyUtil = PartyUtil

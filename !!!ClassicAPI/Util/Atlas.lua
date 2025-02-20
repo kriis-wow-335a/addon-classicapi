@@ -1,7 +1,9 @@
+local _, Private = ...
+
 ATLAS_INFO_STORAGE = ATLAS_INFO_STORAGE or {}
 
 local _ = ATLAS_INFO_STORAGE
-local CAPI_TEXTURE_PATH = "Interface\\AddOns\\!!!ClassicAPI\\Texture\\" -- Make this global in restructure.
+local TEXTURE_PATH = Private.TEXTURE_PATH
 
 --[[
 	INFORMATION
@@ -22,7 +24,7 @@ local CAPI_TEXTURE_PATH = "Interface\\AddOns\\!!!ClassicAPI\\Texture\\" -- Make 
 -- _["atlasName"]={width, height, left, right, top, bottom, tilesHoriz, tilesVert, texturePath}
 
 -- Interface/FrameGeneral/UIFrameDiamondMetal
-local FrameGeneral_UIFrameDiamondMetal = CAPI_TEXTURE_PATH.."FrameGeneral\\UIFrameDiamondMetal"
+local FrameGeneral_UIFrameDiamondMetal = TEXTURE_PATH.."FrameGeneral\\UIFrameDiamondMetal"
 _["UI-Frame-DiamondMetal-CornerBottomLeft"]={32, 32, 0.015625, 0.515625, 0.269531, 0.394531, false, false, FrameGeneral_UIFrameDiamondMetal}
 _["UI-Frame-DiamondMetal-CornerBottomRight"]={32, 32, 0.015625, 0.515625, 0.402344, 0.527344, false, false, FrameGeneral_UIFrameDiamondMetal}
 _["UI-Frame-DiamondMetal-CornerTopLeft"]={32, 32, 0.015625, 0.515625, 0.535156, 0.660156, false, false, FrameGeneral_UIFrameDiamondMetal}
@@ -31,18 +33,18 @@ _["_UI-Frame-DiamondMetal-EdgeBottom"]={32, 32, 0, 0.5, 0.00390625, 0.128906, fa
 _["_UI-Frame-DiamondMetal-EdgeTop"]={32, 32, 0, 0.5, 0.136719, 0.261719, false, false, FrameGeneral_UIFrameDiamondMetal}
 
 -- Interface/FrameGeneral/UIFrameDiamondMetalVertical
-local FrameGeneral_UIFrameDiamondMetalVertical = CAPI_TEXTURE_PATH.."FrameGeneral\\UIFrameDiamondMetalVertical"
+local FrameGeneral_UIFrameDiamondMetalVertical = TEXTURE_PATH.."FrameGeneral\\UIFrameDiamondMetalVertical"
 _["!UI-Frame-DiamondMetal-EdgeLeft"]={32, 32, 0.0078125, 0.257812, 0, 1, false, false, FrameGeneral_UIFrameDiamondMetalVertical}
 _["!UI-Frame-DiamondMetal-EdgeRight"]={32, 32, 0.273438, 0.523438, 0, 1, false, false, FrameGeneral_UIFrameDiamondMetalVertical}
 
 -- Interface/RaidFrame/RaidFrameSummon
-local RaidFrame_RaidFrameSummon = CAPI_TEXTURE_PATH.."RaidFrame\\RaidFrameSummon"
+local RaidFrame_RaidFrameSummon = TEXTURE_PATH.."RaidFrame\\RaidFrameSummon"
 _["Raid-Icon-SummonAccepted"]={32, 32, 0.0078125, 0.257812, 0.015625, 0.515625, false, false, RaidFrame_RaidFrameSummon}
 _["Raid-Icon-SummonDeclined"]={32, 32, 0.273438, 0.523438, 0.015625, 0.515625, false, false, RaidFrame_RaidFrameSummon}
 _["Raid-Icon-SummonPending"]={32, 32, 0.539062, 0.789062, 0.015625, 0.515625, false, false, RaidFrame_RaidFrameSummon}
 
 -- Interface/ContainerFrame/Bags
-local ContainerFrame_Bags = CAPI_TEXTURE_PATH.."ContainerFrame\\Bags"
+local ContainerFrame_Bags = TEXTURE_PATH.."ContainerFrame\\Bags"
 _["bags-newitem"]={44, 44, 0.363281, 0.535156, 0.00390625, 0.175781, false, false, ContainerFrame_Bags}
 _["bags-junkcoin"]={20, 18, 0.863281, 0.941406, 0.28125, 0.351562, false, false, ContainerFrame_Bags}
 _["bags-innerglow"]={36, 36, 0.164062, 0.304688, 0.539062, 0.679688, false, false, ContainerFrame_Bags}

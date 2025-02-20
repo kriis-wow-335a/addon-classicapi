@@ -1,22 +1,27 @@
+local _, Private = ...
+
 local _G = _G
 local Mod = mod
 local Next = next
 local PCall = pcall
 local Error = error
+local StrLen = strlen
 local Ceil = math.ceil
+local Sub = string.sub
 local GetTime = GetTime
 local GetCVar = GetCVar
-local Sub = string.gsub
 local String = tostring
 local Floor = math.floor
+local GSub = string.gsub
 local SecureCall = securecall
+local Reverse = string.reverse
 local GetAddOnInfo = GetAddOnInfo
 local IsAddOnLoaded = IsAddOnLoaded
 local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
 
-function InGlue()
-	return false
-end
+local FIRST_NUMBER_CAP = FIRST_NUMBER_CAP
+local SECOND_NUMBER_CAP = SECOND_NUMBER_CAP
+local LARGE_NUMBER_SEPERATOR = LARGE_NUMBER_SEPERATOR
 
 function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throt)
 	local Throt = Throt or Self.throttle or 0.1
@@ -51,39 +56,30 @@ function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapse
 end
 
 function GetTexCoordsForRoleSmallCircle(Role)
-    if ( Role == "TANK" ) then
-        return 0, 19/64, 22/64, 41/64
-    elseif ( Role == "HEALER" ) then
-        return 20/64, 39/64, 1/64, 20/64
-    elseif ( Role == "DAMAGER" ) then
-        return 20/64, 39/64, 22/64, 41/64
-    else
-        Error("Unknown role: "..String(Role))
-    end
-end
-
-function PassClickToParent(Self, ...)
-	-- This is def not working on secure frames.
-	local Parent = Self:GetParent()
-	local OnClick = Parent:GetScript("OnClick")
-	if ( OnClick ) then
-		OnClick(Parent, ...)
+	if ( Role == "TANK" ) then
+		return 0, 19/64, 22/64, 41/64
+	elseif ( Role == "HEALER" ) then
+		return 20/64, 39/64, 1/64, 20/64
+	elseif ( Role == "DAMAGER" ) then
+		return 20/64, 39/64, 22/64, 41/64
+	else
+		Error("Unknown role: "..String(Role))
 	end
 end
 
 local function secureexecutenext(Table, Prev, Func, ...)
-    local Key, Value = Next(Table, Prev)
-    if ( Key ~= nil ) then
-        PCall(Func, Key, Value, ...)  -- Errors are silently discarded!
-    end
-    return Key
+	local Key, Value = Next(Table, Prev)
+	if ( Key ~= nil ) then
+		PCall(Func, Key, Value, ...)  -- Errors are silently discarded!
+	end
+	return Key
 end
 
 function secureexecuterange(Table, Func, ...)
-    local Key = nil
-    repeat
-        Key = SecureCall(secureexecutenext, Table, Key, Func, ...)
-    until Key == nil
+	local Key = nil
+	repeat
+		Key = SecureCall(secureexecutenext, Table, Key, Func, ...)
+	until Key == nil
 end
 
 function securecallfunction(Func, ...)
@@ -121,21 +117,12 @@ function HasVehicleActionBar()
 	return _G.VehicleMenuBar:IsShown()
 end
 
---[[function GetSchoolString(arg)
-	-- TODO
-	-- Return name of spell school?
-	return "_UNKNOWN_"
-	--print(arg)
-	--SchoolStringTable[school]
-end]]
-
 function GetDifficultyInfo(ID)
 	--return "0 Player (Heroic)", "party", false, false, false, false, nil
 end
 
 function GetServerTime()
-	-- This will cause problems. We could use game time somehow.
-	return GetTime()
+	return GetTime() -- Sadly, we have to still use client time.
 end
 
 function GetNormalizedRealmName()
@@ -157,10 +144,91 @@ function CombatLogGetCurrentEventInfo(Timestamp, SubEvent, SrcGUID, SrcName, Src
 	end
 end
 
-function ActionButton_HideOverlayGlow()
-	-- TODO
+function AbbreviateLargeNumbers(Value, Breakup)
+	local StrLen = StrLen(Value)
+	local RetString = Value
+
+	if ( StrLen > 8 ) then
+		RetString = Sub(Value, 1, -7)..SECOND_NUMBER_CAP
+	elseif ( StrLen > 5 ) then
+		RetString = Sub(Value, 1, -4)..FIRST_NUMBER_CAP
+	elseif (StrLen > 3 ) then
+		RetString = BreakUpLargeNumbers(Value, Breakup)
+	end
+
+	return RetString
 end
 
-function ActionButton_ShowOverlayGlow()
-	-- TODO
+function BreakUpLargeNumbers(Value, Breakup)
+	local RetString = ""
+
+	if ( Value < 1000 ) then
+		if ( (Value - Floor(Value)) == 0) then
+			return Value
+		end
+
+		local Decimal = (Floor(Value*100))
+		RetString = Sub(Decimal, 1, -3)
+		RetString = RetString..DECIMAL_SEPERATOR
+		RetString = RetString..Sub(Decimal, -2)
+
+		return RetString
+	end
+
+	Value = Floor(Value)
+
+	local StrLen = StrLen(Value)
+	if ( Breakup ) then
+		if ( StrLen > 6 ) then
+			RetString = Sub(Value, 1, -7)..LARGE_NUMBER_SEPERATOR
+		end
+		if ( StrLen > 3 ) then
+			RetString = RetString..Sub(Value, -6, -4)..LARGE_NUMBER_SEPERATOR
+		end
+		RetString = RetString..Sub(Value, -3, -1)
+	else
+		RetString = Value
+	end
+
+	return RetString
 end
+
+function FormatLargeNumber(Amount)
+	Amount = GSub(Reverse(GSub(Reverse(String(Amount)), "(%d%d%d)", "%1,")), "^,", "")
+	return Amount
+end
+
+local InitalGTPSCall
+function GetTimePreciseSec()
+	local Time = GetTime()
+	if InitalGTPSCall == nil then InitalGTPSCall = Time end
+	return Time - InitalGTPSCall
+end
+
+function BankFrame_Open()
+	_G.BankFrame_OnEvent(_G["BankFrame"], "BANKFRAME_OPENED")
+end
+
+function MerchantFrame_MerchantShow()
+	_G.MerchantFrame_OnEvent(_G["MerchantFrame"], "MERCHANT_SHOW")
+end
+
+function MerchantFrame_MerchantClosed()
+	_G.MerchantFrame_OnEvent(_G["MerchantFrame"], "MERCHANT_CLOSED")
+end
+
+function TabardFrame_Open()
+	_G.TabardFrame_OnEvent(_G["TabardFrame"], "OPEN_TABARD_FRAME")
+end
+
+function MailFrame_Show()
+	_G.MailFrame_OnEvent(_G["MailFrame"], "MAIL_SHOW")
+end
+
+function MailFrame_Hide()
+	_G.MailFrame_OnEvent(_G["MailFrame"], "MAIL_CLOSED")
+end
+
+_G.PostAuction = _G.StartAuction
+_G.InGlue = Private.False
+_G.PassClickToParent = Private.Void

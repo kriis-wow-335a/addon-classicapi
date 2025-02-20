@@ -43,7 +43,7 @@ if ( not SmoothStatusBarMixin ) then
 		end
 	end
 
-	SmoothStatusBarMixin = {}
+	local SmoothStatusBarMixin = {}
 
 	function SmoothStatusBarMixin:ResetSmoothedValue(Value) --If nil, tries to set to the last target Value
 		local TargetValue = Bars[self]
@@ -79,4 +79,6 @@ if ( not SmoothStatusBarMixin ) then
 		self.lastSmoothedMin = Min
 		self.lastSmoothedMax = Max
 	end
+
+	_G.SmoothStatusBarMixin = SmoothStatusBarMixin
 end

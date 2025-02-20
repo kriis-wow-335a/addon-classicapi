@@ -1,8 +1,10 @@
+local _, Private = ...
+
+local pairs = pairs
 local Select = select
 local GetMapZones = GetMapZones
 
-C_Map = C_Map or {}
-C_Map.WorldMap = {}
+local C_Map = C_Map or {}
 
 local function LoadZones(Obj, ...)
 	for i=1, Select('#', ...) do
@@ -10,11 +12,14 @@ local function LoadZones(Obj, ...)
 	end
 end
 
-for ContinentIndex = 1, 4 do
-	LoadZones(C_Map.WorldMap, GetMapZones(ContinentIndex))
-end
-
 function C_Map.IsWorldMap(UIMap)
+	if ( not C_Map.WorldMap ) then
+		C_Map.WorldMap = {}
+		for ContinentIndex = 1, 4 do
+			LoadZones(C_Map.WorldMap, GetMapZones(ContinentIndex))
+		end
+	end
+
 	for _, Zone in pairs(C_Map.WorldMap) do
 		if ( Zone == UIMap ) then
 			return true
@@ -22,6 +27,7 @@ function C_Map.IsWorldMap(UIMap)
 	end
 end
 
-function C_Map.GetBestMapForUnit()
+C_Map.GetBestMapForUnit = Private.Void
 
-end
+-- Global
+_G.C_Map = C_Map

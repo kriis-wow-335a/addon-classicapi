@@ -1,8 +1,107 @@
+local _, Private = ...
+
 local _G = _G
+local pairs = pairs
+local ChatTypeInfo = ChatTypeInfo
+local GetNumLanguages = GetNumLanguages
+local SendAddonMessage = SendAddonMessage
+local GetLanguageByIndex = GetLanguageByIndex
+local GetNumDisplayChannels = GetNumDisplayChannels
+
 local C_ChatInfo = C_ChatInfo or {}
+local LanguageIDList
 
-local SendAddonMessage = _G.SendAddonMessage
+function C_ChatInfo.CanPlayerSpeakLanguage(languageId)
+	if ( not LanguageIDList ) then
+		LanguageIDList = { -- https://warcraft.wiki.gg/wiki/LanguageID
+			[1] = "Orcish",
+			[2] = "Darnassian",
+			[3] = "Taurahe",
+			[6] = "Dwarvish",
+			[7] = "Common",
+			[8] = "Demonic",
+			[9] = "Titan",
+			[10] = "Thalassian",
+			[11] = "Draconic",
+			[12] = "Kalimag",
+			[13] = "Gnomish",
+			[14] = "Zandali",
+			[33] = "Forsaken",
+			[35] = "Draenei",
+			[36] = "Zombie",
+			[37] = "Gnomish Binary",
+			[38] = "Goblin Binary" 
+		}
+	end
 
+	local languageId = LanguageIDList[languageId]
+
+	for i=1, GetNumLanguages() do
+		if ( languageId == GetLanguageByIndex(i) ) then
+			return true
+		end
+	end
+end
+
+function C_ChatInfo.SendAddonMessage(...)
+	local _, _, Type = ...
+	if ( Type ~= "PARTY" and Type ~= "RAID" and Type ~= "GUILD" and Type ~= "BATTLEGROUND" and Type ~= "WHISPER" ) then
+		return
+	end
+	return SendAddonMessage(...)
+end
+
+function C_ChatInfo.GetColorForChatType(chatType)
+	local ChatInfo = ChatTypeInfo[chatType]
+	return CreateColor(ChatInfo.r, ChatInfo.g, ChatInfo.b, 1)
+end
+
+function C_ChatInfo.GetChatTypeName(typeID)
+	local Index = 1
+	for Name, Data in pairs(ChatTypeInfo) do
+		if ( typeID == Index ) then
+			return Name
+		end
+		Index = Index + 1
+	end
+end
+
+C_ChatInfo.GetChannelRosterInfo = GetChannelRosterInfo
+C_ChatInfo.GetNumActiveChannels = GetNumDisplayChannels
+C_ChatInfo.IsAddonMessagePrefixRegistered = Private.True
+
+C_ChatInfo.RegisterAddonMessagePrefix = Private.Void
+C_ChatInfo.GetRegisteredAddonMessagePrefixes = Private.Void
+
+-- INCOMPLETE
+--[[
+C_ChatInfo.GetChannelInfoFromIdentifier
+C_ChatInfo.GetChannelRuleset
+C_ChatInfo.GetChannelShortcut
+C_ChatInfo.GetChatLineSenderGUID
+C_ChatInfo.GetChatLineSenderName
+C_ChatInfo.GetChatLineText
+C_ChatInfo.GetClubStreamIDs
+C_ChatInfo.GetGeneralChannelID
+C_ChatInfo.GetGeneralChannelLocalID
+C_ChatInfo.GetMentorChannelID
+C_ChatInfo.GetNumReservedChatWindows
+C_ChatInfo.IsChannelRegional
+C_ChatInfo.IsChatLineCensored
+C_ChatInfo.IsPartyChannelType
+C_ChatInfo.IsRegionalServiceAvailable
+C_ChatInfo.IsValidChatLine
+C_ChatInfo.ReplaceIconAndGroupExpressions
+C_ChatInfo.RequestCanLocalWhisperTarget
+C_ChatInfo.ResetDefaultZoneChannels
+C_ChatInfo.SwapChatChannelsByChannelIndex
+C_ChatInfo.UncensorChatLine
+]]
+
+-- Global
+_G.C_ChatInfo = C_ChatInfo
+
+--[[ CHATTHROTTLELIB ]]
 local CTL = _G.ChatThrottleLib
 local CTL_SendAddonMessage = CTL.SendAddonMessage
 CTL.version = 50 -- Force ClassicAPI CTL.
@@ -13,54 +112,3 @@ CTL.SendAddonMessage = function(...)
 	end
 	return CTL_SendAddonMessage(...)
 end
-
-local function TODO() end
-
-C_ChatInfo.RegisterAddonMessagePrefix = TODO
-C_ChatInfo.CanPlayerSpeakLanguage = TODO
-C_ChatInfo.CanReportPlayer = TODO
-C_ChatInfo.GetChannelInfoFromIdentifier = TODO
-C_ChatInfo.GetChannelRosterInfo = TODO
-C_ChatInfo.GetChannelRuleset = TODO
-C_ChatInfo.GetChannelShortcut = TODO
-C_ChatInfo.GetChatLineSenderGUID = TODO
-C_ChatInfo.GetChatLineSenderName = TODO
-C_ChatInfo.GetChatLineText = TODO
-C_ChatInfo.GetChatTypeName = TODO
-C_ChatInfo.GetClubStreamIDs = TODO
-C_ChatInfo.GetColorForChatType = TODO
-C_ChatInfo.GetGeneralChannelID = TODO
-C_ChatInfo.GetGeneralChannelLocalID = TODO
-C_ChatInfo.GetMentorChannelID = TODO
-C_ChatInfo.GetNumActiveChannels = TODO
-C_ChatInfo.GetNumReservedChatWindows = TODO
-C_ChatInfo.GetRegisteredAddonMessagePrefixes = TODO
-
-function C_ChatInfo.IsAddonMessagePrefixRegistered()
-	return true
-end
-
-C_ChatInfo.IsChannelRegional = TODO
-C_ChatInfo.IsChatLineCensored = TODO
-C_ChatInfo.IsPartyChannelType = TODO
-C_ChatInfo.IsRegionalServiceAvailable = TODO
-C_ChatInfo.IsValidChatLine = TODO
-C_ChatInfo.RegisterAddonMessagePrefix = TODO
-C_ChatInfo.ReplaceIconAndGroupExpressions = TODO
-C_ChatInfo.ReportServerLag = TODO
-C_ChatInfo.RequestCanLocalWhisperTarget = TODO
-C_ChatInfo.ResetDefaultZoneChannels = TODO
-
-function C_ChatInfo.SendAddonMessage(...)
-	local _, _, Type = ...
-	if ( Type ~= "PARTY" and Type ~= "RAID" and Type ~= "GUILD" and Type ~= "BATTLEGROUND" and Type ~= "WHISPER" ) then
-		return
-	end
-	return SendAddonMessage(...)
-end
-
-C_ChatInfo.SwapChatChannelsByChannelIndex = TODO
-C_ChatInfo.UncensorChatLine = TODO
-
--- Global
-_G.C_ChatInfo = C_ChatInfo

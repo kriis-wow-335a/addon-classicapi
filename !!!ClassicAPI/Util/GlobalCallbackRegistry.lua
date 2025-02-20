@@ -1,4 +1,4 @@
-EventRegistry = CreateFromMixins(CallbackRegistryMixin);
+local EventRegistry = CreateFromMixins(CallbackRegistryMixin);
 
 function EventRegistry:OnLoad()
 	CallbackRegistryMixin.OnLoad(self);
@@ -74,3 +74,6 @@ function EventRegistry:GetEventCounts(...)
 end
 
 EventRegistry:OnLoad();
+
+-- Global
+_G.EventRegistry = EventRegistry

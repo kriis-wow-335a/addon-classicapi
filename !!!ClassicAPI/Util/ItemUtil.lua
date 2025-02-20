@@ -1,7 +1,10 @@
 local _, Private = ...
 
-Item = Item or {}
-ItemMixin = ItemMixin or {}
+local C_Item = C_Item
+local ItemLocation = ItemLocation
+
+local Item = Item or {}
+local ItemMixin = ItemMixin or {}
 
 local ItemEventListener
 
@@ -249,7 +252,7 @@ end
 
 --[ Item Event Listener ]
 
-ItemEventListener = CreateFrame("GameTooltip", nil, UIParent)
+ItemEventListener = Private.Tooltip
 ItemEventListener.callbacks = {}
 
 ItemEventListener:SetScript("OnEvent", 
@@ -371,3 +374,8 @@ function ItemEventListener:QueryItemData(elapsed)
 		ELAPSE = 0
 	end
 end
+
+-- Global
+_G.ItemMixin = ItemMixin
+_G.Item = Item
+_G.ItemEventListener = ItemEventListener

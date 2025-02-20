@@ -1,4 +1,4 @@
-C_Texture = C_Texture or {};
+local C_Texture = C_Texture or {};
 local CONST_ATLAS_WIDTH			= 1;
 local CONST_ATLAS_HEIGHT		= 2;
 local CONST_ATLAS_LEFT			= 3;
@@ -27,3 +27,6 @@ function C_Texture.GetAtlasInfo( atlas )
 	    };
 	end
 end
+
+-- Global
+_G.C_Texture = C_Texture

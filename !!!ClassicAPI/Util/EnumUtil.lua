@@ -1,4 +1,4 @@
-EnumUtil = EnumUtil or {};
+local EnumUtil = EnumUtil or {};
 
 local tInvert = tInvert
 local tContains = tContains
@@ -20,3 +20,6 @@ function EnumUtil.GenerateNameTranslation(enum)
 		return UNKNOWN..enumValue;
 	end
 end
+
+-- Global
+_G.EnumUtil = EnumUtil

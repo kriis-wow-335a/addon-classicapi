@@ -1,8 +1,9 @@
 local next = next
 local tostring = tostring
 local type = type
+local CreateFromMixins = CreateFromMixins
 
-ObjectPoolMixin = {};
+local ObjectPoolMixin = {};
 
 function ObjectPoolMixin:OnLoad(creationFunc, resetterFunc)
 	self.creationFunc = creationFunc;
@@ -71,7 +72,8 @@ function CreateObjectPool(creationFunc, resetterFunc)
 	objectPool:OnLoad(creationFunc, resetterFunc);
 	return objectPool;
 end
-FramePoolMixin = CreateFromMixins(ObjectPoolMixin);
+
+local FramePoolMixin = CreateFromMixins(ObjectPoolMixin);
 local function FramePoolFactory(framePool)
 	return CreateFrame(framePool.frameType, nil, framePool.parent, framePool.frameTemplate);
 end
@@ -119,7 +121,8 @@ function CreateFramePool(frameType, parent, frameTemplate, resetterFunc, forbidd
 	framePool:OnLoad(frameType, parent, frameTemplate, resetterFunc or FramePool_HideAndClearAnchors, forbidden, frameInitFunc);
 	return framePool;
 end
-TexturePoolMixin = CreateFromMixins(ObjectPoolMixin);
+
+local TexturePoolMixin = CreateFromMixins(ObjectPoolMixin);
 local function TexturePoolFactory(texturePool)
 	return texturePool.parent:CreateTexture(nil, texturePool.layer, texturePool.textureTemplate, texturePool.subLayer);
 end
@@ -137,7 +140,8 @@ function CreateTexturePool(parent, layer, subLayer, textureTemplate, resetterFun
 	texturePool:OnLoad(parent, layer, subLayer, textureTemplate, resetterFunc or TexturePool_HideAndClearAnchors);
 	return texturePool;
 end
-MaskPoolMixin = CreateFromMixins(ObjectPoolMixin);
+
+local MaskPoolMixin = CreateFromMixins(ObjectPoolMixin);
 local function MaskPoolFactory(maskPool)
 	return maskPool.parent:CreateMaskTexture(nil, maskPool.layer, maskPool.maskTemplate, maskPool.subLayer);
 end
@@ -155,7 +159,8 @@ function CreateMaskPool(parent, layer, subLayer, maskTemplate, resetterFunc)
 	maskPool:OnLoad(parent, layer, subLayer, maskTemplate, resetterFunc or MaskPool_HideAndClearAnchors);
 	return maskPool;
 end
-FontStringPoolMixin = CreateFromMixins(ObjectPoolMixin);
+
+local FontStringPoolMixin = CreateFromMixins(ObjectPoolMixin);
 local function FontStringPoolFactory(fontStringPool)
 	return fontStringPool.parent:CreateFontString(nil, fontStringPool.layer, fontStringPool.fontStringTemplate, fontStringPool.subLayer);
 end
@@ -173,7 +178,8 @@ function CreateFontStringPool(parent, layer, subLayer, fontStringTemplate, reset
 	fontStringPool:OnLoad(parent, layer, subLayer, fontStringTemplate, resetterFunc or FontStringPool_HideAndClearAnchors);
 	return fontStringPool;
 end
-ActorPoolMixin = CreateFromMixins(ObjectPoolMixin);
+
+local ActorPoolMixin = CreateFromMixins(ObjectPoolMixin);
 local function ActorPoolFactory(actorPool)
 	return actorPool.parent:CreateActor(nil, actorPool.actorTemplate);
 end
@@ -192,7 +198,8 @@ function CreateActorPool(parent, actorTemplate, resetterFunc)
 	actorPool:OnLoad(parent, actorTemplate, resetterFunc or ActorPool_HideAndClearModel);
 	return actorPool;
 end
-FramePoolCollectionMixin = {};
+
+local FramePoolCollectionMixin = {};
 function CreateFramePoolCollection()
 	local poolCollection = CreateFromMixins(FramePoolCollectionMixin);
 	poolCollection:OnLoad();
@@ -328,7 +335,8 @@ function FramePoolCollectionMixin:EnumerateInactive()
 		return currentObject;
 	end, nil;
 end
-FixedSizeFramePoolCollectionMixin = CreateFromMixins(FramePoolCollectionMixin);
+
+local FixedSizeFramePoolCollectionMixin = CreateFromMixins(FramePoolCollectionMixin);
 function CreateFixedSizeFramePoolCollection()
 	local poolCollection = CreateFromMixins(FixedSizeFramePoolCollectionMixin);
 	poolCollection:OnLoad();
@@ -359,7 +367,8 @@ function FixedSizeFramePoolCollectionMixin:Acquire(template, specialization)
 	end
 	return nil;
 end
-FontStringPoolCollectionMixin = CreateFromMixins(FramePoolCollectionMixin);
+
+local FontStringPoolCollectionMixin = CreateFromMixins(FramePoolCollectionMixin);
 function CreateFontStringPoolCollection()
 	local poolCollection = CreateFromMixins(FontStringPoolCollectionMixin);
 	poolCollection:OnLoad();
@@ -394,3 +403,14 @@ function FontStringPoolCollectionMixin:Acquire(fontStringTemplate, parent, layer
 	end
 	return newString;
 end
+
+-- Global
+_G.ObjectPoolMixin = ObjectPoolMixin
+_G.FramePoolMixin = FramePoolMixin
+_G.TexturePoolMixin = TexturePoolMixin
+_G.MaskPoolMixin = MaskPoolMixin
+_G.FontStringPoolMixin = FontStringPoolMixin
+_G.ActorPoolMixin = ActorPoolMixin
+_G.FramePoolCollectionMixin = FramePoolCollectionMixin
+_G.FixedSizeFramePoolCollectionMixin = FixedSizeFramePoolCollectionMixin
+_G.FontStringPoolCollectionMixin = FontStringPoolCollectionMixin
