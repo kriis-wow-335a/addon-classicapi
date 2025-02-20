@@ -166,18 +166,6 @@ local function Method_SetDesaturated(Self, Toggle, Color)
 	end
 end
 
-local function Method_SetParentArray(Self, ArrayName, Element, SetInSelf)
-	local Parent = (not SetInSelf) and Self:GetParent() or Self
-	local ParentArray = Parent[ArrayName]
-
-	if ( not ParentArray ) then
-		ParentArray = {}
-		Parent[ArrayName] = ParentArray
-	end
-
-	ParentArray[#ParentArray+1] = Element or Self
-end
-
 local function Method_ClearAndSetPoint(Self, ...)
 	Self:ClearAllPoints()
 	Self:SetPoint(...)
@@ -222,7 +210,6 @@ end
 
 -- FRAME
 Frame.SetShown = Method_SetShown
-Frame.SetParentArray = Method_SetParentArray
 Frame.ClearAndSetPoint = Method_ClearAndSetPoint
 Frame.IsRectValid = Private.True
 Frame.SetIgnoreParentScale = Private.Void
@@ -239,7 +226,6 @@ Frame.IsForbidden = Method_IsForbidden
 		FrameTexture.SetSubTexCoord = Method_SetSubTexCoord
 		FrameTexture.SetAtlas = Method_SetAtlas
 		FrameTexture.GetAtlas = Method_GetAtlas
-		FrameTexture.SetParentArray = Method_SetParentArray
 		FrameTexture.ClearAndSetPoint = Method_ClearAndSetPoint
 		FrameTexture.SetMask = Private.Void
 		FrameTexture.GetNumMaskTextures = function(Self) return 0 end
@@ -255,13 +241,11 @@ Frame.IsForbidden = Method_IsForbidden
 	-- FONTSTRING (FRAME)
 		FrameFontString.SetShown = Method_SetShown
 		FrameFontString.SetDesaturated = Method_SetDesaturated
-		FrameFontString.SetParentArray = Method_SetParentArray
 		FrameFontString.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- BUTTON
 Button.SetShown = Method_SetShown
 Button.SetEnabled = Method_SetEnabled
-Button.SetParentArray = Method_SetParentArray
 Button.ClearAndSetPoint = Method_ClearAndSetPoint
 Button.SetNormalAtlas = function(Self, ...) Method_SetAtlas(Self:GetNormalTexture(), ...)  end
 Button.SetPushedAtlas = function(Self, ...) Method_SetAtlas(Self:GetPushedTexture(), ...)  end
@@ -272,23 +256,19 @@ Button.IsForbidden = Method_IsForbidden
 
 -- SLIDER
 Slider.SetShown = Method_SetShown
-Slider.SetParentArray = Method_SetParentArray
 Slider.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- STATUSBAR
 StatusBar.SetShown = Method_SetShown
-StatusBar.SetParentArray = Method_SetParentArray
 StatusBar.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- SCROLLFRAME
 ScrollFrame.SetShown = Method_SetShown
-ScrollFrame.SetParentArray = Method_SetParentArray
 ScrollFrame.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- CHECKBUTTON
 CheckButton.SetShown = Method_SetShown
 CheckButton.SetEnabled = Method_SetEnabled
-CheckButton.SetParentArray = Method_SetParentArray
 CheckButton.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- COOLDOWN
