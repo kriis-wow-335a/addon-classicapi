@@ -30,7 +30,7 @@ function C_CreatureInfo.GetClassInfo(classID)
 			classFile = classInfo,
 			classID = classID
 		}
-		C_CreatureInfo_ClassData[i] = classInfo
+		C_CreatureInfo_ClassData[classID] = classInfo
 	end
 
 	return classInfo
