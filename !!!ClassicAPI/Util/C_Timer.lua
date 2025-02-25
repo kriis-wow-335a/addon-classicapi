@@ -13,7 +13,7 @@ if ( not C_Timer ) then
 	end
 
 	local function Caller(Self)
-		Self.Callback()
+		Self.Callback(Self.Ref)
 
 		if ( Self.Callback ) then
 			local Iteration = Self.Iteration
@@ -58,11 +58,13 @@ if ( not C_Timer ) then
 	local function Create(Duration, Callback, Iteration, Ticker)
 		local Timer = New()
 
-		Timer.Ref = Ticker and { __Timer = Timer, Cancel = Cancel, IsCancelled = IsCancelled }
-		Timer:GetParent():SetLooping(Ticker and "REPEAT" or "NONE")
-		Timer.Iteration = Iteration
-		Timer.Callback = Callback
+		if ( Ticker ) then
+			Timer.Ref = Ticker and { __Timer = Timer, Cancel = Cancel, IsCancelled = IsCancelled }
+			Timer.Iteration = Iteration
+		end
 
+		Timer.Callback = Callback
+		Timer:GetParent():SetLooping((Ticker and (not Iteration or Iteration > 1)) and "REPEAT" or "NONE")
 		Timer:SetDuration(Duration > 0 and Duration or .1)
 		Timer:Play()
 
@@ -73,29 +75,28 @@ if ( not C_Timer ) then
 		METHOD
 	]]
 
-	function C_Timer.After(Duration, Callback, _)
-		if ( _ ) then
-			Duration = Callback
-			Callback = _
+	function C_Timer.After(...)
+		local Duration, Callback, _ = ...
+		if ( _ and Duration[0] ) then
+			_, Duration, Callback = ...
 		end
 
 		Create(Duration, Callback)
 	end
 
-	function C_Timer.NewTimer(Duration, Callback, _)
-		if ( _ ) then
-			Duration = Callback
-			Callback = _
+	function C_Timer.NewTimer(...)
+		local Duration, Callback, _ = ...
+		if ( _ and Duration[0] ) then
+			_, Duration, Callback = ...
 		end
 
 		return Create(Duration, Callback, 1, true)
 	end
 
-	function C_Timer.NewTicker(Duration, Callback, Iteration, _)
-		if ( _ ) then
-			Duration = Callback
-			Callback = Iteration
-			Iteration = _
+	function C_Timer.NewTicker(...)
+		local Duration, Callback, Iteration, _ = ...
+		if ( _ and Duration[0] ) then
+			_, Duration, Callback, Iteration = ...
 		end
 
 		return Create(Duration, Callback, Iteration, true)

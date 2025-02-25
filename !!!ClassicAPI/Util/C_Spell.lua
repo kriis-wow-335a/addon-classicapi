@@ -1,7 +1,7 @@
 local _, Private = ...
 
 local _G = _G
-local C_SpellBook = C_SpellBook
+local Type = type
 local GetSpellInfo = GetSpellInfo
 local GetSpellName  = GetSpellName
 local GetSpellTexture = GetSpellTexture
@@ -40,11 +40,15 @@ function C_Spell.GetSpellTexture(ID, BookType)
 	return Icon, Icon
 end
 
-function C_Spell.GetSpellInfo(ID, BookType)
+function C_Spell.GetSpellInfo(ID, BookType) -- C_GetSpellInfo
 	local _, Name, Rank, Icon, CastTime, RangeMin, RangeMax
 	if ( ID ) then
-		if ( BookType ) then _, _, ID = C_SpellBook.GetSpellBookItemName(ID, BookType) end
-		Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID)
+		if ( BookType ) then
+			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID, BookType)
+			if ( Name ) then ID = C_Spell.GetSpellIDForSpellIdentifier(ID, BookType) end
+		else
+			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID)
+		end
 	end
 	return Name, Rank, Icon, CastTime, RangeMin, RangeMax, ID
 end
@@ -68,8 +72,17 @@ function C_Spell.GetSpellCastCount(ID)
 	return 0 -- TODO
 end
 
-function C_Spell.GetSpellIDForSpellIdentifier(ID)
-	local _, _, ID = C_SpellBook.GetSpellBookItemName(ID)
+function C_Spell.GetSpellIDForSpellIdentifier(ID, BookType)
+	if ( BookType or Type(ID) == "string" ) then
+		Tooltip:ClearLines()
+		if ( BookType ) then
+			Tooltip:SetSpell(ID, BookType)
+		else
+			local Link, _ = GetSpellLink(ID) or ID
+			Tooltip:SetHyperlink(Link)
+		end
+		_, _, ID = Tooltip:GetSpell()
+	end
 	return ID
 end
 
