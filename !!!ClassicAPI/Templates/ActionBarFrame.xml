@@ -99,7 +99,7 @@
     </Layers>
     <Animations>
       <AnimationGroup parentKey="animIn">
-        <Alpha duration="0.6" change="1"/>
+        <Animation duration="0.6"/>
         <Scripts>
           <OnPlay>
             local frame = self:GetParent()
@@ -124,7 +124,7 @@
         </Scripts>
       </AnimationGroup>
       <AnimationGroup parentKey="animOut">
-        <Alpha duration="0.4" change="1"/>
+        <Animation duration="0.4"/>
         <Scripts>
           <OnPlay>
             local frame = self:GetParent()
