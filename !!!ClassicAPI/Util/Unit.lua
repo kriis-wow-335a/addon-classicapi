@@ -16,13 +16,13 @@ local C_UnitInRangeSpell
 function C_UnitInRange(Unit)
 	if ( C_UnitInRangeSpell == nil ) then
 		local _, playerClass = UnitClass("player")
-		if playerClass == "PALADIN" then
+		if ( playerClass == "PALADIN" ) then
 			C_UnitInRangeSpell = GetSpellInfo(635)
-		elseif playerClass == "PRIEST" then
+		elseif ( playerClass == "PRIEST" ) then
 			C_UnitInRangeSpell = GetSpellInfo(2050)
-		elseif playerClass == "SHAMAN" then
+		elseif ( playerClass == "SHAMAN" ) then
 			C_UnitInRangeSpell = GetSpellInfo(331)
-		elseif playerClass == "DRUID" then
+		elseif ( playerClass == "DRUID" ) then
 			C_UnitInRangeSpell = GetSpellInfo(5185)
 		else
 			C_UnitInRangeSpell = false
