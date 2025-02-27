@@ -15,6 +15,7 @@ local Floor = math.floor
 local GSub = string.gsub
 local SecureCall = securecall
 local Reverse = string.reverse
+local GetRealmName = GetRealmName
 local GetAddOnInfo = GetAddOnInfo
 local IsAddOnLoaded = IsAddOnLoaded
 local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
@@ -126,7 +127,8 @@ function GetServerTime()
 end
 
 function GetNormalizedRealmName()
-	return Sub(GetRealmName(), "[-%s]", "")
+	local Name = GSub(GetRealmName(), "[-%s]", "")
+	return Name
 end
 
 function Ambiguate(FullName, Context)

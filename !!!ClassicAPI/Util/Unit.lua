@@ -1,11 +1,40 @@
 local _, Private = ...
 
+local UnitName = UnitName
 local UnitRace = UnitRace
+local UnitIsEnemy = UnitIsEnemy
+local UnitInRange = UnitInRange
 local UnitIsTapped = UnitIsTapped
+local IsSpellInRange = IsSpellInRange
 local UnitIsConnected = UnitIsConnected
 local UnitIsTappedByPlayer = UnitIsTappedByPlayer
 local GetPlayerMapPosition = GetPlayerMapPosition
 local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
+
+local C_UnitInRangeSpell
+
+function C_UnitInRange(Unit)
+	if ( C_UnitInRangeSpell == nil ) then
+		local _, playerClass = UnitClass("player")
+		if playerClass == "PALADIN" then
+			C_UnitInRangeSpell = GetSpellInfo(635)
+		elseif playerClass == "PRIEST" then
+			C_UnitInRangeSpell = GetSpellInfo(2050)
+		elseif playerClass == "SHAMAN" then
+			C_UnitInRangeSpell = GetSpellInfo(331)
+		elseif playerClass == "DRUID" then
+			C_UnitInRangeSpell = GetSpellInfo(5185)
+		else
+			C_UnitInRangeSpell = false
+		end
+	end
+
+	if ( C_UnitInRangeSpell and not UnitIsEnemy("player", Unit) ) then
+		return IsSpellInRange(C_UnitInRangeSpell, Unit) == 1, true
+	else
+		return UnitInRange(Unit), true
+	end
+end
 
 function UnitDistanceSquared(Unit)
 	if ( UnitIsConnected(Unit) ) then
