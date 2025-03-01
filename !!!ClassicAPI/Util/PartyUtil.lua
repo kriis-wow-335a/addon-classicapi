@@ -87,5 +87,12 @@ function PartyUtil.GetPhasedReasonString(phaseReason, unitToken)
 	end
 end
 
+function GetGroupMemberCountsForDisplay()
+	local data = GetGroupMemberCounts();
+	data.DAMAGER = data.DAMAGER + data.NOROLE; --People without a role count as damage
+	data.NOROLE = 0;
+	return data;
+end
+
 -- Global
 _G.PartyUtil = PartyUtil

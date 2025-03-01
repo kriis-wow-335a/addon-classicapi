@@ -4,10 +4,12 @@ local BitBand = bit.band
 local GetTime = GetTime
 local UnitGUID = UnitGUID
 local UnitName = UnitName
-local EventHandler = Private.EventHandler
-local EventHandler_Fire = EventHandler.Fire
 local GetNumRaidMembers = GetNumRaidMembers
 local GetNumPartyMembers = GetNumPartyMembers
+
+local EventHandler = Private.EventHandler
+local EventHandler_Fire = EventHandler.Fire
+local EventHandler_AddEvent = EventHandler.AddEvent
 
 local RESCOMM
 local HEALCOMM
@@ -27,9 +29,7 @@ for i=1, 40 do
 	UNIT_INDEX[Index+1] = "raidpet"..i
 end
 
---[[
-	FUNCTIONS
-]]
+--[[ EventHandler: UNIT_HEAL_PREDICTION (LibHealComm-4.0) ]]
 
 function UnitGetIncomingHeals(Unit, Healer, GUID)
 	if ( Unit ) then
@@ -58,20 +58,6 @@ end
 function UnitGetTotalHealAbsorbs(Unit)
 	return 0
 end
-
-function UnitHasIncomingResurrection(Unit)
-	if ( Unit ) then
-		if ( RESCOMM == nil and LibStub ) then
-			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
-		end
-		return (RESCOMM) and RESCOMM:IsUnitBeingRessed(UnitName(Unit))
-	end
-end
-
---[[
-	EVENT HANDLER:
-		UNIT_HEAL_PREDICTION
-]]
 
 local function UNIT_HEAL_PREDICTION(Limit, GUID, ...)
 	if ( not Limit ) then
@@ -133,4 +119,54 @@ function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
 	end
 end
 
-EventHandler.AddEvent("UNIT_HEAL_PREDICTION")
+EventHandler_AddEvent("UNIT_HEAL_PREDICTION")
+
+--[[ EventHandler: INCOMING_RESURRECT_CHANGED (LibResComm-1.0) ]]
+
+function UnitHasIncomingResurrection(Unit)
+	if ( Unit ) then
+		if ( RESCOMM == nil and LibStub ) then
+			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
+		end
+		return (RESCOMM) and RESCOMM:IsUnitBeingRessed(UnitName(Unit))
+	end
+end
+
+local function ResComm_OnStartEnd(_, _, Target, Name)
+	if ( Target ~= Name ) then
+		local Raid = GetNumRaidMembers()
+		local Limit = 4 + (Raid > 0 and 8 + (Raid*2) or (GetNumPartyMembers()*2))
+
+		for i=1, Limit do
+			local UnitID = UNIT_INDEX[i]
+			local UnitName = UnitName(UnitID)
+			if ( Name == UnitName or Target == UnitName ) then
+				EventHandler_Fire(nil, "INCOMING_RESURRECT_CHANGED", UnitID)
+			end
+		end
+	end
+end
+
+function EventHandler:INCOMING_RESURRECT_CHANGED_REGISTER()
+	if ( RESCOMM == nil and LibStub ) then
+		RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
+	end
+
+	if ( RESCOMM and not EventHandler.ResComm_OnStartEnd ) then
+		EventHandler.ResComm_OnStartEnd = true
+
+		RESCOMM.RegisterCallback(EventHandler, "ResComm_ResStart", ResComm_OnStartEnd)
+		RESCOMM.RegisterCallback(EventHandler, "ResComm_ResEnd", ResComm_OnStartEnd)
+	end
+end
+
+function EventHandler:INCOMING_RESURRECT_CHANGED_UNREGISTER()
+	if ( RESCOMM and EventHandler.ResComm_OnStartEnd ) then
+		RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResStart")
+		RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResEnd")
+
+		EventHandler.ResComm_OnStartEnd = nil
+	end
+end
+
+EventHandler_AddEvent("INCOMING_RESURRECT_CHANGED")

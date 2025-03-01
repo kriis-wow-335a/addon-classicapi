@@ -29,7 +29,6 @@ local FrameTexture = GetMetaTable(FrameRef:CreateTexture()).__index
 local FrameFontString = GetMetaTable(FrameRef:CreateFontString()).__index
 local AnimationAlpha = GetMetaTable(AnimationGroupRef:CreateAnimation("Alpha")).__index
 
-
 local CONST_ATLAS_WIDTH			= 1
 local CONST_ATLAS_HEIGHT		= 2
 local CONST_ATLAS_LEFT			= 3
@@ -272,7 +271,7 @@ CheckButton.SetEnabled = Method_SetEnabled
 CheckButton.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- COOLDOWN
-hooksecurefunc(Cooldown, "SetCooldown", Method_SetCooldown)
+hooksecurefunc(Cooldown, "SetCooldown", Method_SetCooldown) -- This will cause a tiny spike in CPU usage.
 Cooldown.Clear = Cooldown.Hide
 Cooldown.SetHideCountdownNumbers = Method_SetHideCountdownNumbers
 Cooldown.SetDrawBling = Private.Void

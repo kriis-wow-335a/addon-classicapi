@@ -20,7 +20,6 @@
 
 	<Script file="Util\C_CreatureInfo.lua" />
 	<Script file="Util\C_FriendList.lua" />
-	<Script file="Util\C_IncomingSummon.lua" />
 	<Script file="Util\C_Map.lua" />
 	<Script file="Util\C_PvP.lua" />
 	<Script file="Util\C_Texture.lua" />

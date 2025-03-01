@@ -1,39 +1,26 @@
 local _, Private = ...
 
+local _G = _G
 local UnitName = UnitName
 local UnitRace = UnitRace
+local UnitClass = UnitClass
 local UnitIsEnemy = UnitIsEnemy
 local UnitInRange = UnitInRange
 local UnitIsTapped = UnitIsTapped
-local IsSpellInRange = IsSpellInRange
+local IsItemInRange = IsItemInRange
 local UnitIsConnected = UnitIsConnected
 local UnitIsTappedByPlayer = UnitIsTappedByPlayer
 local GetPlayerMapPosition = GetPlayerMapPosition
+local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
 
-local C_UnitInRangeSpell
+local EventHandler = Private.EventHandler
+local EventHandler_Fire = EventHandler.Fire
+
+local GTCOMM
 
 function C_UnitInRange(Unit)
-	if ( C_UnitInRangeSpell == nil ) then
-		local _, playerClass = UnitClass("player")
-		if ( playerClass == "PALADIN" ) then
-			C_UnitInRangeSpell = GetSpellInfo(635)
-		elseif ( playerClass == "PRIEST" ) then
-			C_UnitInRangeSpell = GetSpellInfo(2050)
-		elseif ( playerClass == "SHAMAN" ) then
-			C_UnitInRangeSpell = GetSpellInfo(331)
-		elseif ( playerClass == "DRUID" ) then
-			C_UnitInRangeSpell = GetSpellInfo(5185)
-		else
-			C_UnitInRangeSpell = false
-		end
-	end
-
-	if ( C_UnitInRangeSpell and not UnitIsEnemy("player", Unit) ) then
-		return IsSpellInRange(C_UnitInRangeSpell, Unit) == 1, true
-	else
-		return UnitInRange(Unit), true
-	end
+	return IsItemInRange((UnitIsEnemy(Unit, "player") and 28767 or 34471), Unit) == 1, true
 end
 
 function UnitDistanceSquared(Unit)
@@ -47,14 +34,6 @@ end
 
 function UnitIsTapDenied(Unit)
 	return UnitIsTapped(Unit) and not UnitIsTappedByPlayer(Unit) and not UnitIsTappedByAllThreatList(Unit)
-end
-
-function UnitShouldDisplayName(Unit)
-	return Unit
-end
-
-function UnitNameplateShowsWidgetsOnly(Unit)
-	return false
 end
 
 function C_UnitCastingInfo(Unit)
@@ -82,11 +61,67 @@ function UnitFullName(Unit)
 	return Name, Realm
 end
 
-UnitPhaseReason = Private.Void -- return 0 -- Phasing -- If in instance?
+function C_UnitGroupRolesAssigned(Unit)
+	-- For 3.3.5 roles are assigned only for LFG, so the API UnitGroupRolesAssigned works only for LFG
+	-- For LFG, do not need to use third-party methods to define a role that is not always defined correctly.
+	if ( GTCOMM == nil and LibStub ) then
+		GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
+	end
 
---[[
-	EventHandler: UNIT_CONNECTION
-]]
+	local Role, Tank, Healer, Damage
+	local _, Class = UnitClass(Unit)
+
+	if ( Class ~= "HUNTER" and Class ~= "ROGUE" and Class ~= "MAGE" and Class ~= "WARLOCK" ) then
+		Tank, Healer, Damage = UnitGroupRolesAssigned(Unit)
+		if ( not (Tank or Healer or Damage) ) then
+			Role = (GTCOMM) and GTCOMM:GetUnitRole(Unit)
+		end
+	end
+
+	if ( Role == "tank" or Tank ) then
+		return "TANK"
+	elseif ( Role == "healer" or Healer ) then
+		return "HEALER"
+	elseif ( Role == "damage" or Damage ) then
+		return "DAMAGER"
+	else
+		return "NONE"
+	end
+end
+
+_G.UnitShouldDisplayName = Private.True
+_G.UnitPhaseReason = Private.Void
+_G.UnitInPhase = Private.True
+
+--[[ EventHandler: PLAYER_ROLES_ASSIGNED ]]
+
+local function LibGroupTalents_RoleChange(_, _, _, Unit)
+	EventHandler_Fire(nil, "PLAYER_ROLES_ASSIGNED", Unit) -- This shouldn't have a payload, but what will it hurt?
+end
+
+function EventHandler:PLAYER_ROLES_ASSIGNED_REGISTER()
+	if ( GTCOMM == nil and LibStub ) then
+		GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
+	end
+
+	if ( GTCOMM and not EventHandler.LibGroupTalents_RoleChange ) then
+		EventHandler.LibGroupTalents_RoleChange = LibGroupTalents_RoleChange
+
+		GTCOMM.RegisterCallback(EventHandler, "LibGroupTalents_RoleChange")
+	end
+end
+
+function EventHandler:PLAYER_ROLES_ASSIGNED_UNREGISTER()
+	if ( GTCOMM and EventHandler.LibGroupTalents_RoleChange ) then
+		GTCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
+
+		EventHandler.LibGroupTalents_RoleChange = nil
+	end
+end
+
+EventHandler.AddEvent("PLAYER_ROLES_ASSIGNED")
+
+--[[ EventHandler: UNIT_CONNECTION ]]
 
 --[[local UNIT_CONNECTION_STATUS
 
@@ -113,4 +148,4 @@ function EventHandler:UNIT_CONNECTION_UNREGISTER()
 	UNIT_CONNECTION_STATUS = nil
 end
 
-_("UNIT_CONNECTION", "UNIT_FACTION")]]
+EventHandler_AddEvent("UNIT_CONNECTION", "UNIT_FACTION")]]
