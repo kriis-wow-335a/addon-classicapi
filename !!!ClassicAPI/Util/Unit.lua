@@ -62,27 +62,27 @@ function UnitFullName(Unit)
 end
 
 function C_UnitGroupRolesAssigned(Unit)
-	-- For 3.3.5 roles are assigned only for LFG, so the API UnitGroupRolesAssigned works only for LFG
-	-- For LFG, do not need to use third-party methods to define a role that is not always defined correctly.
-	if ( GTCOMM == nil and LibStub ) then
-		GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
-	end
-
-	local Role, Tank, Healer, Damage
 	local _, Class = UnitClass(Unit)
 
-	if ( Class ~= "HUNTER" and Class ~= "ROGUE" and Class ~= "MAGE" and Class ~= "WARLOCK" ) then
-		Tank, Healer, Damage = UnitGroupRolesAssigned(Unit)
-		if ( not (Tank or Healer or Damage) ) then
-			Role = (GTCOMM) and GTCOMM:GetUnitRole(Unit)
-		end
+	if ( Class == "HUNTER" or Class == "ROGUE" or Class == "MAGE" or Class == "WARLOCK" ) then
+		return "DAMAGER"
 	end
 
-	if ( Role == "tank" or Tank ) then
+	local Tank, Heal, Damage, Role = UnitGroupRolesAssigned(Unit)
+
+	if ( not (Tank or Heal or Damage) ) then
+		if ( GTCOMM == nil and LibStub ) then
+			GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
+		end
+
+		Role = (GTCOMM) and GTCOMM:GetUnitRole(Unit)
+	end
+
+	if ( Tank or Role == "tank" ) then
 		return "TANK"
-	elseif ( Role == "healer" or Healer ) then
+	elseif ( Heal or Role == "healer" ) then
 		return "HEALER"
-	elseif ( Role == "damage" or Damage ) then
+	elseif ( Damage or Role == "caster" or Role == "melee" ) then
 		return "DAMAGER"
 	else
 		return "NONE"
@@ -96,7 +96,7 @@ _G.UnitInPhase = Private.True
 --[[ EventHandler: PLAYER_ROLES_ASSIGNED ]]
 
 local function LibGroupTalents_RoleChange(_, _, _, Unit)
-	EventHandler_Fire(nil, "PLAYER_ROLES_ASSIGNED", Unit) -- This shouldn't have a payload, but what will it hurt?
+	EventHandler_Fire(nil, "PLAYER_ROLES_ASSIGNED", Unit) -- This shouldn't have a payload, but we add it.
 end
 
 function EventHandler:PLAYER_ROLES_ASSIGNED_REGISTER()
