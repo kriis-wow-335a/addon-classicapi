@@ -4,13 +4,12 @@ local _G = _G
 local UnitName = UnitName
 local UnitRace = UnitRace
 local UnitClass = UnitClass
-local UnitIsEnemy = UnitIsEnemy
-local UnitInRange = UnitInRange
 local UnitIsTapped = UnitIsTapped
 local IsItemInRange = IsItemInRange
 local UnitIsConnected = UnitIsConnected
 local UnitIsTappedByPlayer = UnitIsTappedByPlayer
 local GetPlayerMapPosition = GetPlayerMapPosition
+local CheckInteractDistance = CheckInteractDistance
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
 
@@ -20,7 +19,7 @@ local EventHandler_Fire = EventHandler.Fire
 local GTCOMM
 
 function C_UnitInRange(Unit)
-	return IsItemInRange((UnitIsEnemy(Unit, "player") and 28767 or 34471), Unit) == 1, true
+	return IsItemInRange(34471, Unit) == 1 or CheckInteractDistance(Unit, 1) == 1, true
 end
 
 function UnitDistanceSquared(Unit)
