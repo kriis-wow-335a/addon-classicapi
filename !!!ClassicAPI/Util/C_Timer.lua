@@ -59,7 +59,7 @@ if ( not C_Timer ) then
 		local Timer = New()
 
 		if ( Ticker ) then
-			Timer.Ref = Ticker and { __Timer = Timer, Cancel = Cancel, IsCancelled = IsCancelled }
+			Timer.Ref = { __Timer = Timer, Cancel = Cancel, IsCancelled = IsCancelled }
 			Timer.Iteration = Iteration
 		end
 
