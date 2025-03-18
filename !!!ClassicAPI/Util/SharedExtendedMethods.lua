@@ -42,57 +42,55 @@ local CONST_ATLAS_TEXTUREPATH	= 9
 local GRAY_FONT_COLOR = GRAY_FONT_COLOR
 local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 
--- We can also emulate SetReverse so it hides the cooldown frame by
--- creating a hidden sub-cooldown and if onhide hook is set then hide on that.
--- though idk how to tell if from xml...
-local function Method_SetCooldown(Self, Start, Duration, Modrate)
-	Self.___Start = Start
-	Self.___Duration = Duration
+local function Hook_SetCooldown(Self, Start, Duration, Modrate)
+	Self.___Start = Start > 0 and Start or nil
+	Self.___Duration = Duration > 0 and Duration or nil
 end
 
 local function Method_GetCooldownTimes(Self)
-	-- This might not work entirely blizz-like, needs testing.
-	local Start = Self.___Start or 0
-	local Duration = Self.___Duration or 0
+	local Start = Self.___Start
+	local Duration = Self.___Duration
 
-	if ( Duration > 0 ) then
-		if ( ((Start + Duration) - GetTime()) <= 0 ) then
-			Start = 0
-			Duration = 0
-
-			Self.Start = nil
-			Self.Duration = nil
-		end
+	if ( Start and Duration and (GetTime() - (Start + Duration)) >= 0 ) then
+		Start = nil
+		Duration = nil
+		Self.___Start = nil
+		Self.___Duration = nil
 	end
 
-	return Start, Duration
+	return Start or 0, Duration or 0
 end
 
-local function GetCooldownDuration(Self, ...)
-	local Duration = 0
+local function Method_GetCooldownDuration(Self)
+	local Duration = Self.___Duration
 
-	if ( Self.___Duration ) then
-		Duration = Self.___Duration - (Self.___Start - GetTime())
+	if ( Duration ) then
+		Duration = Duration - (GetTime() - Self.___Start)
 
 		if ( Duration <= 0 ) then
-			Self.Start = nil
-			Self.Duration = nil
+			Duration = 0
+			Self.___Start = nil
+			Self.___Duration = nil
 		end
 	end
 
-	return Duration
+	return Duration or 0
 end
 
-local function Method_SetShown(Self, ...)
-	if ... then
+local function Method_SetCooldownDuration(Self, Duration, Modrate)
+	Self:SetCooldown(GetTime(), Duration, Modrate)
+end
+
+local function Method_SetShown(Self, Show)
+	if ( Show ) then
 		Self:Show()
 	else
 		Self:Hide()
 	end
 end
 
-local function Method_SetEnabled(Self, ...)
-	if ... then
+local function Method_SetEnabled(Self, Enabled)
+	if ( Enabled ) then
 		Self:Enable()
 	else
 		Self:Disable()
@@ -271,7 +269,7 @@ CheckButton.SetEnabled = Method_SetEnabled
 CheckButton.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- COOLDOWN
-hooksecurefunc(Cooldown, "SetCooldown", Method_SetCooldown) -- This will cause a tiny spike in CPU usage.
+hooksecurefunc(Cooldown, "SetCooldown", Hook_SetCooldown) -- This will cause a tiny spike in CPU usage.
 Cooldown.Clear = Cooldown.Hide
 Cooldown.SetHideCountdownNumbers = Method_SetHideCountdownNumbers
 Cooldown.SetDrawBling = Private.Void
@@ -283,6 +281,7 @@ Cooldown.SetSwipeTexture = Private.Void
 Cooldown.SetSwipeColor = Private.Void
 Cooldown.GetCooldownTimes = Method_GetCooldownTimes
 Cooldown.GetCooldownDuration = Method_GetCooldownDuration
+Cooldown.SetCooldownDuration = Method_SetCooldownDuration
 
 -- PLAYERMODEL
 PlayerModel.ClearTransform = Private.Void
