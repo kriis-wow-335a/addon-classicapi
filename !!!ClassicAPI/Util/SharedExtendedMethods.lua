@@ -81,6 +81,12 @@ local function Method_SetCooldownDuration(Self, Duration, Modrate)
 	Self:SetCooldown(GetTime(), Duration, Modrate)
 end
 
+local function Method_SetSwipeColor(Self, R, G, B, A)
+	if ( A ) then
+		Self:SetAlpha(A)
+	end
+end
+
 local function Method_SetShown(Self, Show)
 	if ( Show ) then
 		Self:Show()
@@ -278,7 +284,7 @@ Cooldown.IsPaused = Private.Void
 Cooldown.Pause = Private.Void
 Cooldown.Resume = Private.Void
 Cooldown.SetSwipeTexture = Private.Void
-Cooldown.SetSwipeColor = Private.Void
+Cooldown.SetSwipeColor = Method_SetSwipeColor
 Cooldown.GetCooldownTimes = Method_GetCooldownTimes
 Cooldown.GetCooldownDuration = Method_GetCooldownDuration
 Cooldown.SetCooldownDuration = Method_SetCooldownDuration
