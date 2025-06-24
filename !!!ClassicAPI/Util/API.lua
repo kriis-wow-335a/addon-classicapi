@@ -14,10 +14,12 @@ local String = tostring
 local Floor = math.floor
 local GSub = string.gsub
 local SecureCall = securecall
+local GetMapInfo = GetMapInfo
 local Reverse = string.reverse
 local GetRealmName = GetRealmName
 local GetAddOnInfo = GetAddOnInfo
 local IsAddOnLoaded = IsAddOnLoaded
+local GetInstanceInfo = GetInstanceInfo
 local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
 
 local FIRST_NUMBER_CAP = FIRST_NUMBER_CAP
@@ -119,7 +121,24 @@ function HasVehicleActionBar()
 end
 
 function GetDifficultyInfo(ID)
-	--return "0 Player (Heroic)", "party", false, false, false, false, nil
+	--return "Normal", "party", false, false, false, false, nil
+end
+
+function C_GetInstanceInfo()
+	local InstanceName, InstanceType, DifficultyIndex, DifficultyName, MaxPlayers, DynamicDifficulty, IsDynamic = GetInstanceInfo()
+
+	if ( InstanceType == "pvp"  ) then
+		local Map = GetMapInfo() -- This relies on WatchFrame calling SetMapToCurrentZone() on zone changes.
+		if ( Map == "AlteracValley" or Map == "IsleofConquest" or Map == "LakeWintergrasp" ) then
+			MaxPlayers = 40
+		elseif ( Map == "ArathiBasin" or Map == "NetherstormArena" or Map == "StrandoftheAncients" ) then
+			MaxPlayers = 15
+		elseif ( Map == "WarsongGulch" ) then
+			MaxPlayers = 10
+		end
+	end
+
+	return InstanceName, InstanceType, DifficultyIndex, DifficultyName, MaxPlayers, DynamicDifficulty, IsDynamic
 end
 
 function GetServerTime()

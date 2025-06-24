@@ -1,20 +1,23 @@
 local _, Private = ...
 
+local UnitName = UnitName
+local UnitExists = UnitExists
+local UnitIsEnemy = UnitIsEnemy
+local UnitIsPlayer = UnitIsPlayer
+local NewTicker = C_Timer.NewTicker
+local DemoteAssistant = DemoteAssistant
+local UnitIsConnected = UnitIsConnected
+local UnitIsRaidOfficer = UnitIsRaidOfficer
 local GetNumRaidMembers = GetNumRaidMembers
+local GetRaidRosterInfo = GetRaidRosterInfo
+local PromoteToAssistant = PromoteToAssistant
 local GetNumPartyMembers = GetNumPartyMembers
 local GetPartyLeaderIndex = GetPartyLeaderIndex
-local UnitIsRaidOfficer = UnitIsRaidOfficer
-local UnitExists = UnitExists
-local UnitIsConnected = UnitIsConnected
-local UnitIsPlayer = UnitIsPlayer
-local UnitIsEnemy = UnitIsEnemy
 local GetRealNumRaidMembers = GetRealNumRaidMembers
-local GetRaidRosterInfo = GetRaidRosterInfo
-local UnitName = UnitName
-local PromoteToAssistant = PromoteToAssistant
-local DemoteAssistant = DemoteAssistant
-local NewTicker = C_Timer.NewTicker
 local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
+
+local EventHandler = Private.EventHandler
+local EventHandler_AddEvent = EventHandler.AddEvent
 
 function IsInGroup(LE_CATEGORY)
 	if ( LE_CATEGORY and LE_CATEGORY == LE_PARTY_CATEGORY_INSTANCE ) then
@@ -84,19 +87,17 @@ function SetEveryoneIsAssistant(enable)
 			assistantTicker = nil
 		end
 
-		local index = 1
-		local func = function()
-			local unit = "raid"..index
+		isAllAssistant = enable
+		assistantTicker = NewTicker(0.15, function(self)
+			local unit = "raid"..self.index
 			if ( IsEveryoneAssistant() ) then
 				PromoteToAssistant(unit)
 			else
 				DemoteAssistant(unit)
 			end
-			index = index + 1
-		end
-
-		isAllAssistant = enable
-		assistantTicker = NewTicker(0.15, func, numMembers)
+			self.index = self.index + 1
+		end, numMembers)
+		assistantTicker.index = 1
 	end
 end
 
@@ -133,4 +134,10 @@ _G.GetDisplayedAllyFrames = Private.Void
 	EventHandler: GROUP_ROSTER_UPDATE / GROUP_JOINED / GROUP_LEFT
 ]]
 
-Private.EventHandler.AddEvent("GROUP_ROSTER_UPDATE", "PARTY_MEMBERS_CHANGED")
+function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(Listener)
+	if ( Listener == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
+		return false
+	end
+end
+
+EventHandler_AddEvent("GROUP_ROSTER_UPDATE", {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"})
