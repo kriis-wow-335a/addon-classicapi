@@ -12,7 +12,7 @@ local function LoadZones(Obj, ...)
 	end
 end
 
-function C_Map.IsWorldMap(UIMap)
+function C_Map.IsWorldMap(UIMap) 
 	if ( not C_Map.WorldMap ) then
 		C_Map.WorldMap = {}
 		for ContinentIndex = 1, 4 do

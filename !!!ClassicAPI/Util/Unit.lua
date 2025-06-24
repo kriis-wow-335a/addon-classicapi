@@ -124,7 +124,7 @@ EventHandler.AddEvent("PLAYER_ROLES_ASSIGNED")
 
 --[[local UNIT_CONNECTION_STATUS
 
-local function UNIT_CONNECTION_TRIGGER(_, Event, UnitID, Connected)
+local function UNIT_CONNECTION_TRIGGER(Listener, UnitID, Connected)
 	if ( not Connected ) then -- HACK: Prevent continuation within Handler, only callback after we add "Connected" to payload.
 		local Connected = UnitIsConnected(UnitID) and true or false
 
