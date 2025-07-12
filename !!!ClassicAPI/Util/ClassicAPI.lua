@@ -7,6 +7,30 @@ local ErrorDialog = error
 -- Texture Path
 Private.TEXTURE_PATH = "Interface\\AddOns\\!!!ClassicAPI\\Texture\\"
 
+-- Scan Tooltip
+local Tooltip = CreateFrame("GameTooltip", "__CAPIScanTooltip")
+Tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
+Tooltip:AddFontStrings(Tooltip:CreateFontString("$parentTextLeft1", nil, "GameTooltipText"), Tooltip:CreateFontString("$parentTextRight1", nil, "GameTooltipText"))
+Private.Tooltip = Tooltip
+
+-- General Event
+Tooltip:SetScript("OnEvent",
+	function(self, event)
+		-- [Unit.lua:C_UnitInRange] Force client to cache Vial of the Sunwell
+		if ( (WOW_PROJECT_ID_RCE ~= WOW_PROJECT_CLASSIC) ) then
+			local _, RangeItemCached = GetItemInfo(34471)
+			if ( not RangeItemCached ) then
+				ItemEventListener:AddCallback(34471, Private.Void)
+			end
+		end
+
+		ItemEventListener:Init()
+		self:UnregisterEvent(event)
+		self:SetScript("OnEvent", nil)
+	end
+)
+Tooltip:RegisterEvent("PLAYER_ENTERING_WORLD")
+
 -- Errors
 function Private.Error(Err)
 	ErrorDialog(not Err and "Error!" or Err)
@@ -24,12 +48,6 @@ end
 function Private.False()
 	return false
 end
-
--- Scan Tooltip
-local Tooltip = CreateFrame("GameTooltip", "__CAPIScanTooltip")
-Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
-Tooltip:AddFontStrings(Tooltip:CreateFontString("$parentTextLeft1", nil, "GameTooltipText"), Tooltip:CreateFontString("$parentTextRight1", nil, "GameTooltipText"))
-Private.Tooltip = Tooltip
 
 --[[function Private.Globalize(Namespace, Data)
 	_G[Namespace] = Data

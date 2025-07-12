@@ -4,6 +4,7 @@ local _G = _G
 local UnitName = UnitName
 local UnitRace = UnitRace
 local UnitClass = UnitClass
+local UnitInRange = UnitInRange
 local UnitIsTapped = UnitIsTapped
 local IsItemInRange = IsItemInRange
 local UnitIsConnected = UnitIsConnected
@@ -17,9 +18,10 @@ local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
 
 local GTCOMM
+local UNIT_IN_RANGE = (WOW_PROJECT_ID_RCE ~= WOW_PROJECT_CLASSIC) and 34471
 
 function C_UnitInRange(Unit)
-	return IsItemInRange(34471, Unit) == 1 or CheckInteractDistance(Unit, 1) == 1, true
+	return (UNIT_IN_RANGE == 34471 and IsItemInRange(34471, Unit) == 1 or UnitInRange(Unit)) or CheckInteractDistance(Unit, 1) == 1, true
 end
 
 function UnitDistanceSquared(Unit)

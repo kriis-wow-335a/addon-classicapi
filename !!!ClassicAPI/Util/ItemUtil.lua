@@ -2,11 +2,11 @@ local _, Private = ...
 
 local C_Item = C_Item
 local ItemLocation = ItemLocation
+local Tooltip = Private.Tooltip
 
 local Item = Item or {}
 local ItemMixin = ItemMixin or {}
-
-local ItemEventListener
+local ItemEventListener = {}
 
 --[[static]] function Item:CreateFromItemLocation(itemLocation)
 	if type(itemLocation) ~= "table" or type(itemLocation.HasAnyLocation) ~= "function" or not itemLocation:HasAnyLocation() then
@@ -250,117 +250,34 @@ function ItemMixin:ContinueWithCancelOnItemLoad(callbackFunction)
 	return ItemEventListener:AddCancelableCallback(self:GetItemID(), callbackFunction)
 end
 
---[ Item Event Listener ]
-
-ItemEventListener = Private.Tooltip
-ItemEventListener.callbacks = {}
-
-ItemEventListener:SetScript("OnEvent", 
-	function(self, event, ...)
-		self:QueryItemDataStart(true)
-		self.Pending = 2
-		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-	end
-)
-ItemEventListener:RegisterEvent("PLAYER_ENTERING_WORLD")
+--[[ AsyncCallbackSystemMixin: ItemEventListener Accessor ]]
+local EventHandler = Private.EventHandler
+local EventHandler_Fire = EventHandler.Fire
+EventHandler.AddEvent("ITEM_DATA_LOAD_RESULT")
 
 local CANCELED_SENTINEL = -1
 local TIMEOUT_SENTINEL = 180
 local ELAPSE = 0
 
-function ItemEventListener:AddCallback(itemID, callbackFunction)
-	local callbacks = self:GetOrCreateCallbacks(itemID)
-	table.insert(callbacks, callbackFunction)
-	if not callbacks[0] then
-		table.insert(callbacks, 0, TIMEOUT_SENTINEL)
-	end
-	self:QueryItemDataStart()
-	--C_Item.RequestLoadItemDataByID(itemID)
-end
-
-function ItemEventListener:AddCancelableCallback(itemID, callbackFunction)
-	local callbacks = self:GetOrCreateCallbacks(itemID)
-	table.insert(callbacks, callbackFunction)
-	self:QueryItemDataStart()
-	--C_Item.RequestLoadItemDataByID(itemID)
-
-	local index = #callbacks
-	return function()
-		if index > 0 and callbacks[index] ~= CANCELED_SENTINEL then
-			callbacks[index] = CANCELED_SENTINEL
-			return true
-		end
-		return false
-	end
-end
-
-function ItemEventListener:FireCallbacks(itemID)
-	local callbacks = self:GetCallbacks(itemID)
-	if callbacks then
-		self:ClearCallbacks(itemID)
-		for i, callback in ipairs(callbacks) do
-			if callback ~= CANCELED_SENTINEL then
-				callback()
-				--xpcall(callback, CallErrorHandler)
-			end
-		end
-
-		for i = #callbacks, 0, -1 do
-			callbacks[i] = nil
-		end
-	end
-end
-
-function ItemEventListener:ClearCallbacks(itemID)
-	self.callbacks[itemID] = nil
-end
-
-function ItemEventListener:GetCallbacks(itemID)
-	return self.callbacks[itemID]
-end
-
-function ItemEventListener:GetOrCreateCallbacks(itemID)
-	local callbacks = self.callbacks[itemID]
-	if not callbacks then
-		callbacks = {}
-		self.callbacks[itemID] = callbacks
-	end
-	return callbacks
-end
-
---[ Item Event Query Handler ]
-
-local EventHandler = Private.EventHandler
-local EventHandler_Fire = EventHandler.Fire
-EventHandler.AddEvent("ITEM_DATA_LOAD_RESULT")
-
-function ItemEventListener:QueryItemDataStart(init)
-	if init and self.Pending or self.Pending == 2 then
-		self:SetScript("OnUpdate", self.QueryItemData)
-	else
-		self.Pending = 1
-	end
-end
-
-function ItemEventListener:QueryItemData(elapsed)
+local function Processor(self, elapsed)
 	ELAPSE = ELAPSE + elapsed
 
 	if ( ELAPSE > .3 ) then
 		local timeout
 
-		for itemID, itemCallbacks in pairs(self.callbacks) do
+		for itemID, itemCallbacks in pairs(ItemEventListener.callbacks) do
 			local itemName, itemLink = GetItemInfo(itemID)
 			timeout = itemCallbacks[0]
 
 			if itemName and itemLink then
 				EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, true)
-				self:FireCallbacks(itemID)
+				ItemEventListener:FireCallbacks(itemID)
 			else
 				if timeout == TIMEOUT_SENTINEL then
 					self:SetHyperlink("item:".. tostring(itemID) ..":0:0:0:0:0:0:0")
 				elseif timeout < 1 then
 					EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, false)
-					self:ClearCallbacks(itemID)
+					ItemEventListener:ClearCallbacks(itemID)
 				end
 
 				itemCallbacks[0] = timeout - elapsed
@@ -375,7 +292,84 @@ function ItemEventListener:QueryItemData(elapsed)
 	end
 end
 
+local function Accessor(init)
+	if init and ItemEventListener.Status or ItemEventListener.Status == 2 then
+		if ( not Tooltip:IsShown() ) then
+			Tooltip:SetHyperlink("spell:1") -- Hacky: Force Show() to ensure OnUpdate operation.
+		end
+		Tooltip:SetScript("OnUpdate", Processor)
+	else
+		ItemEventListener.Status = 1
+	end
+end
+
+--[[ AsyncCallbackSystemMixin: ItemEventListener ]]
+ItemEventListener.callbacks = {}
+
+function ItemEventListener:Init()
+	--> Caller: ClassicAPI.lua:OnEvent
+	Accessor(true)
+	self.Status = 2
+	self.Init = nil
+end
+
+function ItemEventListener:AddCallback(itemID, callbackFunction)
+	local callbacks = self:GetOrCreateCallbacks(itemID)
+	if not callbacks[0] then
+		callbacks[0] = TIMEOUT_SENTINEL
+	end
+	callbacks[#callbacks+1] = callbackFunction
+	Accessor()
+end
+
+function ItemEventListener:AddCancelableCallback(itemID, callbackFunction)
+	local callbacks = self:GetOrCreateCallbacks(itemID)
+	local index = #callbacks+1
+	callbacks[index] = callbackFunction
+	Accessor()
+
+	return function()
+		if index > 0 and callbacks[index] ~= CANCELED_SENTINEL then
+			callbacks[index] = CANCELED_SENTINEL
+			return true
+		end
+		return false
+	end
+end
+
+function ItemEventListener:FireCallbacks(itemID)
+	local callbacks = self:GetCallbacks(itemID)
+	if callbacks then
+		local callbackTotal = #callbacks
+		self:ClearCallbacks(itemID)
+		for i=1,callbackTotal do
+			callbacks[i]()
+		end
+
+		for i = callbackTotal, 0, -1 do
+			callbacks[i] = nil
+		end
+	end
+end
+
+function ItemEventListener:ClearCallbacks(itemID)
+	ItemEventListener.callbacks[itemID] = nil
+end
+
+function ItemEventListener:GetCallbacks(itemID)
+	return ItemEventListener.callbacks[itemID]
+end
+
+function ItemEventListener:GetOrCreateCallbacks(itemID)
+	local callbacks = ItemEventListener.callbacks[itemID]
+	if not callbacks then
+		callbacks = {}
+		ItemEventListener.callbacks[itemID] = callbacks
+	end
+	return callbacks
+end
+
 -- Global
-_G.ItemMixin = ItemMixin
 _G.Item = Item
+_G.ItemMixin = ItemMixin
 _G.ItemEventListener = ItemEventListener
