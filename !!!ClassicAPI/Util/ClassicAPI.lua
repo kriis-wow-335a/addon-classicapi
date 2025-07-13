@@ -32,8 +32,8 @@ Tooltip:SetScript("OnEvent",
 Tooltip:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 -- Errors
-function Private.Error(Err)
-	ErrorDialog(not Err and "Error!" or Err)
+function Private.Error(Text)
+	ErrorDialog(Text or "Error!")
 end
 
 -- Common Functions

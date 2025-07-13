@@ -353,18 +353,18 @@ function ItemEventListener:FireCallbacks(itemID)
 end
 
 function ItemEventListener:ClearCallbacks(itemID)
-	ItemEventListener.callbacks[itemID] = nil
+	self.callbacks[itemID] = nil
 end
 
 function ItemEventListener:GetCallbacks(itemID)
-	return ItemEventListener.callbacks[itemID]
+	return self.callbacks[itemID]
 end
 
 function ItemEventListener:GetOrCreateCallbacks(itemID)
-	local callbacks = ItemEventListener.callbacks[itemID]
+	local callbacks = self.callbacks[itemID]
 	if not callbacks then
 		callbacks = {}
-		ItemEventListener.callbacks[itemID] = callbacks
+		self.callbacks[itemID] = callbacks
 	end
 	return callbacks
 end
