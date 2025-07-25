@@ -102,10 +102,10 @@ end
 -- Item API
 function ItemMixin:GetItemID()
 	if self:GetStaticBackingItem() then
-		return (GetItemInfoInstant(self:GetStaticBackingItem()))
+		return (C_Item.GetItemInfoInstant(self:GetStaticBackingItem()))
 	end
 
-	if not self:IsItemEmpty() and self.HasItemLocation() then
+	if not self:IsItemEmpty() then
 		return C_Item.GetItemID(self:GetItemLocation())
 	end
 	return nil
@@ -154,7 +154,7 @@ function ItemMixin:GetItemLink() -- requires item data to be loaded
 	end
 
 	if self.itemID then
-		return (select(2, GetItemInfo(self.itemID)))
+		return (select(2, C_Item.GetItemInfo(self.itemID)))
 	end
 
 	if not self:IsItemEmpty() then
@@ -214,7 +214,7 @@ end
 
 function ItemMixin:GetInventoryTypeName()
 	if not self:IsItemEmpty() then
-		return select(4, GetItemInfoInstant(self:GetItemID()))
+		return select(4, C_Item.GetItemInfoInstant(self:GetItemID()))
 	end
 end
 
@@ -262,11 +262,11 @@ local ELAPSE = 0
 local function Processor(self, elapsed)
 	ELAPSE = ELAPSE + elapsed
 
-	if ( ELAPSE > .3 ) then
+	if ELAPSE > .3 then
 		local timeout
 
 		for itemID, itemCallbacks in pairs(ItemEventListener.callbacks) do
-			local itemName, itemLink = GetItemInfo(itemID)
+			local itemName, itemLink = C_Item.GetItemInfo(itemID)
 			timeout = itemCallbacks[0]
 
 			if itemName and itemLink then
@@ -294,7 +294,7 @@ end
 
 local function Accessor(init)
 	if init and ItemEventListener.Status or ItemEventListener.Status == 2 then
-		if ( not Tooltip:IsShown() ) then
+		if not Tooltip:IsShown() then
 			Tooltip:SetHyperlink("spell:1") -- Hacky: Force Show() to ensure OnUpdate operation.
 		end
 		Tooltip:SetScript("OnUpdate", Processor)

@@ -1,7 +1,5 @@
 local _, Private = ...
 
-local ErrorDialog = error
-
 --[[ INTERNAL ]]
 
 -- Texture Path
@@ -33,7 +31,7 @@ Tooltip:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 -- Errors
 function Private.Error(Text)
-	ErrorDialog(Text or "Error!")
+	error(Text or "Error!", 2)
 end
 
 -- Common Functions
