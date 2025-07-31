@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\FrameXML\UI.xsd">
-	<Script file="Util\ClassicAPI.lua" />
 	<Script file="Util\Constants.lua" />
+	<Script file="Util\ClassicAPI.lua" />
 	<Script file="Util\TableUtil.lua" />
 	<Script file="Util\Enum.lua" />
 	<Script file="Util\EnumSupport.lua" />

@@ -21,8 +21,7 @@ WOW_PROJECT_ID = WOW_PROJECT_WRATH_CLASSIC
 	LE_EXPANSION_WAR_WITHIN = 10
 LE_EXPANSION_LEVEL_CURRENT = ExpansionLevel
 
--- RCE Expansion
--- Use this instead of "WOW_PROJECT_ID" for mutli-expansion 3.3.5a.
+-- RCE Expansion (Use instead of "WOW_PROJECT_ID" for multi-expansion 3.3.5a)
 if ( ExpansionLevel == 0 ) then
 	WOW_PROJECT_ID_RCE = WOW_PROJECT_CLASSIC
 elseif ( ExpansionLevel == 1 ) then
@@ -51,35 +50,6 @@ INLINE_TANK_ICON = "|TInterface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES.blp:16:16:0
 INLINE_HEALER_ICON = "|TInterface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES.blp:16:16:0:0:64:64:20:39:1:20|t"
 INLINE_DAMAGER_ICON = "|TInterface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES.blp:16:16:0:0:64:64:20:39:22:41|t"
 
+-- GlobalString (enUS)
 LARGE_NUMBER_SEPERATOR = ","
-DECIMAL_SEPERATOR = "." -- Comma certain non-enUS.
-
--- Strings (TODO: Locale)
-AURA_TYPE_DEBUFF = "DEBUFF"
-AURA_TYPE_BUFF = "BUFF"
-SPECIALIZATION = "Specialization"
-APPRENTICE = "Apprentice"
-JOURNEYMAN = "Journeyman"
-EXPERT = "Expert"
-ARTISAN = "Artisan"
-MASTER = "Master"
-GRAND_MASTER = "Grand Master"
-
-LOOKING_FOR_DUNGEON_PVEFRAME = "Looking for Dungeon"
-SKIRMISH = "Skirmish"
-DUNGEONS = "Dungeons"
-RAIDS = "Raids"
-SCENARIOS = "Senarios"
-LFG_LIST_MORE = "More..."
-RACIAL_TRAITS = "Racial Traits:"
-LOC_TYPE_INTERRUPT = "Interrupt"
-LOC_TYPE_DISARM = "Disarm"
-LOC_TYPE_ROOT = "Root"
-LOC_TYPE_SILENCE = "Silence"
-BAG_FILTER_CONSUMABLES = "Consumables"
-COVENANT_PREVIEW_RACIAL_ABILITY = "Signature Ability"
-AZERITE_ESSENCE_ITEM_TYPE = "Essence"
-TEXTURES_SUBHEADER = "Textures"
-LOCK_FRAME = "Lock Frame"
-COUNTDOWN_FOR_COOLDOWNS_TEXT = "Show Numbers for Cooldowns"
-RESET_POSITION = "Reset Position"
+DECIMAL_SEPERATOR = "."
