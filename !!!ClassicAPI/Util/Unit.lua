@@ -16,6 +16,7 @@ local UnitIsTappedByAllThreatList = UnitIsTappedByAllThreatList
 
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
+local EventHandler_Register = EventHandler.Register
 
 local GTCOMM
 local UNIT_IN_RANGE = (WOW_PROJECT_ID_RCE ~= WOW_PROJECT_CLASSIC) and 34471
@@ -100,53 +101,57 @@ local function LibGroupTalents_RoleChange(_, _, _, Unit)
 	EventHandler_Fire(nil, "PLAYER_ROLES_ASSIGNED", Unit) -- This shouldn't have a payload, but we add it.
 end
 
-function EventHandler:PLAYER_ROLES_ASSIGNED_REGISTER()
-	if ( GTCOMM == nil and LibStub ) then
-		GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
-	end
+local function PLAYER_ROLES_ASSIGNED_EH(EventType)
+	if ( EventType == "OnRegister" ) then
+		if ( GTCOMM == nil and LibStub ) then
+			GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
+		end
 
-	if ( GTCOMM and not EventHandler.LibGroupTalents_RoleChange ) then
-		EventHandler.LibGroupTalents_RoleChange = LibGroupTalents_RoleChange
+		if ( GTCOMM and not EventHandler.LibGroupTalents_RoleChange ) then
+			EventHandler.LibGroupTalents_RoleChange = LibGroupTalents_RoleChange
 
-		GTCOMM.RegisterCallback(EventHandler, "LibGroupTalents_RoleChange")
+			GTCOMM.RegisterCallback(EventHandler, "LibGroupTalents_RoleChange")
+		end
+	else
+		if ( GTCOMM and EventHandler.LibGroupTalents_RoleChange ) then
+			GTCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
+
+			EventHandler.LibGroupTalents_RoleChange = nil
+		end
 	end
 end
 
-function EventHandler:PLAYER_ROLES_ASSIGNED_UNREGISTER()
-	if ( GTCOMM and EventHandler.LibGroupTalents_RoleChange ) then
-		GTCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
-
-		EventHandler.LibGroupTalents_RoleChange = nil
-	end
-end
-
-EventHandler.AddEvent("PLAYER_ROLES_ASSIGNED")
+EventHandler_Register("Event", "PLAYER_ROLES_ASSIGNED")
+EventHandler_Register("OnRegister", "PLAYER_ROLES_ASSIGNED", PLAYER_ROLES_ASSIGNED_EH)
+EventHandler_Register("OnUnregister", "PLAYER_ROLES_ASSIGNED", PLAYER_ROLES_ASSIGNED_EH)
 
 --[[ EventHandler: UNIT_CONNECTION ]]
 
 --[[local UNIT_CONNECTION_STATUS
 
-local function UNIT_CONNECTION_TRIGGER(Listener, UnitID, Connected)
-	if ( not Connected ) then -- HACK: Prevent continuation within Handler, only callback after we add "Connected" to payload.
-		local Connected = UnitIsConnected(UnitID) and true or false
+local function UNIT_CONNECTION_EH(EventType, Listener, UnitID, Connected)
+	if ( EventType == "OnEvent" ) then
+		if ( not Connected ) then -- HACK: Prevent continuation within Handler, only callback after we add "Connected" to payload.
+			local Connected = UnitIsConnected(UnitID) and true or false
 
-		if ( Connected ~= UNIT_CONNECTION_STATUS[UnitID] ) then
-			EventHandler_Fire(nil, "UNIT_CONNECTION", UnitID, Connected)
-			UNIT_CONNECTION_STATUS[UnitID] = Connected or nil
+			if ( Connected ~= UNIT_CONNECTION_STATUS[UnitID] ) then
+				EventHandler_Fire(nil, "UNIT_CONNECTION", UnitID, Connected)
+				UNIT_CONNECTION_STATUS[UnitID] = Connected or nil
+			end
+
+			return false
 		end
-
-		return false
+	elseif ( EventType == "OnRegister" ) then
+		if ( not UNIT_CONNECTION_STATUS ) then
+			UNIT_CONNECTION_STATUS = {}
+		end
+	else
+		UNIT_CONNECTION_STATUS = nil
 	end
 end
 
-function EventHandler:UNIT_CONNECTION_REGISTER()
-	if ( not UNIT_CONNECTION_STATUS ) then
-		UNIT_CONNECTION_STATUS = {}
-	end
-end
-
-function EventHandler:UNIT_CONNECTION_UNREGISTER()
-	UNIT_CONNECTION_STATUS = nil
-end
-
-EventHandler_AddEvent("UNIT_CONNECTION", "UNIT_FACTION")]]
+EventHandler_Register("Event", "UNIT_CONNECTION", "UNIT_FACTION")
+EventHandler_Register("OnEvent", "UNIT_CONNECTION", UNIT_CONNECTION_EH)
+EventHandler_Register("OnRegister", "UNIT_CONNECTION", UNIT_CONNECTION_EH)
+EventHandler_Register("OnUnregister", "UNIT_CONNECTION", UNIT_CONNECTION_EH)
+]]

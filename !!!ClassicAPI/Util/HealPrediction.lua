@@ -9,7 +9,7 @@ local GetNumPartyMembers = GetNumPartyMembers
 
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
-local EventHandler_AddEvent = EventHandler.AddEvent
+local EventHandler_Register = EventHandler.Register
 
 local RESCOMM
 local HEALCOMM
@@ -87,39 +87,41 @@ local function HealComm_ModifierChanged(_, _, SrcGUID)
 	UNIT_HEAL_PREDICTION(nil, SrcGUID)
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_REGISTER()
-	if ( HEALCOMM == nil and LibStub ) then
-		HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
+local function UNIT_HEAL_PREDICTION_EH(EventType)
+	if ( EventType == "OnRegister" ) then
+		if ( HEALCOMM == nil and LibStub ) then
+			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
-		if ( HEALCOMM and not HEALCOMM_PLAYER_GUID ) then
-			HEALCOMM_PLAYER_GUID = UnitGUID("player")
+			if ( HEALCOMM and not HEALCOMM_PLAYER_GUID ) then
+				HEALCOMM_PLAYER_GUID = UnitGUID("player")
+			end
+		end
+
+		if ( HEALCOMM and not EventHandler.HealComm_HealStarted) then
+			EventHandler.HealComm_HealStarted = HealComm_HealStarted
+			EventHandler.HealComm_ModifierChanged = HealComm_ModifierChanged
+
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStarted")
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealDelayed", "HealComm_HealStarted")
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealUpdated", "HealComm_HealStarted")
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStopped", "HealComm_HealStarted")
+		end
+	else
+		if ( HEALCOMM and EventHandler.HealComm_HealStarted ) then
+			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
+			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealDelayed")
+			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealUpdated")
+			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStopped")
+
+			EventHandler.HealComm_HealStarted = nil
+			EventHandler.HealComm_ModifierChanged = nil
 		end
 	end
-
-	if ( HEALCOMM and not EventHandler.HealComm_HealStarted) then
-		EventHandler.HealComm_HealStarted = HealComm_HealStarted
-		EventHandler.HealComm_ModifierChanged = HealComm_ModifierChanged
-
-		HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealDelayed", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealUpdated", "HealComm_HealStarted")
-		HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStopped", "HealComm_HealStarted")
-	end
 end
 
-function EventHandler:UNIT_HEAL_PREDICTION_UNREGISTER()
-	if ( HEALCOMM and EventHandler.HealComm_HealStarted ) then
-		HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
-		HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealDelayed")
-		HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealUpdated")
-		HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStopped")
-
-		EventHandler.HealComm_HealStarted = nil
-		EventHandler.HealComm_ModifierChanged = nil
-	end
-end
-
-EventHandler_AddEvent("UNIT_HEAL_PREDICTION")
+EventHandler_Register("Event", "UNIT_HEAL_PREDICTION")
+EventHandler_Register("OnRegister", "UNIT_HEAL_PREDICTION", UNIT_HEAL_PREDICTION_EH)
+EventHandler_Register("OnUnregister", "UNIT_HEAL_PREDICTION", UNIT_HEAL_PREDICTION_EH)
 
 --[[ EventHandler: INCOMING_RESURRECT_CHANGED (LibResComm-1.0) ]]
 
@@ -147,26 +149,28 @@ local function ResComm_OnStartEnd(_, _, Target, Name)
 	end
 end
 
-function EventHandler:INCOMING_RESURRECT_CHANGED_REGISTER()
-	if ( RESCOMM == nil and LibStub ) then
-		RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
-	end
+local function INCOMING_RESURRECT_CHANGED_EH(EventType)
+	if ( EventType == "OnRegister" ) then
+		if ( RESCOMM == nil and LibStub ) then
+			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
+		end
 
-	if ( RESCOMM and not EventHandler.ResComm_OnStartEnd ) then
-		EventHandler.ResComm_OnStartEnd = true
+		if ( RESCOMM and not EventHandler.ResComm_OnStartEnd ) then
+			EventHandler.ResComm_OnStartEnd = true
 
-		RESCOMM.RegisterCallback(EventHandler, "ResComm_ResStart", ResComm_OnStartEnd)
-		RESCOMM.RegisterCallback(EventHandler, "ResComm_ResEnd", ResComm_OnStartEnd)
+			RESCOMM.RegisterCallback(EventHandler, "ResComm_ResStart", ResComm_OnStartEnd)
+			RESCOMM.RegisterCallback(EventHandler, "ResComm_ResEnd", ResComm_OnStartEnd)
+		end
+	else
+		if ( RESCOMM and EventHandler.ResComm_OnStartEnd ) then
+			RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResStart")
+			RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResEnd")
+
+			EventHandler.ResComm_OnStartEnd = nil
+		end
 	end
 end
 
-function EventHandler:INCOMING_RESURRECT_CHANGED_UNREGISTER()
-	if ( RESCOMM and EventHandler.ResComm_OnStartEnd ) then
-		RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResStart")
-		RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResEnd")
-
-		EventHandler.ResComm_OnStartEnd = nil
-	end
-end
-
-EventHandler_AddEvent("INCOMING_RESURRECT_CHANGED")
+EventHandler_Register("Event", "INCOMING_RESURRECT_CHANGED")
+EventHandler_Register("OnRegister", "INCOMING_RESURRECT_CHANGED", INCOMING_RESURRECT_CHANGED_EH)
+EventHandler_Register("OnUnregister", "INCOMING_RESURRECT_CHANGED", INCOMING_RESURRECT_CHANGED_EH)

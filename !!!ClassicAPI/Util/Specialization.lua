@@ -29,7 +29,7 @@ local function InspectReady(_, Event)
 	INSPECT_READY.Queued = nil
 end
 
-EventHandler.AddEvent("INSPECT_READY")
+EventHandler.Register("Event", "INSPECT_READY")
 HookSecureFunc("NotifyInspect", InspectNotify)
 HookSecureFunc("ClearInspectPlayer", InspectReady)
 INSPECT_READY:SetScript("OnEvent", InspectReady)

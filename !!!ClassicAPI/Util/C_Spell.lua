@@ -108,4 +108,4 @@ _G.GetSpellSubtext = C_Spell.GetSpellSubtext
 _G.DoesSpellExist = C_Spell.DoesSpellExist
 _G.GetSpellDescription = C_Spell.GetSpellDescription
 
-EventHandler.AddEvent("SPELL_DATA_LOAD_RESULT")
+EventHandler.Register("Event", "SPELL_DATA_LOAD_RESULT")

@@ -12,12 +12,16 @@ local EVENT_ATLAS = {}
 local EVENT_OBJECT = {}
 local EVENT_ARCHIVE = {}
 
+local ON = {}
+local ON_REG = {}
+local ON_UREG = {}
+
 local function EventHandler_Fire(Self, Listener, ...)
 	local Event = EVENT_ATLAS[Listener] or Listener
 	local Registered = EVENT_OBJECT[Event]
 	if ( Registered ) then
-		local Trigger = EventHandler[Event.."_TRIGGER"]
-		if ( Trigger and Trigger(nil, Listener, ...) == false ) then return end
+		local Trigger = ON[Event]
+		if ( Trigger and Trigger("OnEvent", Listener, ...) == false ) then return end
 
 		local Shuffle = 1
 
@@ -73,8 +77,8 @@ local function Method_RegisterEvent(Self, Event)
 				end
 			end
 		else
-			local Trigger = EventHandler[Event.."_REGISTER"]
-			if ( Trigger and Trigger() == false ) then return end
+			local Trigger = ON_REG[Event]
+			if ( Trigger and Trigger("OnRegister") == false ) then return end
 
 			Registered = {}
 			EVENT_OBJECT[Event] = Registered
@@ -105,8 +109,8 @@ local function Method_UnregisterEvent(Self, Event)
 
 		if ( RegisteredIndex ) then
 			if ( RegisteredTotal == 1 ) then
-				local Trigger = EventHandler[Event.."_UNREGISTER"]
-				if ( Trigger and Trigger() == false ) then return end
+				local Trigger = ON_UREG[Event]
+				if ( Trigger and Trigger("OnUnregister") == false ) then return end
 
 				EventHandler_Listener(Event, ___Unregister)
 				EVENT_OBJECT[Event] = nil
@@ -158,22 +162,30 @@ local function Method_RegisterUnitEvent(Self, Event, Unit1, Unit2)
 	end
 end
 
---[[
-	EventHandler: AddEvent
-	----------
-	arg1 (String): Modern Event
-	arg2 (String): Authentic Event
-]]
-
-local function EventHandler_AddEvent(Modern, Event)
-	EVENT_ARCHIVE[Modern] = (Event) and Event or Modern
-	if ( Event ) then
-		if ( Event[1] ) then
-			for i=1,#Event do
-				EVENT_ATLAS[Event[i]] = Modern
+local function EventHandler_Register(Type, Event, Callback)
+	if ( Type == "OnRegister" ) then
+		ON_REG[Event] = Callback
+	elseif ( Type == "OnUnregister" ) then
+		ON_UREG[Event] = Callback
+	elseif ( Type == "OnEvent" ) then
+		ON[Event] = Callback
+	elseif ( Type == "Event" ) then
+		--[[
+			Register "Event"
+			----------
+			arg2 (String): Modern Event
+			arg3 (String|Table): Authentic Event
+		]]
+		local Modern, Event = Event, Callback
+		EVENT_ARCHIVE[Modern] = (Event) and Event or Modern
+		if ( Event ) then
+			if ( Event[1] ) then
+				for i=1,#Event do
+					EVENT_ATLAS[Event[i]] = Modern
+				end
+			else
+				EVENT_ATLAS[Event] = Modern
 			end
-		else
-			EVENT_ATLAS[Event] = Modern
 		end
 	end
 end
@@ -190,7 +202,7 @@ EventHandler:SetScript("OnEvent", EventHandler_Fire)
 
 -- Module
 EventHandler.Fire = EventHandler_Fire
-EventHandler.AddEvent = EventHandler_AddEvent
+EventHandler.Register = EventHandler_Register
 
 -- Private Namespace
 Private.EventHandler = EventHandler

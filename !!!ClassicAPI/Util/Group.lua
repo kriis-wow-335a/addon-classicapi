@@ -17,7 +17,7 @@ local GetRealNumRaidMembers = GetRealNumRaidMembers
 local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
 
 local EventHandler = Private.EventHandler
-local EventHandler_AddEvent = EventHandler.AddEvent
+local EventHandler_Register = EventHandler.Register
 
 function IsInGroup(LE_CATEGORY)
 	if ( LE_CATEGORY and LE_CATEGORY == LE_PARTY_CATEGORY_INSTANCE ) then
@@ -134,10 +134,9 @@ _G.GetDisplayedAllyFrames = Private.Void
 	EventHandler: GROUP_ROSTER_UPDATE / GROUP_JOINED / GROUP_LEFT
 ]]
 
-function EventHandler:GROUP_ROSTER_UPDATE_TRIGGER(Listener)
+EventHandler_Register("Event", "GROUP_ROSTER_UPDATE", {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"})
+EventHandler_Register("OnEvent", "GROUP_ROSTER_UPDATE", function(_, Listener)
 	if ( Listener == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
 		return false
 	end
-end
-
-EventHandler_AddEvent("GROUP_ROSTER_UPDATE", {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"})
+end)
