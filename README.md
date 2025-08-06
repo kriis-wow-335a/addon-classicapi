@@ -1,67 +1,72 @@
-# ClassicAPI for 3.3.5a client
-__`Library to emulate aspects of the Classic API for the 3.3.5a client.`__
+<a><img src="https://gitlab.com/-/project/72272686/uploads/0b6ebf355f66ea1bde5479d5852cff18/intro.jpg" width="100%" /></a>
 
-<img src="https://i.imgur.com/viZROsQ.jpeg" width="100%">
+<br />
 
----
+# ClassicAPI
 
-### ⚠ Note: Still in early development and many features will be missing!
-### 📥 [Installation](#-installation-1)
-### 📋 [Report Issue](https://gitlab.com/Tsoukie/classicapi/-/issues)
-### 💬 [FAQ](#-faq-1)
-### ❤️ [Support & Credit](#%EF%B8%8F-support-credit-1)
+[**ClassicAPI**](#) is simply an addon that stores and emulates certain functions, templates, and systems from WoW Classic. The goal is to streamline the development process to alleviate time spent backporting. Bridging the gap between the older and more modern client, allowing the compatibility and creation of more modern addons, improving the gameplay experience on the older 3.3.5a client.
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+:warning: **Note: Still in early development, many features will be missing!**
 
-# 📥 Installation
+#### ⋮ KEY FEATURES
 
-1. Download Latest Release `[.zip, .gz, ...]`:
-	- <a href="https://gitlab.com/Tsoukie/classicapi/-/releases/permalink/latest" target="_blank">`📥 ClassicAPI`</a>
-2. Extract the downloaded compressed file _(eg. Right-Click -> Extract-All)_.
-3. Navigate within extracted folder(s) looking for the following: `!!!ClassicAPI`.
-4. Move folder(s) named `!!!ClassicAPI` to your `Interface\AddOns\` folder.
-5. Re-launch game.
+- Unified backport of functions, templates and systems across addons.
+- It's just a regular addon, no need to patch, or modify your client in any way.
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+#### ⋮ COMMANDS
 
+<kbd>none</kbd> 
 
-# 💬 FAQ
+> [!note] ↳ Still looking for more information?
+> You may find additional details on the [**Wiki**](https://gitlab.com/Tsoukie/classicapi/-/wikis/home).
 
-> What does this addon actually do?
+<br />
 
-It's simply an addon that stores/emulates missing functions, variables, events and systems to allow certain addons to run on the 3.3.5a client. It does not patch, or modify your client in any way.
+<a><img src="https://gitlab.com/-/project/72272686/uploads/bba8fd10fd163819c155360b1da2420a/teaser.jpg" width="100%" /></a>
 
-> What is the motivation for this?
+<br />
 
-After backporting addons, I wanted to make the backporting process a bit simpler for future projects. This is _very_ much a work in progress. Many features will be missing and things won't work flawlessly. It should also be mentioned a lot of features are simply impossible to emulate/backport. Despite many limitations the goal is to get as much working as possible to alleviate time spent backporting.
+# Download & Install
 
-> Can I run 3.3.5a addons alongside this?
+Latest Release and Changes `[.zip, .tar.gz, ...]`:
 
-Yes. Though some addons do have a small chance to conflict, especially if they're also backported. I'm actively working to avoid these types of issues as much as possible.
+#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/Tsoukie/classicapi/-/releases" target="_blank">ClassicAPI</a>
 
-> Can I download and run any Classic addon?
+Required Client Version: 3.3.5a (Vanilla, TBC, WotLK) | <a href="https://gitlab.com/Tsoukie/classicapi/-/releases" target="_blank">⌕ All Releases</a>
 
-No. Some very simple addons _may_ work, but more advanced ones likely still require changes to be completely compatible.
+<details>
+<summary>Installation Instructions</summary>
 
-> I found a bug!
+1. Extract the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
+2. Navigate within each extracted folder(s) looking for the following: `!!!ClassicAPI`.
+3. Move folder(s) named `!!!ClassicAPI` to your client `Interface\AddOns\` folder.
+4. Re-launch client.
 
-Please 📋 [report the issue](https://gitlab.com/Tsoukie/classicapi/-/issues) with as much detail as possible.
+**Directory Structure:**
+<pre>
+Client Directory
+└── Interface
+    └── AddOns
+        └── !!!ClassicAPI
+            └── !!!ClassicAPI.toc
+            └── ...
+</pre>
+</details>
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+<br />
 
+# Reporting Issues
 
-# ❤️ Support & Credit
- 
-If you wish to show some support you can do so [here](https://streamlabs.com/tsoukielol/tip). Tips are completely voluntary and aren't required to download my projects, however, they are _very_ much appreciated. They allow me to devote more time to creating things I truly enjoy. 💜
+If you experience any problems, please report the issue [here](https://gitlab.com/Tsoukie/classicapi/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
-  
-_This_ addon has been created and maintained by [Tsoukie](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+<br />
+
+# Acknowledgments
+
+This project is maintained by [**Tsoukie**](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+
+My projects started as personal endeavors, driven by my own interests and passions. While tips are not necessary, they are genuinely appreciated and help in sustaining ongoing development and improvements. If you're feeling generous enough to buy me a coffee, you can do so [**here**](https://streamlabs.com/tsoukielol/tip). 💜
+
+#### ⋮ CONTRIBUTORS
+
+None
