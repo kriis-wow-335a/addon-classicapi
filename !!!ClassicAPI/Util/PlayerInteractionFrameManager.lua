@@ -142,7 +142,7 @@ function PlayerInteractionFrameManagerMixin:OnEvent(event, type)
 	end
 end
 
--- [[ EventHandler: PLAYER_INTERACTION_MANAGER_FRAME_SHOW ]]
+-- [[ EventHandler: PLAYER_INTERACTION_MANAGER_FRAME_X ]]
 
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
@@ -164,15 +164,16 @@ PlayerInteractionFrameManager:SetScript("OnEvent", function(Self, Event)
 	end
 end)
 
-local function EH_Call(Trigger, Type)
-	local EventMap = PlayerInteractionFrameManager[Type]
+local function PLAYER_INTERACTION_MANAGER_FRAME_EH(EventType, Event)
+	local EventMapType = Event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and "__Show" or "__Hide"
+	local EventMap = PlayerInteractionFrameManager[EventMapType]
 
-	if ( Trigger == "OnRegister" ) then
+	if ( EventType == "OnRegister" ) then
 		if ( EventMap ) then
 			return
 		else
 			EventMap = {}
-			PlayerInteractionFrameManager[Type] = EventMap
+			PlayerInteractionFrameManager[EventMapType] = EventMap
 
 			if ( not InteractionManagerFrameInfo ) then
 				InteractionManagerFrameInfoCreate()
@@ -180,12 +181,12 @@ local function EH_Call(Trigger, Type)
 		end
 	end
 
-	local EventIndex = Type == "__Show" and "showEvent" or "hideEvent"
+	local EventIndex = EventMapType == "__Show" and "showEvent" or "hideEvent"
 
 	for Enum, Meta in pairs(InteractionManagerFrameInfo) do
 		local Event = Meta[EventIndex]
 		if ( Event ) then
-			if ( Trigger == "OnRegister" ) then
+			if ( EventType == "OnRegister" ) then
 				PlayerInteractionFrameManager:RegisterEvent(Event)
 				EventMap[Event] = Enum
 			else
@@ -194,25 +195,17 @@ local function EH_Call(Trigger, Type)
 		end
 	end
 
-	if ( Trigger == "OnUnregister" ) then
-		PlayerInteractionFrameManager[Type] = nil
+	if ( EventType == "OnUnregister" ) then
+		PlayerInteractionFrameManager[EventMapType] = nil
 	end
-end
-
-local function PLAYER_INTERACTION_MANAGER_FRAME_SHOW_EH(EventType)
-	EH_Call(EventType, "__Show")
-end
-
-local function PLAYER_INTERACTION_MANAGER_FRAME_HIDE_EH(EventType)
-	EH_Call(EventType, "__Hide")
 end
 
 EventHandler_Register("Event", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 EventHandler_Register("Event", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
-EventHandler_Register("OnRegister", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", PLAYER_INTERACTION_MANAGER_FRAME_SHOW_EH)
-EventHandler_Register("OnUnregister", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", PLAYER_INTERACTION_MANAGER_FRAME_SHOW_EH)
-EventHandler_Register("OnRegister", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", PLAYER_INTERACTION_MANAGER_FRAME_HIDE_EH)
-EventHandler_Register("OnUnregister", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", PLAYER_INTERACTION_MANAGER_FRAME_HIDE_EH)
+EventHandler_Register("OnRegister", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", PLAYER_INTERACTION_MANAGER_FRAME_EH)
+EventHandler_Register("OnUnregister", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", PLAYER_INTERACTION_MANAGER_FRAME_EH)
+EventHandler_Register("OnRegister", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", PLAYER_INTERACTION_MANAGER_FRAME_EH)
+EventHandler_Register("OnUnregister", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", PLAYER_INTERACTION_MANAGER_FRAME_EH)
 
 -- Global
 _G.PlayerInteractionFrameManagerMixin = PlayerInteractionFrameManagerMixin

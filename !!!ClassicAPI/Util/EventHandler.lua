@@ -78,7 +78,7 @@ local function Method_RegisterEvent(Self, Event)
 			end
 		else
 			local Trigger = ON_REG[Event]
-			if ( Trigger and Trigger("OnRegister") == false ) then return end
+			if ( Trigger and Trigger("OnRegister", Event) == false ) then return end
 
 			Registered = {}
 			EVENT_OBJECT[Event] = Registered
@@ -110,7 +110,7 @@ local function Method_UnregisterEvent(Self, Event)
 		if ( RegisteredIndex ) then
 			if ( RegisteredTotal == 1 ) then
 				local Trigger = ON_UREG[Event]
-				if ( Trigger and Trigger("OnUnregister") == false ) then return end
+				if ( Trigger and Trigger("OnUnregister", Event) == false ) then return end
 
 				EventHandler_Listener(Event, ___Unregister)
 				EVENT_OBJECT[Event] = nil
