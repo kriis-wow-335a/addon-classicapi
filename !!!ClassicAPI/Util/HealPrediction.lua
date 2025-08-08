@@ -87,8 +87,8 @@ local function HealComm_ModifierChanged(_, _, SrcGUID)
 	UNIT_HEAL_PREDICTION(nil, SrcGUID)
 end
 
-local function UNIT_HEAL_PREDICTION_EH(EventType)
-	if ( EventType == "OnRegister" ) then
+local function UNIT_HEAL_PREDICTION_EH(Trigger)
+	if ( Trigger == "OnRegister" ) then
 		if ( HEALCOMM == nil and LibStub ) then
 			HEALCOMM = LibStub:GetLibrary("LibHealComm-4.0", true) or false
 
@@ -149,8 +149,8 @@ local function ResComm_OnStartEnd(_, _, Target, Name)
 	end
 end
 
-local function INCOMING_RESURRECT_CHANGED_EH(EventType)
-	if ( EventType == "OnRegister" ) then
+local function INCOMING_RESURRECT_CHANGED_EH(Trigger)
+	if ( Trigger == "OnRegister" ) then
 		if ( RESCOMM == nil and LibStub ) then
 			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
 		end

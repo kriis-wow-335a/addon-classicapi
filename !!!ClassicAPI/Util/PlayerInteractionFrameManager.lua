@@ -164,11 +164,11 @@ PlayerInteractionFrameManager:SetScript("OnEvent", function(Self, Event)
 	end
 end)
 
-local function PLAYER_INTERACTION_MANAGER_FRAME_EH(EventType, Event)
+local function PLAYER_INTERACTION_MANAGER_FRAME_EH(Trigger, Event)
 	local EventMapType = Event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and "__Show" or "__Hide"
 	local EventMap = PlayerInteractionFrameManager[EventMapType]
 
-	if ( EventType == "OnRegister" ) then
+	if ( Trigger == "OnRegister" ) then
 		if ( EventMap ) then
 			return
 		else
@@ -186,7 +186,7 @@ local function PLAYER_INTERACTION_MANAGER_FRAME_EH(EventType, Event)
 	for Enum, Meta in pairs(InteractionManagerFrameInfo) do
 		local Event = Meta[EventIndex]
 		if ( Event ) then
-			if ( EventType == "OnRegister" ) then
+			if ( Trigger == "OnRegister" ) then
 				PlayerInteractionFrameManager:RegisterEvent(Event)
 				EventMap[Event] = Enum
 			else
@@ -195,7 +195,7 @@ local function PLAYER_INTERACTION_MANAGER_FRAME_EH(EventType, Event)
 		end
 	end
 
-	if ( EventType == "OnUnregister" ) then
+	if ( Trigger == "OnUnregister" ) then
 		PlayerInteractionFrameManager[EventMapType] = nil
 	end
 end

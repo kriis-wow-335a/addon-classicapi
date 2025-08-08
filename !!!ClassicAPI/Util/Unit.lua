@@ -101,8 +101,8 @@ local function LibGroupTalents_RoleChange(_, _, _, Unit)
 	EventHandler_Fire(nil, "PLAYER_ROLES_ASSIGNED", Unit) -- This shouldn't have a payload, but we add it.
 end
 
-local function PLAYER_ROLES_ASSIGNED_EH(EventType)
-	if ( EventType == "OnRegister" ) then
+local function PLAYER_ROLES_ASSIGNED_EH(Trigger)
+	if ( Trigger == "OnRegister" ) then
 		if ( GTCOMM == nil and LibStub ) then
 			GTCOMM = LibStub:GetLibrary("LibGroupTalents-1.0", true) or false
 		end
@@ -128,9 +128,8 @@ EventHandler_Register("OnUnregister", "PLAYER_ROLES_ASSIGNED", PLAYER_ROLES_ASSI
 --[[ EventHandler: UNIT_CONNECTION ]]
 
 --[[local UNIT_CONNECTION_STATUS
-
-local function UNIT_CONNECTION_EH(EventType, Listener, UnitID, Connected)
-	if ( EventType == "OnEvent" ) then
+local function UNIT_CONNECTION_EH(Trigger, Event, UnitID, Connected)
+	if ( Trigger == "OnEvent" ) then
 		if ( not Connected ) then -- HACK: Prevent continuation within Handler, only callback after we add "Connected" to payload.
 			local Connected = UnitIsConnected(UnitID) and true or false
 
@@ -141,7 +140,7 @@ local function UNIT_CONNECTION_EH(EventType, Listener, UnitID, Connected)
 
 			return false
 		end
-	elseif ( EventType == "OnRegister" ) then
+	elseif ( Trigger == "OnRegister" ) then
 		if ( not UNIT_CONNECTION_STATUS ) then
 			UNIT_CONNECTION_STATUS = {}
 		end

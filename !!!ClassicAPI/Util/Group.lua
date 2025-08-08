@@ -135,8 +135,8 @@ _G.GetDisplayedAllyFrames = Private.Void
 ]]
 
 EventHandler_Register("Event", "GROUP_ROSTER_UPDATE", {"PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE"})
-EventHandler_Register("OnEvent", "GROUP_ROSTER_UPDATE", function(_, Listener)
-	if ( Listener == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
+EventHandler_Register("OnEvent", "GROUP_ROSTER_UPDATE", function(_, Event)
+	if ( Event == "PARTY_MEMBERS_CHANGED" and GetNumRaidMembers() > 0 ) then
 		return false
 	end
 end)
