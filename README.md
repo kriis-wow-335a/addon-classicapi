@@ -1,4 +1,4 @@
-<a><img src="https://gitlab.com/-/project/72272686/uploads/0b6ebf355f66ea1bde5479d5852cff18/intro.jpg" width="100%" /></a>
+<a><img src="https://gitlab.com/-/project/72272686/uploads/8f9e5ce2e6d437bdd29ee92f63db0c0b/intro.jpg" width="100%" /></a>
 
 <br />
 
