@@ -266,6 +266,10 @@ local function Method_SetFromAlpha(Self, normalizedAlpha)
 	end
 end
 
+local function Method_GetEffectiveScale(Self)
+	return Self:GetParent():GetEffectiveScale()
+end
+
 -- FRAME
 Frame.SetShown = Method_SetShown
 Frame.ClearAndSetPoint = Method_ClearAndSetPoint
@@ -290,6 +294,7 @@ Frame.IsForbidden = Method_IsForbidden
 		FrameTexture.SetSnapToPixelGrid = Private.Void
 		FrameTexture.SetTexelSnappingBias = Private.Void
 		FrameTexture.SetColorTexture = FrameTexture.SetTexture
+		FrameTexture.GetEffectiveScale = FrameTexture.GetEffectiveScale or Method_GetEffectiveScale
 			-- Line
 				FrameTexture.SetThickness = Private.Void
 				FrameTexture.SetStartPoint = Private.Void
@@ -299,6 +304,7 @@ Frame.IsForbidden = Method_IsForbidden
 	-- FONTSTRING (FRAME)
 		FrameFontString.SetShown = Method_SetShown
 		FrameFontString.ClearAndSetPoint = Method_ClearAndSetPoint
+		FrameFontString.GetEffectiveScale = FrameFontString.GetEffectiveScale or Method_GetEffectiveScale
 
 -- BUTTON
 Button.SetShown = Method_SetShown
