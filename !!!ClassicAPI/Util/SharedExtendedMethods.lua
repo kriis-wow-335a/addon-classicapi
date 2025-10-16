@@ -294,7 +294,7 @@ Frame.IsForbidden = Method_IsForbidden
 		FrameTexture.SetSnapToPixelGrid = Private.Void
 		FrameTexture.SetTexelSnappingBias = Private.Void
 		FrameTexture.SetColorTexture = FrameTexture.SetTexture
-		FrameTexture.GetEffectiveScale = FrameTexture.GetEffectiveScale or Method_GetEffectiveScale
+		FrameTexture.GetEffectiveScale = Method_GetEffectiveScale
 			-- Line
 				FrameTexture.SetThickness = Private.Void
 				FrameTexture.SetStartPoint = Private.Void
@@ -304,7 +304,7 @@ Frame.IsForbidden = Method_IsForbidden
 	-- FONTSTRING (FRAME)
 		FrameFontString.SetShown = Method_SetShown
 		FrameFontString.ClearAndSetPoint = Method_ClearAndSetPoint
-		FrameFontString.GetEffectiveScale = FrameFontString.GetEffectiveScale or Method_GetEffectiveScale
+		FrameFontString.GetEffectiveScale = Method_GetEffectiveScale
 
 -- BUTTON
 Button.SetShown = Method_SetShown
@@ -335,7 +335,7 @@ CheckButton.SetEnabled = Method_SetEnabled
 CheckButton.ClearAndSetPoint = Method_ClearAndSetPoint
 
 -- COOLDOWN
-hooksecurefunc(Cooldown, "SetCooldown", Hook_SetCooldown) -- This will cause a tiny spike in CPU usage.
+hooksecurefunc(Cooldown, "SetCooldown", Hook_SetCooldown)
 Cooldown.Clear = Cooldown.Hide
 Cooldown.SetHideCountdownNumbers = Method_SetHideCountdownNumbers
 Cooldown.SetDrawBling = Private.Void
