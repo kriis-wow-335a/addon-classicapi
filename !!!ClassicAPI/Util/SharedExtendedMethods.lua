@@ -1,6 +1,5 @@
 local _, Private = ...
 
-local _G = _G
 local PCall = pcall
 local Max = math.max
 local Assert = assert
