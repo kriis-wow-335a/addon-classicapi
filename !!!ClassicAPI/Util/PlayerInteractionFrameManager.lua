@@ -126,7 +126,7 @@ function PlayerInteractionFrameManagerMixin:HideFrame(interactionType)
 		end
 	else
 		HideUIPanel(_G[frameInfo.frame])
-	end			
+	end
 end
 
 function PlayerInteractionFrameManagerMixin:OnLoad()
