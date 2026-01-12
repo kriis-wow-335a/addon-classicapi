@@ -60,16 +60,10 @@ end]]
 
 --[[ MISCELLANEOUS ]]
 
--- [LFD_ERROR_FIX] This is unrelated to ClassicAPI, but I'm a chill guy :)
+-- [LFD_ERROR_FIX] Workaround long-standing client/server error.
 local LFDCooldown = LFDQueueFrameCooldownFrame
 if ( LFDCooldown ) then
-	local LFDCooldownUpdate = LFDQueueFrameRandomCooldownFrame_Update
-	local Sub = string.sub
-
-	-- LFD Lua Error
-	LFDCooldown:SetScript("OnEvent", function(Self, Event, Unit)
-		if ( Event ~= "UNIT_AURA" or (Unit and (Unit == "player" or Sub(Unit, 1, 5) == "party")) ) then
-			LFDCooldownUpdate()
-		end
-	end)
+	LFDCooldown:UnregisterEvent("UNIT_AURA")
+	LFDCooldown:UnregisterEvent("PARTY_MEMBERS_CHANGED")
+	LFDQueueFrame:HookScript("OnShow", LFDQueueFrameRandomCooldownFrame_Update)
 end
