@@ -11,6 +11,7 @@ local C_NewItems = CreateFrame("Frame")
 
 local INVENTORY, STACK_UI
 local MIN, MAX = 0, 4
+local Query
 
 local function GetSlotInfo(ContainerIndex, SlotIndex)
 	local Container = INVENTORY[ContainerIndex]
@@ -20,50 +21,40 @@ end
 local function Bag(Event, ContainerIndex)
 	if ( ContainerIndex >= MIN and ContainerIndex <= MAX ) then
 		if ( Event == "BAG_CLOSED" ) then
-			INVENTORY[ContainerIndex] = false
+			INVENTORY[ContainerIndex] = nil
 		else
 			local Size = GetContainerNumSlots(ContainerIndex)
-			local Container = INVENTORY[ContainerIndex]
-			local Start, End
+			if ( Size > 0 ) then
+				local Container = INVENTORY[ContainerIndex]
 
-			if ( not Container ) then
-				Container = {}
-				INVENTORY[ContainerIndex] = Container
-				Start = 1
-			elseif ( Size ~= Container.Size or not Container[Size] ) then
-				if ( Size > Container.Size ) then
-					Start = Container.Size
-				else
-					Start = Size
-					End = Container.Size
+				if ( not Container ) then
+					-- HACK: The default backpack may not fire.
+					if ( ContainerIndex ~= 0 and not INVENTORY[0] ) then
+						Query(Event, 0)
+					end
+
+					Container = {}
+					INVENTORY[ContainerIndex] = Container
+
+					local Time = GetTime()
+					for i=1,Size do
+						Container[i] = {[3] = Time}
+					end
 				end
+
+				return Container
 			end
-
-			if ( Start ) then
-				local Time = GetTime()
-				for i=Start,(End or Size) do
-					Container[i] = (Start == 1 or End) and {[3] = Time} or nil
-				end
-			end
-
-			Container.Size = Size
-
-			return Container
 		end
 	end
 end
 
-local function Query(Event, ContainerIndex)
-	local Container = INVENTORY[ContainerIndex]
-
-	if ( Event ) then
-		Container = Bag(Event, ContainerIndex)
-	end
+function Query(Event, ContainerIndex)
+	local Container = Event and Bag(Event, ContainerIndex) or INVENTORY[ContainerIndex]
 
 	if ( Container ) then
 		local Time = Event and GetTime()
 
-		for SlotIndex=1, Container.Size do
+		for SlotIndex=1, #Container do
 			local Slot = Container[SlotIndex]
 
 			if ( Slot ) then
@@ -140,7 +131,7 @@ end)
 
 local function Processor(Self, Event, ...)
 	if ( Self == "CONSTRUCT" ) then
-		STACK_UI = StackSplitFrame -- Avoid hook to SplitContainerItem()?
+		STACK_UI = StackSplitFrame -- Avoid hook to SplitContainerItem?
 		INVENTORY = {}
 
 		for i=MIN,MAX do
@@ -161,10 +152,7 @@ local function Processor(Self, Event, ...)
 	elseif ( Event == "BAG_CLOSED" ) then
 		Bag(Event, ...)
 	else
-		local ContainerIndex, NewItems = ...
-		if ( not NewItems ) then
-			Query(Event, ContainerIndex)
-		end
+		Query(Event, ...)
 	end
 end
 
