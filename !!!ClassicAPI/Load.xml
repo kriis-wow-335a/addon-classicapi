@@ -2,6 +2,7 @@
 ..\FrameXML\UI.xsd">
 	<Script file="Util\Constants.lua" />
 	<Script file="Util\ClassicAPI.lua" />
+	<Script file="Util\TooltipSupport.lua" />
 	<Script file="Util\TableUtil.lua" />
 	<Script file="Util\Enum.lua" />
 	<Script file="Util\EnumSupport.lua" />
@@ -24,7 +25,6 @@
 	<Script file="Util\C_PvP.lua" />
 	<Script file="Util\C_Texture.lua" />
 	<Script file="Util\C_VoiceChat.lua" />
-	<Script file="Util\C_NamePlate.lua" />
 	<Script file="Util\C_GossipInfo.lua" />
 	<Script file="Util\C_ChatInfo.lua" />
 	<Script file="Util\C_SpellBook.lua" />
