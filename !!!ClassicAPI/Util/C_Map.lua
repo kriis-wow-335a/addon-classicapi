@@ -1,14 +1,14 @@
 local _, Private = ...
 
-local pairs = pairs
+local Pairs = pairs
 local Select = select
 local GetMapZones = GetMapZones
 
 local C_Map = C_Map or {}
 
-local function LoadZones(Obj, ...)
+local function LoadZones(Object, ...)
 	for i=1, Select('#', ...) do
-		Obj[i] = Select(i, ...)
+		Object[i] = Select(i, ...)
 	end
 end
 
@@ -20,7 +20,7 @@ function C_Map.IsWorldMap(UIMap)
 		end
 	end
 
-	for _, Zone in pairs(C_Map.WorldMap) do
+	for _, Zone in Pairs(C_Map.WorldMap) do
 		if ( Zone == UIMap ) then
 			return true
 		end

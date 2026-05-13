@@ -10,6 +10,7 @@
 	<Script file="Util\C_Timer.lua" />
 
 	<Script file="Util\EventHandler.lua" />
+	<Script file="Util\WidgetAPI.lua"/>
 
 	<Script file="Util\Unit.lua" />
 	<Script file="Util\Cooldown.lua" />
@@ -42,8 +43,7 @@
 	<Script file="Util\API.lua" />
 	<Script file="Util\MathUtil.lua" />
 	<Script file="Util\EnumUtil.lua" />
-	<Script file="Util\Atlas.lua" />
-	<Script file="Util\SharedExtendedMethods.lua" />
+	<Script file="Util\AtlasInfo.lua" />
 	<Script file="Util\PartyUtil.lua" />
 	<Script file="Util\PixelUtil.lua" />
 	<Script file="Util\AuraUtil.lua" />
@@ -58,7 +58,7 @@
 	<Script file="Util\ItemUtil.lua" />
 	<Script file="Util\AccountUtil.lua" />
 
-	<Script file="Util\AddOnCompat.lua" />
+	<Script file="Util\Compatibility.lua" />
 
 	<!-- Templates -->
 	<Include file="Templates\Load.xml" />

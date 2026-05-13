@@ -1,100 +1,103 @@
 if ( not C_Timer ) then
-	local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
-	local ObjPool = {}
+	local _G = _G
+	local Type = type
+	local SetMetaTable = setmetatable
 
-	local function Pool(Timer)
-		Timer.Ref = nil
+	local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
+	local Registry = SetMetaTable({}, { __mode = "k" }) -- Registry maps the "Public" proxy table to the "Internal" Animation object
+	local Pool = {}
+
+	local function Release(Timer)
+		Timer.Proxy = nil
 		Timer.Callback = nil
 		Timer.Iteration = nil
-		ObjPool[#ObjPool + 1] = Timer
+		Pool[#Pool + 1] = Timer
 	end
 
-	local function Caller(Self)
-		Self.Callback(Self.Ref)
+	local function Cancel(Proxy)
+		local Timer = Registry[Proxy]
+		if ( Timer ) then
+			Timer:Stop()
+			Release(Timer)
+			Registry[Proxy] = nil
+		end
+	end
 
-		if ( Self.Callback ) then
-			local Iteration = Self.Iteration
+	local TimerMethods = { -- Methods attached to timer object.
+		Cancel = Cancel,
+		IsCancelled = function(Proxy) return Registry[Proxy] == nil end
+	} TimerMethods.__index = TimerMethods
+
+	local function OnFinished(Timer)
+		Timer.Callback(Timer.Proxy)
+
+		if ( Timer.Callback ) then
+			local Iteration = Timer.Iteration
+
 			if ( Iteration ) then
 				if ( Iteration == 1 ) then
-					Self.Ref:Cancel()
+					Cancel(Timer.Proxy)
 				else
-					Self.Iteration = Iteration - 1
+					Timer.Iteration = Iteration - 1
 				end
-			elseif ( not Self.Ref ) then
-				Pool(Self)
+			elseif ( not Timer.Proxy ) then
+				Release(Timer)
 			end
 		end
 	end
 
 	local function New()
-		local TimerIndex = #ObjPool
-		local Timer = ObjPool[TimerIndex]
+		local TimerIndex = #Pool
 
-		if ( Timer ) then
-			ObjPool[TimerIndex] = nil
-		else
-			local A = C_Timer:CreateAnimationGroup()
-			Timer = A:CreateAnimation("Animation")
-			Timer:SetScript("OnFinished", Caller)
+		if ( TimerIndex > 0 ) then
+			local Timer = Pool[TimerIndex]
+			Pool[TimerIndex] = nil
+			return Timer
 		end
 
+		local A = C_Timer:CreateAnimationGroup()
+		Timer = A:CreateAnimation("Animation")
+		Timer:SetScript("OnFinished", OnFinished)
 		return Timer
-	end
-
-	local function Cancel(Self)
-		if ( Self.__Timer ) then
-			Self.__Timer:Stop()
-			Pool(Self.__Timer)
-			Self.__Timer = nil
-		end
-	end
-
-	local function IsCancelled(Self)
-		return not Self.__Timer
 	end
 
 	local function Create(Duration, Callback, Iteration, Ticker)
 		local Timer = New()
 
 		if ( Ticker ) then
-			Timer.Ref = { __Timer = Timer, Cancel = Cancel, IsCancelled = IsCancelled }
+			local Proxy = SetMetaTable({}, TimerMethods)
+			Registry[Proxy] = Timer
+			Timer.Proxy = Proxy
 			Timer.Iteration = Iteration
 		end
 
 		Timer.Callback = Callback
 		Timer:GetParent():SetLooping((Ticker and (not Iteration or Iteration > 1)) and "REPEAT" or "NONE")
-		Timer:SetDuration(Duration > 0 and Duration or .1)
+		Timer:SetDuration(Duration > 0 and Duration or .01)
 		Timer:Play()
 
-		return Timer.Ref
+		return Timer.Proxy
 	end
 
-	--[[
-		METHOD
-	]]
-
-	function C_Timer.After(...)
-		local Duration, Callback, _ = ...
-		if ( _ and Duration[0] ) then
-			_, Duration, Callback = ...
+	function C_Timer.After(Duration, Callback, _)
+		if ( Type(Duration) ~= "number" ) then
+			Duration, Callback = Callback, _
 		end
 
 		Create(Duration, Callback)
 	end
 
-	function C_Timer.NewTimer(...)
-		local Duration, Callback, _ = ...
-		if ( _ and Duration[0] ) then
-			_, Duration, Callback = ...
+	function C_Timer.NewTimer(Duration, Callback, _)
+		if ( Type(Duration) ~= "number" ) then
+			Duration, Callback = Callback, _
 		end
 
 		return Create(Duration, Callback, 1, true)
 	end
 
-	function C_Timer.NewTicker(...)
-		local Duration, Callback, Iteration, _ = ...
-		if ( _ and Duration[0] ) then
-			_, Duration, Callback, Iteration = ...
+	function C_Timer.NewTicker(Duration, Callback, Iteration, _)
+		if ( Type(Duration) ~= "number" ) then
+			Duration, Callback, Iteration = Callback, Iteration, _
 		end
 
 		return Create(Duration, Callback, Iteration, true)

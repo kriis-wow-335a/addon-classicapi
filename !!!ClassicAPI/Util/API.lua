@@ -26,35 +26,36 @@ local FIRST_NUMBER_CAP = FIRST_NUMBER_CAP
 local SECOND_NUMBER_CAP = SECOND_NUMBER_CAP
 local LARGE_NUMBER_SEPERATOR = LARGE_NUMBER_SEPERATOR
 
-function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throt)
-	local Throt = Throt or Self.throttle or 0.1
+function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throttle)
+	-- This exists, we just optimize it.
+	Throttle = Throttle or 0.1
 
 	if ( not Self.frame ) then
-		Self.frame = 1
-		Self.Throt = Throt
+		Self.frame = 0
+		Self.throttleTimer = 0
+		Self.maxFrames = NumFrames
+
 		Self.numColumns = Floor(Width / FrameW)
-		Self.numRows = Floor(Height / FrameH)
 		Self.columnWidth = FrameW / Width
 		Self.rowHeight = FrameH / Height
 	end
 
-	if ( not Self.Throt or Self.Throt > Throt ) then
-		local Frame = Self.frame
-		local FramesToAdvance = Floor(Self.Throt / Throt)
-		while Frame + FramesToAdvance > NumFrames do
-			Frame = Frame - NumFrames
-		end
+	Self.throttleTimer = Self.throttleTimer + Elapsed
 
-		Frame = Frame + FramesToAdvance
-		Self.Throt = 0
-		local SetLeft = Mod(Frame - 1, Self.numColumns) * Self.columnWidth
-		local SetRight = SetLeft + Self.columnWidth
-		local SetBottom = Ceil(Frame / Self.numColumns) * Self.rowHeight
-		local SetTop = SetBottom - Self.rowHeight
-		Self:SetTexCoord(SetLeft, SetRight, SetTop, SetBottom)
-		Self.frame = Frame
-	else
-		Self.Throt = Self.Throt + Elapsed
+	if ( Self.throttleTimer >= Throttle ) then
+		local NewFrame = (Self.frame + 1) % Self.maxFrames
+		Self.frame = NewFrame
+		Self.throttleTimer = 0
+
+		local Column = NewFrame % Self.numColumns
+		local Row = Floor(NewFrame / Self.numColumns)
+
+		local Left = Column * Self.columnWidth
+		local Right = Left + Self.columnWidth
+		local Top = Row * Self.rowHeight
+		local Bottom = Top + Self.rowHeight
+
+		Self:SetTexCoord(Left, Right, Top, Bottom)
 	end
 end
 
@@ -66,7 +67,7 @@ function GetTexCoordsForRoleSmallCircle(Role)
 	elseif ( Role == "DAMAGER" ) then
 		return 20/64, 39/64, 22/64, 41/64
 	else
-		Error("Unknown role: "..String(Role))
+		Error("Unknown role: "..String(Role), 2)
 	end
 end
 
@@ -156,13 +157,13 @@ function Ambiguate(FullName, Context)
 end
 
 function CombatLogGetCurrentEventInfo(Timestamp, SubEvent, SrcGUID, SrcName, SrcFlag, DstGUID, DstName, DstFlag, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12)
-	if ( Timestamp ) then
-		-- Modern payload (Missing)
-		local HideCaster, SrcRaidFlag, DstRaidFlag = false, nil, nil
+	if ( not Timestamp ) then return end
 
-		-- Note: Blizzard could have changed order of payload from 9th onwards.
-		return Timestamp, SubEvent, HideCaster, SrcGUID, SrcName, SrcFlag, SrcRaidFlag, DstGUID, DstName, DstFlag, DstRaidFlag, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12
-	end
+	-- Modern payload (Missing)
+	local HideCaster, SrcRaidFlag, DstRaidFlag = false, nil, nil
+
+	-- Note: Blizzard could have changed order of payload from 9th onwards.
+	return Timestamp, SubEvent, HideCaster, SrcGUID, SrcName, SrcFlag, SrcRaidFlag, DstGUID, DstName, DstFlag, DstRaidFlag, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12
 end
 
 function AbbreviateLargeNumbers(Value, Breakup)

@@ -253,7 +253,7 @@ end
 --[[ AsyncCallbackSystemMixin: ItemEventListener Accessor ]]
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
-EventHandler.Register("Event", "ITEM_DATA_LOAD_RESULT")
+EventHandler.Define("Event", "ITEM_DATA_LOAD_RESULT")
 
 local CANCELED_SENTINEL = -1
 local TIMEOUT_SENTINEL = 180

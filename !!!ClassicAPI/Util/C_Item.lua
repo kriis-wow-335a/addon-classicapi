@@ -151,7 +151,7 @@ function C_Item.IsBound(ItemLocation)
 		Tooltip:SetBagItem(ItemLocation.bagID, ItemLocation.slotIndex)
 	end
 
-	local Line = _G["__CAPIScanTooltipTextLeft2"]
+	local Line = _G["CAPI_ScanTooltipTextLeft2"]
 	if ( Line ) then
 		return Line:GetText() == ITEM_SOULBOUND
 	end
