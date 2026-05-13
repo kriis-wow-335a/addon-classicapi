@@ -14,7 +14,7 @@ function C_Container.GetContainerItemInfo(ContainerIndex, SlotIndex)
 	if ( Icon ) then
 		Tooltip:ClearLines()
 		Tooltip:SetBagItem(ContainerIndex, SlotIndex)
-		local Line = _G["__CAPIScanTooltipTextLeft2"]
+		local Line = _G["CAPI_ScanTooltipTextLeft2"]
 
 		return {
 			iconFileID = Icon,

@@ -66,7 +66,3 @@ If you experience any problems, please report the issue [here](https://gitlab.co
 This project is maintained by [**Tsoukie**](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
 
 My projects started as personal endeavors, driven by my own interests and passions. While tips are not necessary, they are genuinely appreciated and help in sustaining ongoing development and improvements. If you're feeling generous enough to buy me a coffee, you can do so [**here**](https://streamlabs.com/tsoukielol/tip). 💜
-
-#### ⋮ CONTRIBUTORS
-
-None

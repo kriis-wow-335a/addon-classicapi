@@ -1,12 +1,10 @@
 local _, Private = ...
 
---[[ INTERNAL ]]
-
 -- Texture Path
 Private.TEXTURE_PATH = "Interface\\AddOns\\!!!ClassicAPI\\Texture\\"
 
 -- Scan Tooltip
-local Tooltip = CreateFrame("GameTooltip", "__CAPIScanTooltip")
+local Tooltip = CreateFrame("GameTooltip", "CAPI_ScanTooltip")
 Tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 Tooltip:AddFontStrings(Tooltip:CreateFontString("$parentTextLeft1", nil, "GameTooltipText"), Tooltip:CreateFontString("$parentTextRight1", nil, "GameTooltipText"))
 Private.Tooltip = Tooltip
@@ -29,7 +27,7 @@ Tooltip:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 -- Common Functions
 function Private.Void()
-	-- Send it to the nether.
+	-- To the nether!
 end
 
 function Private.True()
@@ -43,20 +41,6 @@ end
 function Private.Zero()
 	return 0
 end
-
---[[function Private.Globalize(Namespace, Data)
-	_G[Namespace] = Data
-	for Name,Func in pairs(Data) do
-		local Exist = _G[Name]
-		if ( Exist ) then
-			if ( Func ~= Exist ) then
-				Name = "C_"..Name
-			end
-		else
-			_G[Name] = Func
-		end
-	end
-end]]
 
 --[[ MISCELLANEOUS ]]
 

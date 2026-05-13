@@ -1,40 +1,50 @@
+local _G = _G
 local SecureCall = securecall
 local GameTooltip = GameTooltip
 local GetMouseFocus = GetMouseFocus
 
-local CURSOR_OBJ
+local IsMouseOver = UIParent.IsMouseOver
+local IsOwned = GameTooltip.IsOwned
+
+local CURSOR_OBJECT
 
 local function Update(Self, Elapsed)
-	if ( Elapsed and CURSOR_OBJ:IsMouseOver() ) then
-		if ( Self == CURSOR_OBJ and not GameTooltip:IsOwned(CURSOR_OBJ) ) then
-			SecureCall(CURSOR_OBJ:GetScript("OnEnter"), CURSOR_OBJ)
-		end
-	else
+	if ( not IsMouseOver(CURSOR_OBJECT) ) then
 		Self:EnableMouse(true)
+		Self:SetScript("OnUpdate", nil)
+		Self:SetScript("OnHide", nil)
 
 		local LeaveHandler = Self:GetScript("OnLeave")
 		if ( LeaveHandler ) then
 			SecureCall(LeaveHandler, Self)
 		end
 
-		if ( CURSOR_OBJ == Self ) then
-			local MouseFrame = GetMouseFocus()
-			if ( MouseFrame ) then
-				local EnterHandler = MouseFrame:GetScript("OnEnter")
-				if ( EnterHandler ) then
-					SecureCall(EnterHandler, MouseFrame)
-				end
+		local MouseFrame = GetMouseFocus()
+		if ( MouseFrame ) then
+			local EnterHandler = MouseFrame:GetScript("OnEnter")
+			if ( EnterHandler ) then
+				SecureCall(EnterHandler, MouseFrame)
 			end
 		end
 
-		Self:SetScript("OnUpdate", nil)
-		Self:SetScript("OnHide", nil)
+		return
+	end
+
+	if ( Self == CURSOR_OBJECT and not IsOwned(GameTooltip, CURSOR_OBJECT) ) then
+		SecureCall(CURSOR_OBJECT:GetScript("OnEnter"), CURSOR_OBJECT)
 	end
 end
 
 function PropagateTooltipMouseClick(Self) -- Requires OnEnter handler, placement after tooltip is set.
-	CURSOR_OBJ = Self
+	CURSOR_OBJECT = Self
 	Self:EnableMouse(false)
+
+	-- Hotfix: Clique has issues when object is captured over actual unitframe.
+	if ( _G.Clique ) then
+		Self:Show()
+		return
+	end
+
 	Self:SetScript("OnUpdate", Update)
 	Self:SetScript("OnHide", Update)
 end

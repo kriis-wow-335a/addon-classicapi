@@ -25,7 +25,7 @@ function C_Spell.GetSpellDescription(ID)
 
 	local Num = Tooltip:NumLines()
 	if ( Num > 0 ) then
-		return _G["__CAPIScanTooltipTextLeft"..Num]:GetText()
+		return _G["CAPI_ScanTooltipTextLeft"..Num]:GetText()
 	end
 end
 
@@ -39,17 +39,32 @@ function C_Spell.GetSpellTexture(ID, BookType)
 	return Icon, Icon
 end
 
-function C_Spell.GetSpellInfo(ID, BookType) -- C_GetSpellInfo
-	local _, Name, Rank, Icon, CastTime, RangeMin, RangeMax
-	if ( ID ) then
-		if ( BookType ) then
-			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID, BookType)
-			if ( Name ) then ID = C_Spell.GetSpellIDForSpellIdentifier(ID, BookType) end
-		else
-			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID)
-		end
-	end
-	return Name, Rank, Icon, CastTime, RangeMin, RangeMax, ID
+function C_Spell.GetSpellInfo(ID)
+	local Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID)
+	if ( not Name ) then return end
+
+	return {
+		name = Name,
+		rank = Rank,
+		iconID = Icon,
+		originalIconID = Icon,
+		castTime = CastTime,
+		minRange = RangeMin,
+		maxRange = RangeMax,
+		spellID = ID
+	}
+end
+
+function C_Spell.GetSpellCooldown(ID)
+	local Start, Duration, Enabled = GetSpellCooldown(ID)
+	if ( not Start ) then return end
+
+	return {
+		startTime = Start,
+		duration = Duration,
+		isEnabled = Enabled,
+		modRate = 1
+	}
 end
 
 function C_Spell.GetSpellSubtext(ID)
@@ -78,6 +93,7 @@ function C_Spell.GetSpellIDForSpellIdentifier(ID, BookType)
 		end
 		_, _, ID = Tooltip:GetSpell()
 	end
+
 	return ID
 end
 
@@ -97,15 +113,34 @@ C_Spell.PickupSpell = PickupSpell
 C_Spell.GetSpellLink = GetSpellLink
 C_Spell.IsSpellInRange = IsSpellInRange
 
+C_Spell.GetSpellLevelLearned = Private.Zero
 C_Spell.GetSpellCastCount = Private.Zero
 C_Spell.GetSpellCharges = Private.Void
 
+-- Deprecated
+local function C_GetSpellInfo(ID, BookType)
+	local _, Name, Rank, Icon, CastTime, RangeMin, RangeMax
+
+	if ( ID ) then
+		if ( BookType ) then
+			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID, BookType)
+			if ( Name ) then ID = C_Spell.GetSpellIDForSpellIdentifier(ID, BookType) end
+		else
+			Name, Rank, Icon, _, _, _, CastTime, RangeMin, RangeMax = GetSpellInfo(ID)
+		end
+	end
+
+	return Name, Rank, Icon, CastTime, RangeMin, RangeMax, ID
+end
+
 -- Global
 _G.C_Spell = C_Spell
-_G.C_GetSpellInfo = C_Spell.GetSpellInfo
+
+-- Global Deprecated (Compatibility)
+_G.C_GetSpellInfo = C_GetSpellInfo
 _G.C_GetSpellTexture = C_Spell.GetSpellTexture
 _G.GetSpellSubtext = C_Spell.GetSpellSubtext
 _G.DoesSpellExist = C_Spell.DoesSpellExist
 _G.GetSpellDescription = C_Spell.GetSpellDescription
 
-EventHandler.Register("Event", "SPELL_DATA_LOAD_RESULT")
+EventHandler.Define("Event", "SPELL_DATA_LOAD_RESULT")

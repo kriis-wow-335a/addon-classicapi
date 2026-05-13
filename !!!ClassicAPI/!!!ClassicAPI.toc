@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: !!!ClassicAPI
-## Notes: Library to emulate aspects of the Classic API.
-## Version: 1.15
+## Notes: Emulate aspects of the Classic API.
+## Version: 1.16
 ## Author: Tsoukie
 Lib\Load.xml
 Load.xml
