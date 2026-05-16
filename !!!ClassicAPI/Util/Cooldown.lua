@@ -90,7 +90,8 @@ local function CooldownCaptureQuadrant(Point, Swipe, Point2, Coord1, Coord2, Coo
 		Quadrant:SetScrollChild(Anchor)
 
 			local Texture = Anchor:CreateTexture(nil, "ARTWORK")
-			Texture:SetAllPoints(Quadrant)
+			Texture:SetPoint("TOPLEFT", Quadrant, -0.5, 0.5)
+			Texture:SetPoint("BOTTOMRIGHT", Quadrant, 0.5, -0.5)
 			Texture:SetTexCoord(Coord1, Coord2, Coord3, Coord4)
 
 	Quadrant.Anchor, Quadrant.Texture = Anchor, Texture
@@ -234,7 +235,7 @@ local function CooldownCapture(Self, Enabled)
 			local Wedge = CreateFrame("Frame", nil, Swipe[1].Anchor)
 
 				local Texture = Wedge:CreateTexture(nil, "ARTWORK")
-				Texture:SetPoint("BOTTOMRIGHT", Swipe, "CENTER")
+				Texture:SetPoint("BOTTOMRIGHT", Swipe, "CENTER", -0.3, 0.5)
 
 					local Anim = Texture:CreateAnimationGroup()
 					Anim:SetLooping("REPEAT")
