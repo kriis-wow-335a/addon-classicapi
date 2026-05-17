@@ -196,6 +196,19 @@ local function RegisterUnitEventCallback(Object, Event, Callback, ...)
 	end
 end
 
+local function UnregisterEventCallback(Object, Event, Callback)
+	if ( Type(Callback) == "function" ) then
+		-- Unlink the callback from the parent object
+		local Parent = ParentMap[Object]
+		if ( Parent and Parent[Callback] ) then
+			Parent[Callback] = nil
+			if ( not Next(Parent) ) then ParentMap[Object] = nil end
+		end
+
+		DispatcherUnregister(Callback, Event)
+	end
+end
+
 local function UnregisterUnitEventCallback(Object, Event, Callback, Unit)
 	if ( Type(Callback) == "function" ) then
 		if ( Unit ) then
@@ -217,6 +230,13 @@ local function UnregisterUnitEventCallback(Object, Event, Callback, Unit)
 			else
 				return
 			end
+		end
+
+		-- Unlink the callback from the parent object
+		local Parent = ParentMap[Object]
+		if ( Parent and Parent[Callback] ) then
+			Parent[Callback] = nil
+			if ( not Next(Parent) ) then ParentMap[Object] = nil end
 		end
 
 		DispatcherUnregister(Callback, Event)
@@ -243,6 +263,7 @@ EventHandler.RegisterAllEvents = RegisterAllEvents
 EventHandler.UnregisterEvent = DispatcherUnregister
 EventHandler.UnregisterAllEvents = UnregisterAllEvents
 EventHandler.RegisterEventCallback = RegisterEventCallback
+EventHandler.UnregisterEventCallback = UnregisterEventCallback
 EventHandler.RegisterUnitEventCallback = RegisterUnitEventCallback
 EventHandler.UnregisterUnitEventCallback = UnregisterUnitEventCallback
 

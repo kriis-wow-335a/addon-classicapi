@@ -553,7 +553,7 @@ UIObject = {
 		RegisterEventCallback = EventHandler.RegisterEventCallback,
 		RegisterUnitEvent = EventHandler.RegisterUnitEvent,
 		RegisterUnitEventCallback = EventHandler.RegisterUnitEventCallback,
-		UnregisterEventCallback = EventHandler.UnregisterEvent,
+		UnregisterEventCallback = EventHandler.UnregisterEventCallback,
 		UnregisterUnitEventCallback = EventHandler.UnregisterUnitEventCallback,
 
 		SetResizeBounds = function(Self, MinWidth, MinHeight, MaxWidth, MaxHeight)
