@@ -2,7 +2,6 @@ local _, Private = ...
 
 local C_Item = C_Item
 local ItemLocation = ItemLocation
-local Tooltip = Private.Tooltip
 
 local Item = Item or {}
 local ItemMixin = ItemMixin or {}
@@ -251,67 +250,69 @@ function ItemMixin:ContinueWithCancelOnItemLoad(callbackFunction)
 end
 
 --[[ AsyncCallbackSystemMixin: ItemEventListener Accessor ]]
+local Tooltip = Private.Tooltip
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
 EventHandler.Define("Event", "ITEM_DATA_LOAD_RESULT")
 
 local CANCELED_SENTINEL = -1
-local TIMEOUT_SENTINEL = 180
-local ELAPSE = 0
+local TIMEOUT_SENTINEL = 7
+local ELAPSED
 
-local function Processor(self, elapsed)
-	ELAPSE = ELAPSE + elapsed
+local function ProcessQueue(self, elapsed)
+	ELAPSED = ELAPSED + elapsed
 
-	if ELAPSE > .3 then
-		local timeout
+	if ELAPSED >= 0.3 then
+		local currentElapsed = ELAPSED
+		ELAPSED = 0
+
+		local hasCallbacks = false
 
 		for itemID, itemCallbacks in pairs(ItemEventListener.callbacks) do
+			hasCallbacks = true
 			local itemName, itemLink = C_Item.GetItemInfo(itemID)
-			timeout = itemCallbacks[0]
 
 			if itemName and itemLink then
 				EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, true)
 				ItemEventListener:FireCallbacks(itemID)
 			else
-				if timeout == TIMEOUT_SENTINEL then
-					self:SetHyperlink("item:".. tostring(itemID) ..":0:0:0:0:0:0:0")
-				elseif timeout < 1 then
+				local itemTimeout = itemCallbacks[0]
+
+				if itemTimeout >= TIMEOUT_SENTINEL then
+					self:SetHyperlink("item:".. itemID ..":0:0:0:0:0:0:0")
+				elseif itemTimeout <= 0 then
 					EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, false)
 					ItemEventListener:ClearCallbacks(itemID)
 				end
 
-				itemCallbacks[0] = timeout - elapsed
+				itemCallbacks[0] = itemTimeout - currentElapsed
 			end
 		end
 
-		if timeout == nil then
+		if not hasCallbacks then
 			self:SetScript("OnUpdate", nil)
 		end
-
-		ELAPSE = 0
 	end
 end
 
-local function Accessor(init)
-	if init and ItemEventListener.Status or ItemEventListener.Status == 2 then
+local function StartQueue()
+	if ELAPSED and next(ItemEventListener.callbacks) then
 		if not Tooltip:IsShown() then
 			Tooltip:SetHyperlink("spell:1") -- Hacky: Force Show() to ensure OnUpdate operation.
 		end
-		Tooltip:SetScript("OnUpdate", Processor)
-	else
-		ItemEventListener.Status = 1
+		Tooltip:SetScript("OnUpdate", ProcessQueue)
 	end
+end
+
+function ItemEventListener:Init()
+	-- This function deletes itself after ClassicAPI.lua:OnEvent
+	ELAPSED = 0
+	StartQueue()
+	self.Init = nil
 end
 
 --[[ AsyncCallbackSystemMixin: ItemEventListener ]]
 ItemEventListener.callbacks = {}
-
-function ItemEventListener:Init()
-	--> Caller: ClassicAPI.lua:OnEvent
-	Accessor(true)
-	self.Status = 2
-	self.Init = nil
-end
 
 function ItemEventListener:AddCallback(itemID, callbackFunction)
 	local callbacks = self:GetOrCreateCallbacks(itemID)
@@ -319,14 +320,14 @@ function ItemEventListener:AddCallback(itemID, callbackFunction)
 		callbacks[0] = TIMEOUT_SENTINEL
 	end
 	callbacks[#callbacks+1] = callbackFunction
-	Accessor()
+	StartQueue()
 end
 
 function ItemEventListener:AddCancelableCallback(itemID, callbackFunction)
 	local callbacks = self:GetOrCreateCallbacks(itemID)
 	local index = #callbacks+1
 	callbacks[index] = callbackFunction
-	Accessor()
+	StartQueue()
 
 	return function()
 		if index > 0 and callbacks[index] ~= CANCELED_SENTINEL then
@@ -341,14 +342,19 @@ function ItemEventListener:FireCallbacks(itemID)
 	local callbacks = self:GetCallbacks(itemID)
 	if callbacks then
 		local callbackTotal = #callbacks
+
 		self:ClearCallbacks(itemID)
-		for i=1,callbackTotal do
-			callbacks[i]()
+		for i = 1, callbackTotal do
+			local callback = callbacks[i]
+			if callback and callback ~= CANCELED_SENTINEL then
+				callback()
+			end
 		end
 
-		for i = callbackTotal, 0, -1 do
-			callbacks[i] = nil
-		end
+		-- The cancel functions have a reference to this table, so ensure that it's cleared out.
+		for i = callbackTotal, 1, -1 do
+            callbacks[i] = nil
+        end
 	end
 end
 

@@ -1,27 +1,29 @@
-local _G = _G
 local SecureCall = securecall
 local GameTooltip = GameTooltip
 local GetMouseFocus = GetMouseFocus
 
 local IsMouseOver = UIParent.IsMouseOver
-local IsOwned = GameTooltip.IsOwned
+local GetOwner = GameTooltip.GetOwner
 
 local CURSOR_OBJECT
+local LeaveHandler, EnterHandler, MouseFrame
 
-local function Update(Self, Elapsed)
-	if ( not IsMouseOver(CURSOR_OBJECT) ) then
+local _, _, _, Clique = GetAddOnInfo("Clique")
+
+local function Handler(Self, Shown)
+	if ( not Shown or not IsMouseOver(CURSOR_OBJECT) ) then
 		Self:EnableMouse(true)
 		Self:SetScript("OnUpdate", nil)
 		Self:SetScript("OnHide", nil)
 
-		local LeaveHandler = Self:GetScript("OnLeave")
+		LeaveHandler = Self:GetScript("OnLeave")
 		if ( LeaveHandler ) then
 			SecureCall(LeaveHandler, Self)
 		end
 
-		local MouseFrame = GetMouseFocus()
+		MouseFrame = GetMouseFocus()
 		if ( MouseFrame ) then
-			local EnterHandler = MouseFrame:GetScript("OnEnter")
+			EnterHandler = MouseFrame:GetScript("OnEnter")
 			if ( EnterHandler ) then
 				SecureCall(EnterHandler, MouseFrame)
 			end
@@ -30,21 +32,25 @@ local function Update(Self, Elapsed)
 		return
 	end
 
-	if ( Self == CURSOR_OBJECT and not IsOwned(GameTooltip, CURSOR_OBJECT) ) then
+	if ( Self == CURSOR_OBJECT and GetOwner(GameTooltip) ~= CURSOR_OBJECT ) then
 		SecureCall(CURSOR_OBJECT:GetScript("OnEnter"), CURSOR_OBJECT)
 	end
 end
 
-function PropagateTooltipMouseClick(Self) -- Requires OnEnter handler, placement after tooltip is set.
+local function Event(Self)
 	CURSOR_OBJECT = Self
 	Self:EnableMouse(false)
 
-	-- Hotfix: Clique has issues when object is captured over actual unitframe.
-	if ( _G.Clique ) then
-		Self:Show()
+	Self:SetScript("OnUpdate", Handler)
+	Self:SetScript("OnHide", Handler)
+end
+
+-- Requirement: Must be set within OnLoad script.
+function PropagateTooltipMouseClicks(Self)
+	if ( Clique ) then
+		Self:EnableMouse(false)
 		return
 	end
 
-	Self:SetScript("OnUpdate", Update)
-	Self:SetScript("OnHide", Update)
+	Self:HookScript("OnEnter", Event)
 end
