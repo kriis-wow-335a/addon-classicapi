@@ -1,131 +1,219 @@
 local AddonName = ...
 
 local _G = _G
+local Type = type
 local Select = select
-local Sort = table.sort
-local Upper = string.upper
+local Number = tonumber
+local Find = string.find
+local Match = string.match
 local GetAddOnInfo = GetAddOnInfo
+local GetAddOnMetadata = GetAddOnMetadata
+local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
+local GetAddOnDependencies = GetAddOnDependencies
 
-local Processor, Cache, AddonList
+local Engine, GlobalRegistry, InterceptRegistry, DepsRegistry
 
-local MODE_GLOBAL_RESTORE = 1
-local MODE_INCOMPATIBLE_ALERT = 2
-local MODE_PRELOAD_NULL = 3
-local MODE_PRELOAD_NULLED = 4
+local MODE_RESTORE_GLOBALS = 1
+local MODE_ALERT_INCOMPATIBLE = 2
+local MODE_INTERCEPT_PRELOAD = 3
+local MODE_INTERCEPT_SCHEDULED = 4
 
-local function OnEvent(Self, Event, AddOn)
+local function GetVersionValue(VersionStr)
+	if ( not VersionStr ) then return 0 end
+	local Major, Minor, Patch = Match(VersionStr, "(%d+)%.?(%d*)%.?(%d*)")
+	Major = Number(Major) or 0
+	Minor = Number(Minor) or 0
+	Patch = Number(Patch) or 0
+	return (Major * 10000) + (Minor * 100) + Patch
+end
+
+local function Process(Self, Event, AddOn)
 	if ( Event == "ADDON_LOADED" ) then
-		local Config = Cache[AddOn]
-		if ( Config ) then
-			for Name, Value in pairs(Config) do
-				_G[Name] = (Value ~= 0) and Value or nil
+		-- Intercept
+		local Intercept = InterceptRegistry and InterceptRegistry[AddOn]
+		if ( Intercept ) then
+			for i = 1, #Intercept do _G[Intercept[i]] = nil end
+			InterceptRegistry[AddOn] = nil
+		end
+
+		-- Global
+		if ( GlobalRegistry ) then
+			local TargetParent = DepsRegistry and DepsRegistry[AddOn]
+			local LookupName = TargetParent or AddOn
+
+			local Global = GlobalRegistry[LookupName]
+			if ( Global ) then
+				Global.__Deps = Global.__Deps - 1
+				if ( Global.__Deps <= 0 ) then
+					local TotalObjects = #Global
+					for i = 1, TotalObjects do
+						local Key = Global[i]
+						_G[Key] = Global[Key]
+					end
+					GlobalRegistry[LookupName] = nil
+				end
 			end
 		end
 	else
-		Cache = nil
-		AddonList = nil
+		GlobalRegistry = nil
+		InterceptRegistry = nil
+		DepsRegistry = nil
 		Self:UnregisterEvent(Event)
 		Self:UnregisterEvent("ADDON_LOADED")
 		Self:SetScript("OnEvent", nil)
 	end
 end
 
-local function FindPreviousAddOn(AddOn)
-	if ( not AddonList ) then
-		local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
-		local Count = 1
-
-		AddonList = {}
-
-		for i=1,GetNumAddOns() do
-			local Name, _, _, Enabled = GetAddOnInfo(i)
-			if ( Name ~= AddonName and Enabled and not IsAddOnLoadOnDemand(i) ) then
-				AddonList[Count] = Name
-				Count = Count + 1
-			end
-		end
-
-		Sort(AddonList, function(a, b) return Upper(a) < Upper(b) end)
-	end
-
-	for i=1,#AddonList do
-		if ( AddonList[i] == AddOn and i > 1 ) then
-			return AddonList[i-1]
-		end
-	end
-end
-
-local function Process(AddOn, Mode, Shared, ...)
+local function Register(AddOn, Mode, VersionReq, ...)
 	local _, _, _, Enabled = GetAddOnInfo(AddOn)
 
 	if ( Enabled ) then
-		if ( Mode == MODE_INCOMPATIBLE_ALERT ) then
-			local Meta, Flag = ...
+		if ( Type(VersionReq) == "string" ) then
+			local Version = GetAddOnMetadata(AddOn, "Version")
 
-			if ( GetAddOnMetadata(AddOn, Meta) == Flag ) then
-				local PopupID = "CAPI_ADDONCOMPAT_"..AddOn
-				local URL = "https://gitlab.com/Tsoukie/projects"
-				local Width, Height = 540, 250
+			if ( Version ) then
+				local Operator, Target = Match(VersionReq, "^([<>=]+)(.-)$")
 
-				StaticPopupDialogs[PopupID] = {
-					text = "|cfffc4447ClassicAPI: Incompatible AddOn Found!|r\n\n[ |cffFFA500%s|r ]\n(|cffd3d3d3Author: %s|r)\n\nTo avoid issues please use a compatible version at:",
-					button1 = IGNORE,
-					timeout = 0,
-					whileDead = true,
-					showAlert =  true,
-					hasEditBox = 1,
-					hasWideEditBox = 1,
-					OnUpdate = function(S)
-						S:SetSize(Width, Height)
+				if ( Operator and Target ) then
+					local CurrentVal = GetVersionValue(Version)
+					local TargetVal = GetVersionValue(Target)
 
-						local E = S.wideEditBox
-						if ( E:GetText() ~= URL ) then
-							E:SetText(URL)
-							E:HighlightText(0)
-						end
-					end,
-				}
-
-				StaticPopup_Show(PopupID, AddOn, Flag)
-			end
-		else
-			if ( not Processor ) then
-				Cache = {}
-				Processor = CreateFrame("Frame")
-				Processor:SetScript("OnEvent", OnEvent)
-				Processor:RegisterEvent("ADDON_LOADED")
-				Processor:RegisterEvent("PLAYER_LOGIN")
-			end
-
-			if ( Mode == MODE_PRELOAD_NULL ) then
-				Process(FindPreviousAddOn(AddOn), MODE_PRELOAD_NULLED, ...)
-			end
-
-			local Config = Cache[AddOn]
-			if ( not Config ) then
-				if ( Mode and Cache[Shared] ) then
-					Cache[AddOn] = Cache[Shared]
+					if     ( Operator == "<"   and not (CurrentVal < TargetVal) )  then return
+					elseif ( Operator == "<="  and not (CurrentVal <= TargetVal) ) then return
+					elseif ( Operator == ">"   and not (CurrentVal > TargetVal) )  then return
+					elseif ( Operator == ">="  and not (CurrentVal >= TargetVal) ) then return
+					elseif ( Operator == "=="  and not (CurrentVal == TargetVal) ) then return
+					end
+				elseif ( not Find(Version, VersionReq) ) then
 					return
 				end
+			end
+		end
 
-				Config = {}
-				Cache[AddOn] = Config
+		if ( Mode == MODE_ALERT_INCOMPATIBLE ) then
+			local PopupID = "CAPI_ADDONCOMPAT_" .. AddOn
+			local URL = "https://gitlab.com/Tsoukie/projects"
+			local Width, Height = 540, 250
+
+			StaticPopupDialogs[PopupID] = {
+				text = "|cfffc4447ClassicAPI: Incompatible AddOn Found!|r\n\n[ |cffFFA500%s|r ]\n\nTo avoid issues please use a compatible version at:",
+				button1 = IGNORE,
+				timeout = 0,
+				whileDead = true,
+				showAlert = true,
+				hasEditBox = 1,
+				hasWideEditBox = 1,
+				OnUpdate = function(S)
+					S:SetSize(Width, Height)
+
+					local E = S.wideEditBox
+					if ( E:GetText() ~= URL ) then
+						E:SetText(URL)
+						E:HighlightText(0)
+					end
+				end,
+			}
+
+			StaticPopup_Show(PopupID, AddOn)
+		else
+			if ( not Engine ) then
+				Engine = CreateFrame("Frame")
+				Engine:SetScript("OnEvent", Process)
+				Engine:RegisterEvent("ADDON_LOADED")
+				Engine:RegisterEvent("PLAYER_LOGIN")
 			end
 
-			for i=1, Select("#", ...) do
-				local Object = Select(i, ...)
-				Config[Object] = (Mode == MODE_PRELOAD_NULLED) and 0 or _G[Object]
+			local IsPreload = (Mode == MODE_INTERCEPT_PRELOAD)
+
+			if ( IsPreload or Mode == MODE_INTERCEPT_SCHEDULED ) then
+				if ( not InterceptRegistry ) then InterceptRegistry = {} end
+
+				local Config = InterceptRegistry[AddOn]
+				if ( not Config ) then
+					Config = {}
+					InterceptRegistry[AddOn] = Config
+				end
+
+				local Offset = #Config
+				for i = 1, Select("#", ...) do
+					Config[Offset + i] = Select(i, ...)
+				end
+
+				if ( IsPreload ) then InterceptRegistry[Config] = AddOn end
+			end
+
+			if ( Mode == MODE_RESTORE_GLOBALS or IsPreload ) then
+				if ( not GlobalRegistry ) then GlobalRegistry = {} end
+
+				local Config = GlobalRegistry[AddOn]
+				if ( not Config ) then
+					Config = { __Deps = 1 }
+					GlobalRegistry[AddOn] = Config
+				end
+
+				local Offset = #Config
+				for i = 1, Select("#", ...) do
+					local Object = Select(i, ...)
+					Config[Offset + i] = Object
+					Config[Object] = _G[Object]
+				end
 			end
 		end
 	end
 end
 
-Process("Details", MODE_GLOBAL_RESTORE, nil, "IsInGroup", "IsInRaid", "GetNumGroupMembers")
-Process("WeakAuras", MODE_GLOBAL_RESTORE, "Details", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
-Process("aux-addon", MODE_GLOBAL_RESTORE, nil, "C_Container", "SOUNDKIT")
+local function Initialize()
+	if ( not GlobalRegistry and not InterceptRegistry ) then return end
 
-Process("TrinketCDs", MODE_PRELOAD_NULL, nil, "AuraUtil")
-Process("AI_VoiceOver", MODE_PRELOAD_NULL, nil, "WOW_PROJECT_ID")
-Process("Outfitter", MODE_PRELOAD_NULL, nil, "UnitGetIncomingHeals")
+	local LastEnabledAddon = nil
+	if ( GlobalRegistry ) then DepsRegistry = {} end
 
-Process("CompactRaidFrame", MODE_INCOMPATIBLE_ALERT, nil, "Author", "RomanSpector & Blizzard")
+	for i = 1, GetNumAddOns() do
+		local Name, _, _, Enabled = GetAddOnInfo(i)
+
+		if ( Enabled and not IsAddOnLoadOnDemand(i) ) then
+			if ( InterceptRegistry ) then
+				local InterceptEntry = InterceptRegistry[Name]
+
+				if ( InterceptEntry and InterceptRegistry[InterceptEntry] == Name ) then
+					if ( LastEnabledAddon and InterceptEntry[1] ) then
+						Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
+					end
+
+					InterceptRegistry[InterceptEntry] = nil
+					InterceptRegistry[Name] = nil
+				end
+			end
+
+			if ( GlobalRegistry ) then
+				for j = 1, Select("#", GetAddOnDependencies(i)) do
+					local DepName = Select(j, GetAddOnDependencies(i))
+
+					if ( DepName and GlobalRegistry[DepName] and DepName ~= Name ) then
+						local GlobalEntry = GlobalRegistry[DepName]
+						if ( GlobalEntry ) then
+							GlobalEntry.__Deps = GlobalEntry.__Deps + 1
+							DepsRegistry[Name] = DepName
+						end
+
+						break
+					end
+				end
+			end
+
+			LastEnabledAddon = Name
+		end
+	end
+end
+
+Register("Details", MODE_RESTORE_GLOBALS, nil, "IsInGroup", "IsInRaid", "GetNumGroupMembers")
+Register("WeakAuras", MODE_RESTORE_GLOBALS, "<5.21.3", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
+Register("aux-addon", MODE_RESTORE_GLOBALS, nil, "C_Container", "SOUNDKIT")
+
+Register("TrinketCDs", MODE_INTERCEPT_PRELOAD, nil, "AuraUtil")
+Register("AI_VoiceOver", MODE_INTERCEPT_PRELOAD, nil, "WOW_PROJECT_ID")
+Register("Outfitter", MODE_INTERCEPT_PRELOAD, nil, "UnitGetIncomingHeals")
+
+Register("CompactRaidFrame", MODE_ALERT_INCOMPATIBLE, "1.2.2")
+
+Initialize()
