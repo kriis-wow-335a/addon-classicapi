@@ -45,8 +45,7 @@ local function Process(Self, Event, AddOn)
 			if ( Global ) then
 				Global.__Deps = Global.__Deps - 1
 				if ( Global.__Deps <= 0 ) then
-					local TotalObjects = #Global
-					for i = 1, TotalObjects do
+					for i = 1, #Global do
 						local Key = Global[i]
 						_G[Key] = Global[Key]
 					end
