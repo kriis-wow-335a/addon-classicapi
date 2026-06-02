@@ -96,6 +96,8 @@ function CompactUnitFrame_UtilShouldDisplayDebuff(...)
 end
 
 local function Register(SpellID, CanApply, SelfOnly, MineIn, MineOut, SpecIn, SpecOut)
+	if ( CanApply == false ) then return end
+
 	local SpellName = GetSpellInfo(SpellID)
 	if ( not SpellName ) then return end
 
@@ -201,6 +203,11 @@ elseif ( CLASS_PLAYER == "PALADIN" ) then
 	Register(1044, true, false) -- Hand of Freedom
 	Register(54428, true, true) -- Divine Plea
 	Register(48952, true, true) -- Holy Shield
+	Register(31884, true, true) -- Avenging Wrath
+	Register(54203, true, false) -- Sheath of Light
+	Register(20053, true, true) -- Vengeance
+	Register(59578, true, true) -- The Art of War
+
 	Register(48942, true, true) -- Devotion Aura
 	Register(54043, true, true) -- Retribution Aura
 	Register(19746, true, true) -- Concentration Aura
@@ -208,10 +215,6 @@ elseif ( CLASS_PLAYER == "PALADIN" ) then
 	Register(48945, true, true) -- Frost Resistance Aura
 	Register(48947, true, true) -- Fire Resistance Aura
 	Register(32223, true, true) -- Crusader Aura
-	Register(31884, true, true) -- Avenging Wrath
-	Register(54203, true, false) -- Sheath of Light
-	Register(20053, true, true) -- Vengeance
-	Register(59578, true, true) -- The Art of War
 
 	Register(20217, true, false, false, true) -- Blessing of Kings
 	Register(25898, true, false, false, true) -- Greater Blessing of Kings
