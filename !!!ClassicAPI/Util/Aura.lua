@@ -44,6 +44,8 @@ end
 
 function SpellGetVisibilityInfo(SpellID, Type)
 	if ( SpellID and Type ) then
+		if ( SpellID == 58597 ) then return true, false, false end -- Special: Sacred Shield (Proc)
+
 		local SpellName = GetSpellInfo(SpellID)
 		local Info = SpellName and AuraRegistry[SpellName]
 
