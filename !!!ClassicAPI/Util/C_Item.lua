@@ -1,10 +1,11 @@
 local _, Private = ...
 
 local _G = _G
-local Enum = Enum
 local Type = type
+local Select = select
 local Number = tonumber
 local Match = string.match
+local GetItemInfo = GetItemInfo
 local ITEM_SOULBOUND = ITEM_SOULBOUND
 local GetInventoryItemID = GetInventoryItemID
 local GetContainerItemID = GetContainerItemID
@@ -12,8 +13,10 @@ local GetContainerItemInfo = GetContainerItemInfo
 local GetInventoryItemLink = GetInventoryItemLink
 local GetContainerItemLink = GetContainerItemLink
 local IsInventoryItemLocked = IsInventoryItemLocked
+local GetAuctionItemClasses = GetAuctionItemClasses
 local GetInventoryItemTexture = GetInventoryItemTexture
 local GetInventoryItemQuality = GetInventoryItemQuality
+local GetAuctionItemSubClasses = GetAuctionItemSubClasses
 
 local Tooltip = Private.Tooltip
 
@@ -40,31 +43,48 @@ function C_Item.RequestLoadItemDataByID(ItemID)
 	end
 end
 
-function C_Item.GetItemInfoInstant(ItemInfo)
-	local _, Link, _, _, _, ItemType, ItemSubType, _, EquipLoc, Texture = C_Item.GetItemInfo(ItemInfo)
-	local ID = ItemInfo
+function C_Item.GetItemInfo(ItemInfo)
+	local Name, Link, Quality, Level, MinLevel, ItemType, ItemSubType, Count, EquipLoc, Texture, Price = GetItemInfo(ItemInfo)
+	if ( not Name ) then return end
 
+	local Class = Private.EnumItemClassInfo[ItemType]
+	local ClassID = Class and Class[0] or 0
+	local SubClassID = Class and Class[ItemSubType] or 0
+
+	return Name, Link, Quality, Level, MinLevel, ItemType, ItemSubType, Count, EquipLoc, Texture, Price, ClassID, SubClassID
+end
+
+function C_Item.GetItemInfoInstant(ItemInfo)
+	local Name, Link, _, _, _, ItemType, ItemSubType, _, EquipLoc, Texture, _, ClassID, SubClassID = C_Item.GetItemInfo(ItemInfo)
+	if ( not Name ) then return end
+
+	local ID = ItemInfo
 	if ( Link and Type(ID) == "string" ) then
 		ID = Number(Match(Link, "item:(%d+):"))
 	end
 
-	return ID, ItemType, ItemSubType, EquipLoc, Texture
+	return ID, ItemType, ItemSubType, EquipLoc, Texture, ClassID, SubClassID
 end
 
-function C_Item.GetItemSubClassInfo(classID, subClassID)
-	local ItemSubType = Enum.__ItemClassInfo[classID]
-	ItemSubType = ItemSubType and ItemSubType[subClassID]
+function C_Item.GetItemClassInfo(ClassID)
+	local Class = Private.EnumItemClassInfo[ClassID]
+	return Class and Class[-1]
+end
 
-	return ItemSubType, (classID == 4 and subClassID >= 0 and subClassID <= 4)
+function C_Item.GetItemSubClassInfo(ClassID, SubClassID)
+	local Class = Private.EnumItemClassInfo[ClassID]
+	if ( Class ) then
+		return Class[SubClassID], ClassID == 2
+	end
 end
 
 function C_Item.GetItemInventorySlotInfo(InventorySlot)
-	return Enum.__InventoryTypeInfo[InventorySlot]
+	return Private.EnumInventoryType[InventorySlot]
 end
 
 function C_Item.GetItemInventoryTypeByID(ItemInfo)
 	local _, _, _, _, _, _, _, _, EquipLoc = C_Item.GetItemInfo(ItemInfo)
-	return Enum.__InventoryTypeIndex[EquipLoc or "INVTYPE_NON_EQUIP"]
+	return Private.EnumInventoryType[EquipLoc or "INVTYPE_NON_EQUIP"]
 end
 
 function C_Item.GetItemQualityByID(ItemInfo)
@@ -72,7 +92,6 @@ function C_Item.GetItemQualityByID(ItemInfo)
 	return Quality
 end
 
-C_Item.GetItemInfo = GetItemInfo
 C_Item.GetItemIconByID = GetItemIcon
 C_Item.GetItemCount = GetItemCount
 
@@ -128,7 +147,7 @@ end
 
 function C_Item.GetItemInventoryType(ItemLocation)
 	local EquipmentSlotIndex = ItemLocation.equipmentSlotIndex
-	return EquipmentSlotIndex and Enum.__InventoryTypeInfo[EquipmentSlotIndex or 0]
+	return EquipmentSlotIndex and Private.EnumInventoryType[EquipmentSlotIndex or 0]
 end
 
 function C_Item.GetCurrentItemLevel(ItemLocation)

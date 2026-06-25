@@ -54,6 +54,7 @@ local UIObject, UIObjectLine
 		To avoid collision/errors with other addons (eg. self.duration), we prefix object stored data with "_".
 
 ]]
+
 UIObject = {
 	FrameScriptObject = {
 		IsForbidden = function(Self) return Self._Forbidden or false end,
