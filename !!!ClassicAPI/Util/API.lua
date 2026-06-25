@@ -6,10 +6,8 @@ local Next = next
 local PCall = pcall
 local Error = error
 local StrLen = strlen
-local Ceil = math.ceil
 local Sub = string.sub
 local GetTime = GetTime
-local GetCVar = GetCVar
 local String = tostring
 local Floor = math.floor
 local GSub = string.gsub
@@ -17,10 +15,7 @@ local SecureCall = securecall
 local GetMapInfo = GetMapInfo
 local Reverse = string.reverse
 local GetRealmName = GetRealmName
-local GetAddOnInfo = GetAddOnInfo
-local IsAddOnLoaded = IsAddOnLoaded
 local GetInstanceInfo = GetInstanceInfo
-local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
 
 local FIRST_NUMBER_CAP = FIRST_NUMBER_CAP
 local SECOND_NUMBER_CAP = SECOND_NUMBER_CAP
@@ -90,35 +85,14 @@ function securecallfunction(Func, ...)
 	return SecureCall(Func, ...)
 end
 
-function GetAddOnEnableState(Character, Index)
-	-- Can't get per-char addons, doing what we can.
-	local _, _, _, Enabled, Loadable = GetAddOnInfo(Index)
-	return (Enabled) and 2 or 0
-end
-
-function IsAddonVersionCheckEnabled()
-	return GetCVar("checkAddonVersion") == "1"
-end
-
-function C_GetAddOnInfo(Index)
-	local Name, Title, Notes, Enabled, Loadable, Reason, Security = GetAddOnInfo(Index)
-	local NewVersion = nil
-
-	-- Missing "Reason" values: BANNED", "CORRUPT", "DEMAND_LOADED", "INCOMPATIBLE"
-	if ( Loadable and not IsAddOnLoaded(Index) and IsAddOnLoadOnDemand(Index) ) then
-		Reason = "DEMAND_LOADED"
-		Loadable = nil
-	end
-
-	return Name, Title, Notes, Loadable, Reason, Security, NewVersion
-end
-
 function HasOverrideActionBar()
-	return _G.BonusActionBarFrame:IsShown()
+	-- Move to C_ActionBar
+	return IsPossessBarVisible()
 end
 
 function HasVehicleActionBar()
-	return _G.VehicleMenuBar:IsShown()
+	-- Move to C_ActionBar
+	return UnitHasVehicleUI("player")
 end
 
 function GetDifficultyInfo(ID)

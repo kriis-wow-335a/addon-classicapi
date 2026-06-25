@@ -9,8 +9,6 @@ local CheckInteractDistance = CheckInteractDistance
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
 
--- TODO: Make asynchronous? Store details in a cache and process it.
-
 --[[ EventHandler: INSPECT_READY ]]
 
 local INSPECT_READY = CreateFrame("Frame")

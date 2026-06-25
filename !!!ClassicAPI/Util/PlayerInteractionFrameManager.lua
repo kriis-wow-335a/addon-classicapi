@@ -53,7 +53,7 @@ local function InteractionManagerFrameInfoCreate()
 			frame = "GuildRegistrarFrame"
 		},
 
-		[Enum.PlayerInteractionType.PersonalTabardVendor] = {
+		[Enum.PlayerInteractionType.GuildTabardVendor] = {
 			frame = "TabardFrame",
 			showFunc = "TabardFrame_Open"
 		},
