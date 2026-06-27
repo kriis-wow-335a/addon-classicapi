@@ -224,6 +224,7 @@ local function CooldownCapture(Self, Enabled)
 			if ( not SetCooldownAlpha ) then SetCooldownAlpha = Self.SetAlpha end
 
 			Swipe = CreateFrame("Frame")
+			Swipe.Aspect = 1
 
 			-- Quadrants
 			Swipe[1] = CooldownCaptureQuadrant("TOPRIGHT", Swipe, "BOTTOMLEFT", 0.5, 1, 0, 0.5)
