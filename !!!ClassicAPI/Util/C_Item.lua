@@ -2,7 +2,6 @@ local _, Private = ...
 
 local _G = _G
 local Type = type
-local Select = select
 local Number = tonumber
 local Match = string.match
 local GetItemInfo = GetItemInfo
@@ -37,10 +36,9 @@ function C_Item.GetItemNameByID(ItemInfo)
 end
 
 function C_Item.RequestLoadItemDataByID(ItemID)
-	local Item = Item:CreateFromItemID(ItemID)
-	if ( Item ) then
-		Item:ContinueOnItemLoad(C_Item.DoesItemExistByID)
-	end
+	local _, Cached = C_Item.GetItemInfo(ItemID)
+	if ( Cached ) then return end
+	ItemEventListener:AddCallback(ItemID, Private.Void)
 end
 
 function C_Item.GetItemInfo(ItemInfo)
@@ -92,8 +90,43 @@ function C_Item.GetItemQualityByID(ItemInfo)
 	return Quality
 end
 
+function C_Item.GetItemMaxStackSizeByID(ItemInfo)
+	local _, _, _, _, _, _, _, Max = C_Item.GetItemInfo(ItemInfo)
+	return Max
+end
+
+function C_Item.GetDetailedItemLevelInfo(ItemInfo)
+	local _, _, _, Level = C_Item.GetItemInfo(ItemInfo)
+	return Level, false, Level
+end
+
+function C_Item.GetItemGemID(ItemInfo, Index)
+	local Name, Link = C_Item.GetItemGem(ItemInfo, Index)
+	if ( Link ) then
+		return Number(Match(Link, "item:(%d+):"))
+	end
+end
+
+C_Item.GetItemGem = GetItemGem
 C_Item.GetItemIconByID = GetItemIcon
 C_Item.GetItemCount = GetItemCount
+C_Item.GetItemStats = GetItemStats
+C_Item.GetItemCooldown = GetItemCooldown
+C_Item.GetItemSpell = GetItemSpell
+C_Item.GetItemFamily = GetItemFamily
+C_Item.GetItemStatDelta = GetItemStatDelta
+C_Item.GetItemUniqueness = GetItemUniqueness
+C_Item.IsConsumableItem = IsConsumableItem
+C_Item.IsCurrentItem = IsCurrentItem
+C_Item.IsDressableItem = IsDressableItem
+C_Item.IsEquippableItem = IsEquippableItem
+C_Item.IsEquippedItem = IsEquippedItem
+C_Item.IsEquippedItemType = IsEquippedItemType
+C_Item.IsHarmfulItem = IsHarmfulItem
+C_Item.IsHelpfulItem = IsHelpfulItem
+C_Item.IsItemInRange = IsItemInRange
+C_Item.IsUsableItem = IsUsableItem
+C_Item.ItemHasRange = ItemHasRange
 
 -- ITEMLOCATIONMIXIN RELIANT
 function C_Item.GetItemName(ItemLocation)
@@ -141,7 +174,7 @@ function C_Item.GetItemLink(ItemLocation)
 end
 
 function C_Item.GetItemQuality(ItemLocation)
-	local _, _, Quality = C_Item.GetItemInfo(C_Item.GetItemLink(ItemLocation))
+	local _, _, Quality = C_Item.GetItemInfo(C_Item.GetItemID(ItemLocation))
 	return Quality
 end
 
@@ -151,8 +184,8 @@ function C_Item.GetItemInventoryType(ItemLocation)
 end
 
 function C_Item.GetCurrentItemLevel(ItemLocation)
-	local _, _, _, ItemLevel = C_Item.GetItemInfo(C_Item.GetItemID(ItemLocation))
-	return ItemLevel
+	local _, _, _, Level = C_Item.GetItemInfo(C_Item.GetItemID(ItemLocation))
+	return Level
 end
 
 function C_Item.IsItemDataCached(ItemLocation)
@@ -176,6 +209,11 @@ function C_Item.IsBound(ItemLocation)
 	end
 end
 
+function C_Item.GetItemMaxStackSize(ItemLocation)
+	local _, _, _, _, _, _, _, Max = C_Item.GetItemInfo(C_Item.GetItemID(ItemLocation))
+	return Max
+end
+
 C_Item.DoesItemExist = C_Item.GetItemID
 
 C_Item.LockItem = Private.Void
@@ -186,6 +224,3 @@ C_Item.UnlockItemByGUID = Private.Void
 
 -- Global
 _G.C_Item = C_Item
-_G.GetItemInfoInstant = C_Item.GetItemInfoInstant
-_G.GetItemSubClassInfo = C_Item.GetItemSubClassInfo
-_G.GetItemInventorySlotInfo = C_Item.GetItemInventorySlotInfo

@@ -13,13 +13,10 @@ Private.Tooltip = Tooltip
 Tooltip:SetScript("OnEvent", function(Self, Event)
 	-- [Unit.lua:C_UnitInRange] Force client to cache Vial of the Sunwell
 	if ( WOW_PROJECT_ID_RCE ~= WOW_PROJECT_CLASSIC ) then
-		local _, RangeItemCached = GetItemInfo(34471)
-		if ( not RangeItemCached ) then
-			ItemEventListener:AddCallback(34471, Private.Void)
-		end
+		C_Item.RequestLoadItemDataByID(34471)
 	end
 
-	ItemEventListener:Init()
+	ItemEventListener:Init() -- Delay ItemEventListener until fully loaded.
 	Self:UnregisterEvent(Event)
 	Self:SetScript("OnEvent", nil)
 end)

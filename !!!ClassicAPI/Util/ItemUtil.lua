@@ -175,7 +175,7 @@ end
 
 function ItemMixin:GetCurrentItemLevel() -- requires item data to be loaded
 	if self:GetStaticBackingItem() then
-		return (GetDetailedItemLevelInfo(self:GetStaticBackingItem()))
+		return (C_Item.GetDetailedItemLevelInfo(self:GetStaticBackingItem()))
 	end
 
 	if not self:IsItemEmpty() then
@@ -257,46 +257,55 @@ EventHandler.Define("Event", "ITEM_DATA_LOAD_RESULT")
 
 local CANCELED_SENTINEL = -1
 local TIMEOUT_SENTINEL = 7
-local ELAPSED
+local QUEUE_SENTINEL
+
+local CALL_PENDING = -1
+local CALL_ELAPSED = 0
 
 local function ProcessQueue(self, elapsed)
-	ELAPSED = ELAPSED + elapsed
+	local totalQueued = 0
+	for itemID in pairs(ItemEventListener.callbacks) do
+		totalQueued = totalQueued + 1
+		QUEUE_SENTINEL[totalQueued] = itemID
+	end
 
-	if ELAPSED >= 0.3 then
-		local currentElapsed = ELAPSED
-		ELAPSED = 0
+	if totalQueued == 0 then
+		return self:SetScript("OnUpdate", nil)
+	end
 
-		local hasCallbacks = false
+	for i = 1, totalQueued do
+		local itemID = QUEUE_SENTINEL[i]
+		local itemCallbacks = ItemEventListener.callbacks[itemID]
 
-		for itemID, itemCallbacks in pairs(ItemEventListener.callbacks) do
-			hasCallbacks = true
+		if itemCallbacks then
 			local itemName, itemLink = C_Item.GetItemInfo(itemID)
 
 			if itemName and itemLink then
-				EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, true)
+				if itemCallbacks[CALL_PENDING] then
+					EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, true)
+				end
 				ItemEventListener:FireCallbacks(itemID)
 			else
-				local itemTimeout = itemCallbacks[0]
+				local itemTimeout = itemCallbacks[CALL_ELAPSED]
 
-				if itemTimeout >= TIMEOUT_SENTINEL then
-					self:SetHyperlink("item:".. itemID ..":0:0:0:0:0:0:0")
+				if itemTimeout == TIMEOUT_SENTINEL then
+					self:SetHyperlink("item:"..itemID..":0:0:0:0:0:0:0")
+					itemCallbacks[CALL_PENDING] = true
 				elseif itemTimeout <= 0 then
 					EventHandler_Fire(nil, "ITEM_DATA_LOAD_RESULT", itemID, false)
 					ItemEventListener:ClearCallbacks(itemID)
 				end
 
-				itemCallbacks[0] = itemTimeout - currentElapsed
+				itemCallbacks[CALL_ELAPSED] = itemTimeout - elapsed
 			end
 		end
 
-		if not hasCallbacks then
-			self:SetScript("OnUpdate", nil)
-		end
+		QUEUE_SENTINEL[i] = nil
 	end
 end
 
 local function StartQueue()
-	if ELAPSED and next(ItemEventListener.callbacks) then
+	if QUEUE_SENTINEL and next(ItemEventListener.callbacks) then
 		if not Tooltip:IsShown() then
 			Tooltip:SetHyperlink("spell:1") -- Hacky: Force Show() to ensure OnUpdate operation.
 		end
@@ -305,10 +314,9 @@ local function StartQueue()
 end
 
 function ItemEventListener:Init()
-	-- This function deletes itself after ClassicAPI.lua:OnEvent
-	ELAPSED = 0
+	QUEUE_SENTINEL = {}
 	StartQueue()
-	self.Init = nil
+	self.Init = nil -- Processing is delayed until fully loaded, then self-destruct.
 end
 
 --[[ AsyncCallbackSystemMixin: ItemEventListener ]]
@@ -325,6 +333,9 @@ end
 
 function ItemEventListener:AddCancelableCallback(itemID, callbackFunction)
 	local callbacks = self:GetOrCreateCallbacks(itemID)
+	if not callbacks[0] then
+		callbacks[0] = TIMEOUT_SENTINEL
+	end
 	local index = #callbacks+1
 	callbacks[index] = callbackFunction
 	StartQueue()
@@ -353,8 +364,8 @@ function ItemEventListener:FireCallbacks(itemID)
 
 		-- The cancel functions have a reference to this table, so ensure that it's cleared out.
 		for i = callbackTotal, 1, -1 do
-            callbacks[i] = nil
-        end
+			callbacks[i] = nil
+		end
 	end
 end
 
