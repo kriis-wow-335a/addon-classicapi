@@ -54,7 +54,6 @@ end
 
 function C_Item.GetItemInfoInstant(ItemInfo)
 	local Name, Link, _, _, _, ItemType, ItemSubType, _, EquipLoc, Texture, _, ClassID, SubClassID = C_Item.GetItemInfo(ItemInfo)
-	if ( not Name ) then return end
 
 	local ID = ItemInfo
 	if ( Link and Type(ID) == "string" ) then
