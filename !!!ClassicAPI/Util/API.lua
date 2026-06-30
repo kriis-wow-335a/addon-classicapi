@@ -5,7 +5,6 @@ local Mod = mod
 local Type = type
 local Next = next
 local PCall = pcall
-local Error = error
 local StrLen = strlen
 local Sub = string.sub
 local GetTime = GetTime
