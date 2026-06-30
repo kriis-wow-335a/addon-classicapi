@@ -17,3 +17,6 @@ end
 
 -- Global
 _G.C_AuctionHouse = C_AuctionHouse
+
+-- Deprecated
+_G.PostAuction = _G.StartAuction

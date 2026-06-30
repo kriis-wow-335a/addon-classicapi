@@ -31,8 +31,7 @@ function C_Item.DoesItemExistByID(ItemID)
 end
 
 function C_Item.GetItemNameByID(ItemInfo)
-	local Name = C_Item.GetItemInfo(ItemInfo)
-	return Name
+	return (C_Item.GetItemInfo(ItemInfo))
 end
 
 function C_Item.RequestLoadItemDataByID(ItemID)
@@ -100,7 +99,7 @@ function C_Item.GetDetailedItemLevelInfo(ItemInfo)
 end
 
 function C_Item.GetItemGemID(ItemInfo, Index)
-	local Name, Link = C_Item.GetItemGem(ItemInfo, Index)
+	local _, Link = C_Item.GetItemGem(ItemInfo, Index)
 	if ( Link ) then
 		return Number(Match(Link, "item:(%d+):"))
 	end

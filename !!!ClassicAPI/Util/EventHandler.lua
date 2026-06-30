@@ -3,7 +3,9 @@ local _, Private = ...
 local Type = type
 local Next = next
 local Pairs = pairs
+local PCall = pcall
 local Remove = table.remove
+local CallErrorHandler = CallErrorHandler
 
 local EventHandler = CreateFrame("Frame")
 local NativeRegister = EventHandler.RegisterEvent
@@ -36,11 +38,17 @@ local function Dispatcher(_, NativeEvent, ...)
 					-- Doesn't match the objects filter, halt.
 				else
 					if ( Type(Object) == "function" ) then
-						Object(...)
+						local Success, Err = PCall(Object, ...)
+						if ( not Success ) then
+							CallErrorHandler(Err)
+						end
 					else
 						local OnEvent = Object:GetScript("OnEvent")
 						if ( OnEvent ) then
-							OnEvent(Object, Event, ...)
+							local Success, Err = PCall(OnEvent, Event, ...)
+							if ( not Success ) then
+								CallErrorHandler(Err)
+							end
 						end
 					end
 				end

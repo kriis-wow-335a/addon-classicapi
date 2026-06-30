@@ -16,7 +16,7 @@ Tooltip:SetScript("OnEvent", function(Self, Event)
 		C_Item.RequestLoadItemDataByID(34471)
 	end
 
-	ItemEventListener:Init() -- Delay ItemEventListener until fully loaded.
+	Private.AsyncCallbackSystemReady()
 	Self:UnregisterEvent(Event)
 	Self:SetScript("OnEvent", nil)
 end)

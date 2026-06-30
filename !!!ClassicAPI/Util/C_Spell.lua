@@ -11,10 +11,6 @@ local EventHandler_Fire = EventHandler.Fire
 
 local C_Spell = C_Spell or {}
 
-function C_Spell.RequestLoadSpellData(ID)
-	EventHandler_Fire(nil, "SPELL_DATA_LOAD_RESULT", ID, true) -- Fire SPELL_DATA_LOAD_RESULT event.
-end
-
 function C_Spell.IsSpellDataCached(ID)
 	return GetSpellInfo(ID) ~= nil
 end
@@ -105,20 +101,27 @@ function C_Spell.SpellHasRange(ID)
 end
 
 function C_Spell.GetSpellName(ID)
-	local Name = GetSpellInfo(ID)
-	return Name
+	return (GetSpellInfo(ID))
 end
 
 C_Spell.PickupSpell = PickupSpell
 C_Spell.GetSpellLink = GetSpellLink
 C_Spell.IsSpellInRange = IsSpellInRange
 
+C_Spell.RequestLoadSpellData = Private.Void
 C_Spell.GetSpellLevelLearned = Private.Zero
 C_Spell.GetSpellCastCount = Private.Zero
 C_Spell.GetSpellCharges = Private.Void
 
--- Deprecated
-local function C_GetSpellInfo(ID, BookType)
+-- Global
+_G.C_Spell = C_Spell
+
+-- Global Deprecated (Compatibility)
+_G.C_GetSpellTexture = C_Spell.GetSpellTexture
+_G.GetSpellSubtext = C_Spell.GetSpellSubtext
+_G.DoesSpellExist = C_Spell.DoesSpellExist
+_G.GetSpellDescription = C_Spell.GetSpellDescription
+_G.C_GetSpellInfo = function(ID, BookType)
 	local _, Name, Rank, Icon, CastTime, RangeMin, RangeMax
 
 	if ( ID ) then
@@ -132,15 +135,3 @@ local function C_GetSpellInfo(ID, BookType)
 
 	return Name, Rank, Icon, CastTime, RangeMin, RangeMax, ID
 end
-
--- Global
-_G.C_Spell = C_Spell
-
--- Global Deprecated (Compatibility)
-_G.C_GetSpellInfo = C_GetSpellInfo
-_G.C_GetSpellTexture = C_Spell.GetSpellTexture
-_G.GetSpellSubtext = C_Spell.GetSpellSubtext
-_G.DoesSpellExist = C_Spell.DoesSpellExist
-_G.GetSpellDescription = C_Spell.GetSpellDescription
-
-EventHandler.Define("Event", "SPELL_DATA_LOAD_RESULT")
