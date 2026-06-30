@@ -45,7 +45,7 @@ local function Dispatcher(_, NativeEvent, ...)
 					else
 						local OnEvent = Object:GetScript("OnEvent")
 						if ( OnEvent ) then
-							local Success, Err = PCall(OnEvent, Event, ...)
+							local Success, Err = PCall(OnEvent, Object, Event, ...)
 							if ( not Success ) then
 								CallErrorHandler(Err)
 							end
