@@ -4,24 +4,21 @@ local _, Private = ...
 	Usage:
 		AtlasInfo = {
 			[<path to texture WITHOUT path to addon>] = {
-				[<atlas name>] = {width, height, left, right, top, bottom, tilesHoriz, tilesVert [, scale]}
+				[<atlas name>] = {width, height, left, right, top, bottom, tilesHoriz, tilesVert}
 			},
 			...
 		}
-		AtlasInfo.rootDirectory = "<path to addon>"
+		AtlasInfo.directory = "<path to addon>"
 		C_Texture.RegisterAtlasTable(AtlasInfo)
-
-	Details:
-		- scale can be 'nil'
 
 	Example:
 		local atlasTable = {
+			directory = "Interface/AddOns/MyAddon"
 			["assets/redbutton2x"] = {
-			["RedButton-Exit"] = {36, 38, 0.15234375, 0.29296875, 0.0078125, 0.3046875, false, false, "x2"},
+				["RedButton-Exit"] = {36, 38, 0.15234375, 0.29296875, 0.0078125, 0.3046875, false, false},
 			},
 			...
 		}
-		atlasTable.fileDirectory = "Interface/AddOns/MyAddon"
 		C_Texture.RegisterAtlasTable(atlasTable)
 
 	Futher Atlas Information:

@@ -1,6 +1,6 @@
 local _G = _G
 local Floor = math.floor
-local GetAtlasInfo = C_Texture.GetAtlasInfo
+local AtlasData = C_Texture.AtlasData
 
 --------------------------------------------------
 -- STATIC SETUP DATA
@@ -207,55 +207,65 @@ local NineSliceLayouts = {
 	},
 
 	UniqueCornersLayout = {
-		["TopRightCorner"] = { atlas = "%s-NineSlice-CornerTopRight" },
-		["TopLeftCorner"] = { atlas = "%s-NineSlice-CornerTopLeft" },
-		["BottomLeftCorner"] = { atlas = "%s-NineSlice-CornerBottomLeft" },
-		["BottomRightCorner"] = { atlas = "%s-NineSlice-CornerBottomRight" },
-		["TopEdge"] = { atlas = "_%s-NineSlice-EdgeTop" },
-		["BottomEdge"] = { atlas = "_%s-NineSlice-EdgeBottom" },
-		["LeftEdge"] = { atlas = "!%s-NineSlice-EdgeLeft" },
-		["RightEdge"] = { atlas = "!%s-NineSlice-EdgeRight" },
-		["Center"] = { atlas = "%s-NineSlice-Center" },
+		TopRightCorner = { atlas = "%s-NineSlice-CornerTopRight" },
+		TopLeftCorner = { atlas = "%s-NineSlice-CornerTopLeft" },
+		BottomLeftCorner = { atlas = "%s-NineSlice-CornerBottomLeft" },
+		BottomRightCorner = { atlas = "%s-NineSlice-CornerBottomRight" },
+		TopEdge = { atlas = "_%s-NineSlice-EdgeTop" },
+		BottomEdge = { atlas = "_%s-NineSlice-EdgeBottom" },
+		LeftEdge = { atlas = "!%s-NineSlice-EdgeLeft" },
+		RightEdge = { atlas = "!%s-NineSlice-EdgeRight" },
+		Center = { atlas = "%s-NineSlice-Center" },
 	},
 
 	IdenticalCornersLayout = {
-		["TopRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, },
-		["TopLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true,},
-		["BottomLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, },
-		["BottomRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true,},
-		["TopEdge"] = { atlas = "_%s-NineSlice-EdgeTop" },
-		["BottomEdge"] = { atlas = "_%s-NineSlice-EdgeBottom" },
-		["LeftEdge"] = { atlas = "!%s-NineSlice-EdgeLeft" },
-		["RightEdge"] = { atlas = "!%s-NineSlice-EdgeRight" },
-		["Center"] = { atlas = "%s-NineSlice-Center" },
+		TopRightCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, },
+		TopLeftCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true,},
+		BottomLeftCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, },
+		BottomRightCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true,},
+		TopEdge = { atlas = "_%s-NineSlice-EdgeTop" },
+		BottomEdge = { atlas = "_%s-NineSlice-EdgeBottom" },
+		LeftEdge = { atlas = "!%s-NineSlice-EdgeLeft" },
+		RightEdge = { atlas = "!%s-NineSlice-EdgeRight" },
+		Center = { atlas = "%s-NineSlice-Center" },
 	}
 }
 
 --------------------------------------------------
 -- INTERNAL HELPERS
 --------------------------------------------------
-local function SetupTextureCoordinates(piece, setupInfo, pieceLayout)
-	local left, right, top, bottom = 0, 1, 0, 1
-	if pieceLayout.mirrorLayout then
-		if setupInfo.mirrorV then top, bottom = 1, 0 end
-		if setupInfo.mirrorH then left, right = 1, 0 end
-	end
-	piece:SetTexCoord(left, right, top, bottom)
-end
-
 local function SetupPieceVisuals(piece, setupInfo, pieceLayout, textureKit)
-	SetupTextureCoordinates(piece, setupInfo, pieceLayout)
 	local atlasName = pieceLayout.atlas
 	if not atlasName then return end
 
 	if textureKit and atlasName:find("%%s") then
 		atlasName = atlasName:format(textureKit)
 	end
-	local info = GetAtlasInfo(atlasName)
+
+	local info = AtlasData[atlasName]
 	if info then
-		piece:SetHorizTile(info.tilesHorizontally or false)
-		piece:SetVertTile(info.tilesVertically or false)
 		piece:SetAtlas(atlasName, true)
+
+		-- Mirroring
+		if pieceLayout.mirrorLayout and (setupInfo.mirrorH or setupInfo.mirrorV) then
+			local ULx, ULy, LLx, LLy, URx, URy, LRx, LRy = piece:GetTexCoord()
+
+			if setupInfo.mirrorH then
+				ULx, URx = URx, ULx
+				ULy, URy = URy, ULy
+				LLx, LRx = LRx, LLx
+				LLy, LRy = LRy, LLy
+			end
+
+			if setupInfo.mirrorV then
+				ULx, LLx = LLx, ULx
+				ULy, LLy = LLy, ULy
+				URx, LRx = LRx, URx
+				URy, LRy = LRy, URy
+			end
+
+			piece:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
+		end
 	else
 		piece:SetTexture(nil)
 	end
