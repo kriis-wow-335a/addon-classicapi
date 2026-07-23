@@ -99,13 +99,14 @@ local function DispatcherUnregister(Object, Event)
 	local Objects = ObjectMap[Event]
 
 	if ( Objects ) then
-		local ObjectsTotal = #Objects
+		local ObjectsTotal = 0
 		local ObjectIndex
 
-		for i = 1, ObjectsTotal do
-			if ( Objects[i] == Object ) then
-				ObjectIndex = i
-				break
+		for i = 1, #Objects do
+			local Registered = Objects[i]
+			if ( Registered ) then
+				if ( Registered == Object ) then ObjectIndex = i end
+				ObjectsTotal = ObjectsTotal + 1
 			end
 		end
 

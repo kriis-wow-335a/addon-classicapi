@@ -37,6 +37,7 @@
 	<Script file="Util\C_QuestLog.lua" />
 	<Script file="Util\C_AddOns.lua" />
 	<Script file="Util\C_AuctionHouse.lua" />
+	<Script file="Util\C_EquipmentSet.lua" />
 
 	<Script file="Util\Mixin.lua" />
 	<Script file="Util\Pools.lua" />
