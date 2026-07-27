@@ -64,7 +64,7 @@ local Format = string.format
 		4: Enjoy usage of all atlas methods, such as SetAtlas, GetAtlas and more.
 ]]
 
-C_Texture.AtlasData = {}
+C_Texture.AtlasData = C_Texture.AtlasData or {}
 
 C_Texture.RegisterAtlas = function(AtlasName, Info, Path, SilenceMode)
 	if ( Type(AtlasName) ~= "string" ) then
