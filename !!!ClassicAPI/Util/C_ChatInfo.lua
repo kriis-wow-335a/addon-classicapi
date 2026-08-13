@@ -2,7 +2,6 @@ local _, Private = ...
 
 local _G = _G
 local Pairs = pairs
-local Select = select
 local ChatTypeInfo = ChatTypeInfo
 local SendChatMessage = SendChatMessage
 local GetNumLanguages = GetNumLanguages
@@ -113,7 +112,7 @@ local CTL = _G.ChatThrottleLib
 local CTL_SendAddonMessage = CTL.SendAddonMessage
 CTL.version = 50 -- Force ClassicAPI CTL.
 CTL.SendAddonMessage = function(...)
-	local ChatType = Select(5, ...)
+	local _, _, _, _, ChatType = ...
 	if ( ChatType == "PARTY" or ChatType == "RAID" or ChatType == "GUILD" or ChatType == "BATTLEGROUND" or ChatType == "WHISPER" ) then
 		return CTL_SendAddonMessage(...)
 	end
