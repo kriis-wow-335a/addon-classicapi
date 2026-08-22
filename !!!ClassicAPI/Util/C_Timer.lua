@@ -55,8 +55,8 @@ if ( not C_Timer ) then
 			return Timer
 		end
 
-		local A = C_Timer:CreateAnimationGroup()
-		Timer = A:CreateAnimation("Animation")
+		local AG = C_Timer:CreateAnimationGroup()
+		local Timer = AG:CreateAnimation("Animation")
 		Timer:SetScript("OnFinished", OnFinished)
 		return Timer
 	end
