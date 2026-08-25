@@ -6,11 +6,23 @@ if ( not C_Timer ) then
 	local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
 	local Registry = SetMetaTable({}, { __mode = "k" }) -- Registry maps the "Public" proxy table to the "Internal" Animation object
 	local Pool = {}
+	local Ceil = math.ceil
+
+	-- A looping animation group accumulates elapsed time toward its duration and
+	-- resets it on each loop. Once elapsed reaches 2048 seconds the single
+	-- precision accumulator can no longer resolve the per frame delta, so elapsed
+	-- stops advancing, the group never completes, and the client spins inside its
+	-- animation update forever. Splitting a long interval into equal chunks keeps
+	-- elapsed well below that limit. Non looping timers are unaffected: they never
+	-- reach the looping code path, so they stay a single animation of any length.
+	local MAX_ANIM_DURATION = 30 * 60
 
 	local function Release(Timer)
 		Timer.Proxy = nil
 		Timer.Callback = nil
 		Timer.Iteration = nil
+		Timer.Chunks = nil
+		Timer.ChunkCount = nil
 		Pool[#Pool + 1] = Timer
 	end
 
@@ -29,6 +41,19 @@ if ( not C_Timer ) then
 	} TimerMethods.__index = TimerMethods
 
 	local function OnFinished(Timer)
+		local ChunkCount = Timer.ChunkCount
+
+		if ( ChunkCount and ChunkCount > 1 ) then -- Interval spread over several animation cycles.
+			local Remaining = Timer.Chunks - 1
+
+			if ( Remaining > 0 ) then -- Not the final chunk, so the interval has not elapsed yet.
+				Timer.Chunks = Remaining
+				return
+			end
+
+			Timer.Chunks = ChunkCount
+		end
+
 		Timer.Callback(Timer.Proxy)
 
 		if ( Timer.Callback ) then
@@ -71,9 +96,20 @@ if ( not C_Timer ) then
 			Timer.Iteration = Iteration
 		end
 
+		local Repeats = (Ticker and (not Iteration or Iteration > 1)) and true or false
+
+		if ( not (Duration > 0) ) then
+			Duration = .01
+		end
+
+		local ChunkCount = (Repeats and Duration > MAX_ANIM_DURATION)
+			and Ceil(Duration / MAX_ANIM_DURATION) or 1
+
 		Timer.Callback = Callback
-		Timer:GetParent():SetLooping((Ticker and (not Iteration or Iteration > 1)) and "REPEAT" or "NONE")
-		Timer:SetDuration(Duration > 0 and Duration or .01)
+		Timer.ChunkCount = ChunkCount
+		Timer.Chunks = ChunkCount
+		Timer:GetParent():SetLooping(Repeats and "REPEAT" or "NONE")
+		Timer:SetDuration(Duration / ChunkCount)
 		Timer:Play()
 
 		return Timer.Proxy
