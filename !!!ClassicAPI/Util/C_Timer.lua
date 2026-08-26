@@ -1,28 +1,26 @@
 if ( not C_Timer ) then
 	local _G = _G
 	local Type = type
+	local Ceil = math.ceil
 	local SetMetaTable = setmetatable
 
 	local C_Timer = TimerFrame or CreateFrame("Frame", "TimerFrame")
 	local Registry = SetMetaTable({}, { __mode = "k" }) -- Registry maps the "Public" proxy table to the "Internal" Animation object
 	local Pool = {}
-	local Ceil = math.ceil
 
-	-- A looping animation group accumulates elapsed time toward its duration and
-	-- resets it on each loop. Once elapsed reaches 2048 seconds the single
-	-- precision accumulator can no longer resolve the per frame delta, so elapsed
-	-- stops advancing, the group never completes, and the client spins inside its
-	-- animation update forever. Splitting a long interval into equal chunks keeps
-	-- elapsed well below that limit. Non looping timers are unaffected: they never
-	-- reach the looping code path, so they stay a single animation of any length.
-	local MAX_ANIM_DURATION = 30 * 60
+	-- Looping animation groups accumulate elapsed time toward their duration, resetting on loop.
+	-- Near 2048s, float32 precision drops enough that tiny deltas (<~0.000122s) can get lost.
+	-- That precision loss is rare, but if it happens, the animation can stall and potentially
+	-- freeze the client. Splitting intervals into 30-minute chunks avoids the 2048s boundary
+	-- without affecting standard non-looping timers.
+	local MAX_CHUNK_DURATION = 1800
 
 	local function Release(Timer)
+		Timer.Chunk = nil
 		Timer.Proxy = nil
 		Timer.Callback = nil
 		Timer.Iteration = nil
-		Timer.Chunks = nil
-		Timer.ChunkCount = nil
+		Timer.ChunkTotal = nil
 		Pool[#Pool + 1] = Timer
 	end
 
@@ -35,23 +33,20 @@ if ( not C_Timer ) then
 		end
 	end
 
-	local TimerMethods = { -- Methods attached to timer object.
+	local TimerMethods = { -- Public methods exposed on proxy object returned to callers.
 		Cancel = Cancel,
 		IsCancelled = function(Proxy) return Registry[Proxy] == nil end
 	} TimerMethods.__index = TimerMethods
 
 	local function OnFinished(Timer)
-		local ChunkCount = Timer.ChunkCount
-
-		if ( ChunkCount and ChunkCount > 1 ) then -- Interval spread over several animation cycles.
-			local Remaining = Timer.Chunks - 1
-
-			if ( Remaining > 0 ) then -- Not the final chunk, so the interval has not elapsed yet.
-				Timer.Chunks = Remaining
+		local Chunk = Timer.Chunk
+		if ( Chunk ) then
+			if ( Chunk > 1 ) then
+				Timer.Chunk = Chunk - 1
 				return
 			end
 
-			Timer.Chunks = ChunkCount
+			Timer.Chunk = Timer.ChunkTotal
 		end
 
 		Timer.Callback(Timer.Proxy)
@@ -86,30 +81,27 @@ if ( not C_Timer ) then
 		return Timer
 	end
 
-	local function Create(Duration, Callback, Iteration, Ticker)
+	local function Create(Duration, Callback, Iteration, Cancellable)
 		local Timer = New()
+		local Looping = Cancellable and (not Iteration or Iteration > 1)
 
-		if ( Ticker ) then
+		if ( Cancellable ) then
 			local Proxy = SetMetaTable({}, TimerMethods)
 			Registry[Proxy] = Timer
 			Timer.Proxy = Proxy
 			Timer.Iteration = Iteration
 		end
 
-		local Repeats = (Ticker and (not Iteration or Iteration > 1)) and true or false
-
-		if ( not (Duration > 0) ) then
-			Duration = .01
+		if ( Looping and Duration > MAX_CHUNK_DURATION ) then
+			local ChunkTotal = Ceil(Duration / MAX_CHUNK_DURATION)
+			Timer.Chunk = ChunkTotal
+			Timer.ChunkTotal = ChunkTotal
+			Duration = Duration / ChunkTotal
 		end
 
-		local ChunkCount = (Repeats and Duration > MAX_ANIM_DURATION)
-			and Ceil(Duration / MAX_ANIM_DURATION) or 1
-
 		Timer.Callback = Callback
-		Timer.ChunkCount = ChunkCount
-		Timer.Chunks = ChunkCount
-		Timer:GetParent():SetLooping(Repeats and "REPEAT" or "NONE")
-		Timer:SetDuration(Duration / ChunkCount)
+		Timer:GetParent():SetLooping(Looping and "REPEAT" or "NONE")
+		Timer:SetDuration(Duration > 0 and Duration or .01)
 		Timer:Play()
 
 		return Timer.Proxy
