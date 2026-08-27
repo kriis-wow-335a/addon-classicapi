@@ -216,10 +216,10 @@
 				</Anchors>
 				<Scripts>
 					<OnClick>
-						local parent = self:GetParent();
-						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2);
-						parent:SetValue(parent:GetValue() - scrollStep);
-						PlaySound("UChatScrollButton");
+						local parent = self:GetParent()
+						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2)
+						parent:SetValue(parent:GetValue() - scrollStep)
+						PlaySound("UChatScrollButton")
 					</OnClick>
 				</Scripts>
 			</Button>
@@ -229,17 +229,17 @@
 				</Anchors>
 				<Scripts>
 					<OnClick>
-						local parent = self:GetParent();
-						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2);
-						parent:SetValue(parent:GetValue() + scrollStep);
-						PlaySound("UChatScrollButton");
+						local parent = self:GetParent()
+						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2)
+						parent:SetValue(parent:GetValue() + scrollStep)
+						PlaySound("UChatScrollButton")
 					</OnClick>
 				</Scripts>
 			</Button>
 		</Frames>
 		<Scripts>
 			<OnValueChanged>
-				self:GetParent():SetVerticalScroll(value);
+				self:GetParent():SetVerticalScroll(value)
 			</OnValueChanged>
 		</Scripts>
 		<ThumbTexture name="$parentThumbTexture" inherits="UIPanelScrollBarButton" file="Interface\Buttons\UI-ScrollBar-Knob">
@@ -271,10 +271,10 @@
 				</Anchors>
 				<Scripts>
 					<OnClick>
-						local parent = self:GetParent();
-						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2);
-						parent:SetValue(parent:GetValue() - scrollStep);
-						PlaySound("UChatScrollButton");
+						local parent = self:GetParent()
+						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2)
+						parent:SetValue(parent:GetValue() - scrollStep)
+						PlaySound("UChatScrollButton")
 					</OnClick>
 				</Scripts>
 			</Button>
@@ -284,17 +284,17 @@
 				</Anchors>
 				<Scripts>
 					<OnClick>
-						local parent = self:GetParent();
-						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2);
-						parent:SetValue(parent:GetValue() + scrollStep);
-						PlaySound("UChatScrollButton");
+						local parent = self:GetParent()
+						local scrollStep = self:GetParent().scrollStep or (parent:GetHeight() / 2)
+						parent:SetValue(parent:GetValue() + scrollStep)
+						PlaySound("UChatScrollButton")
 					</OnClick>
 				</Scripts>
 			</Button>
 		</Frames>
 		<Scripts>
 			<OnValueChanged>
-				self:GetParent():SetVerticalScroll(value);
+				self:GetParent():SetVerticalScroll(value)
 			</OnValueChanged>
 		</Scripts>
 		<ThumbTexture name="$parentThumbTexture" inherits="UIPanelScrollBarButton" file="Interface\Buttons\UI-ScrollBar-Knob">
@@ -307,31 +307,31 @@
 	<ScrollFrame name="UIPanelScrollFrameCodeTemplate" virtual="true">
 		<Scripts>
 			<OnLoad>
-				ScrollFrame_OnLoad(self);
+				ScrollFrame_OnLoad(self)
 			</OnLoad>
 			<OnScrollRangeChanged>
-				ScrollFrame_OnScrollRangeChanged(self, xrange, yrange);
+				ScrollFrame_OnScrollRangeChanged(self, xrange, yrange)
 			</OnScrollRangeChanged>
 			<!--  The code to disable the ScrollDownButton is pretty hacked, but it works -->
 			<OnVerticalScroll>
-				local scrollbar = _G[self:GetName().."ScrollBar"];
-				scrollbar:SetValue(offset);
-				local min;
-				local max;
-				min, max = scrollbar:GetMinMaxValues();
+				local scrollbar = _G[self:GetName().."ScrollBar"]
+				scrollbar:SetValue(offset)
+				local min
+				local max
+				min, max = scrollbar:GetMinMaxValues()
 				if ( offset == 0 ) then
-					_G[scrollbar:GetName().."ScrollUpButton"]:Disable();
+					_G[scrollbar:GetName().."ScrollUpButton"]:Disable()
 				else
-					_G[scrollbar:GetName().."ScrollUpButton"]:Enable();
+					_G[scrollbar:GetName().."ScrollUpButton"]:Enable()
 				end
 				if ((scrollbar:GetValue() - max) == 0) then
-					_G[scrollbar:GetName().."ScrollDownButton"]:Disable();
+					_G[scrollbar:GetName().."ScrollDownButton"]:Disable()
 				else
-					_G[scrollbar:GetName().."ScrollDownButton"]:Enable();
+					_G[scrollbar:GetName().."ScrollDownButton"]:Enable()
 				end
 			</OnVerticalScroll>
 			<OnMouseWheel>
-				ScrollFrameTemplate_OnMouseWheel(self, delta);
+				ScrollFrameTemplate_OnMouseWheel(self, delta)
 			</OnMouseWheel>
 		</Scripts>
 	</ScrollFrame>
@@ -378,13 +378,33 @@
 			</Layer>
 		</Layers>
 	</ScrollFrame>
-	<EditBox name="SearchBoxTemplate" inherits="InputBoxTemplate" autoFocus="false" virtual="true">
+	<EditBox name="InputBoxInstructionsTemplate" inherits="InputBoxTemplate" virtual="true">
+		<!--KeyValues>
+			Optional
+			<KeyValue key="disabledColor" value="GRAY_FONT_COLOR" type="global"/>
+			<KeyValue key="enabledColor" value="HIGHLIGHT_FONT_COLOR" type="global"/>
+		</KeyValues-->
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Instructions" justifyH="LEFT" justifyV="MIDDLE" inherits="GameFontDisableSmall" setAllPoints="true">
+					<Color r="0.35" g="0.35" b="0.35"/>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnTextChanged function="InputBoxInstructions_OnTextChanged"/>
+			<OnDisable function="InputBoxInstructions_OnDisable"/>
+			<OnEnable function="InputBoxInstructions_OnEnable"/>
+		</Scripts>
+		<FontString inherits="GameFontHighlightSmall"/>
+	</EditBox>
+	<EditBox name="SearchBoxTemplate" inherits="InputBoxInstructionsTemplate" autoFocus="false" virtual="true">
 		<Layers>
 			<Layer level="OVERLAY">
 				<Texture name="$parentSearchIcon" file="Interface\Common\UI-Searchbox-Icon" parentKey="searchIcon">
 					<Size x="14" y="14"/>
 					<Anchors>
-						<Anchor point="LEFT" x="-" y="-2"/>
+						<Anchor point="LEFT" x="1" y="-1"/>
 					</Anchors>
 				</Texture>
 			</Layer>
@@ -398,51 +418,39 @@
 				<Layers>
 					<Layer level="ARTWORK">
 						<Texture file="Interface\FriendsFrame\ClearBroadcastIcon" alpha="0.5" parentKey="texture">
-							<Size>
-								<AbsDimension x="17" y="17"/>
-							</Size>
+							<Size x="17" y="17"/>
 							<Anchors>
-								<Anchor point="TOPLEFT" x="0" y="0"/>
+								<Anchor point="TOPLEFT"/>
 							</Anchors>
 						</Texture>
 					</Layer>
 				</Layers>
 				<Scripts>
 					<OnEnter>
-						self.texture:SetAlpha(1.0);
+						self.texture:SetAlpha(1.0)
 					</OnEnter>
 					<OnLeave>
-						self.texture:SetAlpha(0.5);
+						self.texture:SetAlpha(0.5)
 					</OnLeave>
 					<OnMouseDown>
 						if self:IsEnabled() then
-							self.texture:SetPoint("TOPLEFT", 1, -1);
+							self.texture:SetPoint("TOPLEFT", self, 1, -1)
 						end
 					</OnMouseDown>
 					<OnMouseUp>
-						self.texture:SetPoint("TOPLEFT", 0, 0);
+						self.texture:SetPoint("TOPLEFT", self, 0, 0)
 					</OnMouseUp>
-					<OnClick>
-						PlaySound("igMainMenuOptionCheckBoxOn");
-						local editBox = self:GetParent();
-						if editBox.clearFunc then
-							editBox.clearFunc(editBox);
-						end
-						
-						editBox:SetText("");
-						if not editBox:HasFocus() then
-							editBox:GetScript("OnEditFocusLost")(editBox);
-						end
-						editBox:ClearFocus();
-					</OnClick>
+					<OnClick function="SearchBoxTemplateClearButton_OnClick"/>
 				</Scripts>
 			</Button>
 		</Frames>
 		<Scripts>
 			<OnLoad function="SearchBoxTemplate_OnLoad"/>
 			<OnEscapePressed function="EditBox_ClearFocus"/>
+			<OnEnterPressed function="EditBox_ClearFocus"/>
 			<OnEditFocusLost function="SearchBoxTemplate_OnEditFocusLost"/>
-			<OnEditFocusGained function="SerachBoxTemplate_OnEditFocusGained"/>
+			<OnEditFocusGained function="SearchBoxTemplate_OnEditFocusGained"/>
+			<OnTextChanged function="SearchBoxTemplate_OnTextChanged"/>
 		</Scripts>
 	</EditBox>
 	<EditBox name="BagSearchBoxTemplate" inherits="SearchBoxTemplate" autoFocus="false" virtual="true">
@@ -450,11 +458,8 @@
 			<OnHide function="BagSearch_OnHide"/>
 			<OnTextChanged function="BagSearch_OnTextChanged"/>
 			<OnChar function="BagSearch_OnChar"/>
-			<OnEnterPressed function="EditBox_ClearFocus"/>
-			<OnEditFocusLost function="BagSearch_OnEditFocusLost"/>
-			<OnEditFocusGained function="BagSearch_OnEditFocusGained"/>
 		</Scripts>
-	</EditBox>	
+	</EditBox>
 	<Button name="UIServiceButtonTemplate" virtual="true">
 		<Size x="293" y="47"/>
 		<Frames>
@@ -464,8 +469,8 @@
 				</Anchors>
 				<Scripts>
 					<OnLoad>
-						SmallMoneyFrame_OnLoad(self);
-						MoneyFrame_SetType(self, "STATIC");
+						SmallMoneyFrame_OnLoad(self)
+						MoneyFrame_SetType(self, "STATIC")
 					</OnLoad>
 				</Scripts>
 			</Frame>
@@ -536,10 +541,10 @@
 		</Layers>
 		<Scripts>
 			<OnMouseDown>
-				_G[self:GetName().."Texture"]:SetPoint("TOPLEFT", 1, -1);
+				_G[self:GetName().."Texture"]:SetPoint("TOPLEFT", 1, -1)
 			</OnMouseDown>
 			<OnMouseUp>
-				_G[self:GetName().."Texture"]:SetPoint("TOPLEFT", 0, 0);
+				_G[self:GetName().."Texture"]:SetPoint("TOPLEFT", 0, 0)
 			</OnMouseUp>
 		</Scripts>
 		<HighlightTexture file="Interface\FriendsFrame\InformationIcon-Highlight" alphaMode="ADD">
@@ -587,19 +592,19 @@
 		<Scripts>
 			<OnMouseDown>
 				if self:IsEnabled() then
-					self.icon:SetPoint("CENTER", -1, -1);
+					self.icon:SetPoint("CENTER", -1, -1)
 				end
 			</OnMouseDown>
 			<OnMouseUp>
-				self.icon:SetPoint("CENTER", 0, 0);
+				self.icon:SetPoint("CENTER", 0, 0)
 			</OnMouseUp>
 			<OnDisable>
-				SetDesaturation(self.icon, true);
-				self.icon:SetAlpha(0.5);
+				SetDesaturation(self.icon, true)
+				self.icon:SetAlpha(0.5)
 			</OnDisable>
 			<OnEnable>
-				SetDesaturation(self.icon, false);
-				self.icon:SetAlpha(1.0);
+				SetDesaturation(self.icon, false)
+				self.icon:SetAlpha(1.0)
 			</OnEnable>
 		</Scripts>
 		<NormalTexture file="Interface\Buttons\SquareButtonTextures">
@@ -673,25 +678,25 @@
 		<Scripts>
 			<OnMouseDown>
 				if ( self:IsEnabled() ) then
-					local name = self:GetName();
-					_G[name.."Left"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Left-Down");
-					_G[name.."Middle"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Mid-Down");
-					_G[name.."Right"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Right-Down");
-					local contentsFrame = _G[name.."ContentsFrame"];
+					local name = self:GetName()
+					_G[name.."Left"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Left-Down")
+					_G[name.."Middle"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Mid-Down")
+					_G[name.."Right"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Right-Down")
+					local contentsFrame = _G[name.."ContentsFrame"]
 					if ( contentsFrame ) then
-						contentsFrame:SetPoint("TOPLEFT", -2, -1);
+						contentsFrame:SetPoint("TOPLEFT", -2, -1)
 					end
 				end
 			</OnMouseDown>
 			<OnMouseUp>
 				if ( self:IsEnabled() ) then
-					local name = self:GetName();
-					_G[name.."Left"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Left-Up");
-					_G[name.."Middle"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Mid-Up");
-					_G[name.."Right"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Right-Up");
-					local contentsFrame = _G[name.."ContentsFrame"];
+					local name = self:GetName()
+					_G[name.."Left"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Left-Up")
+					_G[name.."Middle"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Mid-Up")
+					_G[name.."Right"]:SetTexture("Interface\\Buttons\\UI-SilverButtonLG-Right-Up")
+					local contentsFrame = _G[name.."ContentsFrame"]
 					if ( contentsFrame ) then
-						contentsFrame:SetPoint("TOPLEFT", 0, 0);
+						contentsFrame:SetPoint("TOPLEFT", 0, 0)
 					end
 				end
 			</OnMouseUp>
@@ -1873,15 +1878,15 @@
 	<Button name="TruncatedButtonTemplate" motionScriptsWhileDisabled="true" virtual="true">
 		<Scripts>
 			<OnSizeChanged>
-				local text = _G[self:GetName().."Text"];
-				text:SetWidth(self:GetWidth() - 5);
-				text:SetHeight(self:GetHeight());
+				local text = _G[self:GetName().."Text"]
+				text:SetWidth(self:GetWidth() - 5)
+				text:SetHeight(self:GetHeight())
 			</OnSizeChanged>
 			<OnEnter>
-				TruncatedButton_OnEnter(self);
+				TruncatedButton_OnEnter(self)
 			</OnEnter>
 			<OnLeave>
-				TruncatedButton_OnLeave(self);
+				TruncatedButton_OnLeave(self)
 			</OnLeave>
 		</Scripts>
 	</Button>
@@ -2065,9 +2070,9 @@
 		</Layers>
 		<Scripts>
 			<OnLoad>
-				self.TopRight:SetTexCoord(0, 1, 1, 1, 0, 0, 1, 0);
-				self.BottomRight:SetTexCoord(1, 1, 1, 0, 0, 1, 0, 0);
-				self.BottomLeft:SetTexCoord(1, 0, 0, 0, 1, 1, 0, 1);
+				self.TopRight:SetTexCoord(0, 1, 1, 1, 0, 0, 1, 0)
+				self.BottomRight:SetTexCoord(1, 1, 1, 0, 0, 1, 0, 0)
+				self.BottomLeft:SetTexCoord(1, 0, 0, 0, 1, 1, 0, 1)
 			</OnLoad>
 		</Scripts>
 	</Frame>
@@ -2271,8 +2276,8 @@
 		</Frames>
 		<Scripts>
 			<OnLoad>
-				ExampleButtonFramePortrait:SetTexture("Interface\\FriendsFrame\\FriendsFrameScrollIcon");
-				ExampleButtonFrameTitleText:SetText("Example Button Frame");
+				ExampleButtonFramePortrait:SetTexture("Interface\\FriendsFrame\\FriendsFrameScrollIcon")
+				ExampleButtonFrameTitleText:SetText("Example Button Frame")
 			</OnLoad>
 		</Scripts>
 	</Frame>

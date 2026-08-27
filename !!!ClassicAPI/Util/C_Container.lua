@@ -63,6 +63,7 @@ C_Container.GetContainerNumFreeSlots = GetContainerNumFreeSlots
 C_Container.ContainerIDToInventoryID = ContainerIDToInventoryID
 C_Container.GetContainerItemDurability = GetContainerItemDurability
 
+C_Container.SetItemSearch = Private.Void
 C_Container.UseHearthstone = Private.Void
 C_Container.IsBattlePayItem = Private.False
 C_Container.IsContainerFiltered = Private.False
@@ -72,7 +73,6 @@ C_Container.SetBackpackAutosortDisabled = Private.False
 --[[
 C_Container.SortBags
 C_Container.SortBankBags
-C_Container.SetItemSearch
 C_Container.GetBagSlotFlag
 C_Container.SetBagSlotFlag
 C_Container.SocketContainerItem
