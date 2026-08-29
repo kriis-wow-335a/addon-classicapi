@@ -9,27 +9,26 @@ local C_Container = C_Container or {}
 local Tooltip = Private.Tooltip
 
 function C_Container.GetContainerItemInfo(ContainerIndex, SlotIndex)
-	local Icon, Stack, Locked, Quality, Readable = GetContainerItemInfo(ContainerIndex, SlotIndex)
+	local Icon, Stack, Locked, Quality, Readable, _, Link = GetContainerItemInfo(ContainerIndex, SlotIndex)
+	if ( not Icon ) then return end
 
-	if ( Icon ) then
-		Tooltip:ClearLines()
-		Tooltip:SetBagItem(ContainerIndex, SlotIndex)
-		local Line = _G["CAPI_ScanTooltipTextLeft2"]
+	Tooltip:ClearLines()
+	Tooltip:SetBagItem(ContainerIndex, SlotIndex)
+	local Line = _G["CAPI_ScanTooltipTextLeft2"]
 
-		return {
-			iconFileID = Icon,
-			stackCount = Stack,
-			isLocked = Locked,
-			quality = Quality,
-			isReadable = Readable,
-			hasLoot = false,
-			hyperlink = C_Container.GetContainerItemLink(ContainerIndex, SlotIndex),
-			isFiltered = false,
-			hasNoValue = false,
-			itemID = C_Container.GetContainerItemID(ContainerIndex, SlotIndex),
-			isBound = Line and Line:GetText() == ITEM_SOULBOUND
-		}
-	end
+	return {
+		iconFileID = Icon,
+		stackCount = Stack,
+		isLocked = Locked,
+		quality = Quality,
+		isReadable = Readable,
+		hasLoot = false,
+		hyperlink = Link,
+		isFiltered = false,
+		hasNoValue = false,
+		itemID = C_Container.GetContainerItemID(ContainerIndex, SlotIndex),
+		isBound = Line and Line:GetText() == ITEM_SOULBOUND
+	}
 end
 
 function C_Container.GetMaxArenaCurrency()
@@ -96,4 +95,3 @@ C_Container.GetContainerItemPurchaseCurrency
 
 -- Global
 _G.C_Container = C_Container
-_G.C_GetContainerItemInfo = C_Container.GetContainerItemInfo
