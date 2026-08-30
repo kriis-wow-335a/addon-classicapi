@@ -21,28 +21,26 @@ local SECOND_NUMBER_CAP = SECOND_NUMBER_CAP
 local LARGE_NUMBER_SEPERATOR = LARGE_NUMBER_SEPERATOR
 
 function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throttle)
-	-- This exists, we just optimize it.
+	-- UIParent.lua#2936
+	-- Optimized, but maintains some "quirks" from Blizzard.
 	Throttle = Throttle or 0.1
 
-	if ( not Self.frame ) then
-		Self.frame = 0
-		Self.throttleTimer = 0
-		Self.maxFrames = NumFrames
-
+	if ( not Self.frame or not Self.throttle ) then
+		Self.frame = 1
 		Self.numColumns = Floor(Width / FrameW)
 		Self.columnWidth = FrameW / Width
 		Self.rowHeight = FrameH / Height
+		Self.numRows = nil
 	end
 
-	Self.throttleTimer = Self.throttleTimer + Elapsed
+	if ( not Self.throttle or Self.throttle > Throttle ) then
+		Self.throttle = 0
 
-	if ( Self.throttleTimer >= Throttle ) then
-		local NewFrame = (Self.frame + 1) % Self.maxFrames
-		Self.frame = NewFrame
-		Self.throttleTimer = 0
+		local CurrentFrame = Self.frame
+		local ZeroIndex = CurrentFrame - 1
 
-		local Column = NewFrame % Self.numColumns
-		local Row = Floor(NewFrame / Self.numColumns)
+		local Column = ZeroIndex % Self.numColumns
+		local Row = Floor(ZeroIndex / Self.numColumns)
 
 		local Left = Column * Self.columnWidth
 		local Right = Left + Self.columnWidth
@@ -50,6 +48,10 @@ function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapse
 		local Bottom = Top + Self.rowHeight
 
 		Self:SetTexCoord(Left, Right, Top, Bottom)
+
+		Self.frame = (CurrentFrame % NumFrames) + 1
+	else
+		Self.throttle = Self.throttle + Elapsed
 	end
 end
 
