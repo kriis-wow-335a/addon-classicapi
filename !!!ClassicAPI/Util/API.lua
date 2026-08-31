@@ -5,14 +5,12 @@ local Mod = mod
 local Type = type
 local Next = next
 local PCall = pcall
-local StrLen = strlen
 local Sub = string.sub
 local GetTime = GetTime
 local Floor = math.floor
 local GSub = string.gsub
 local SecureCall = securecall
 local GetMapInfo = GetMapInfo
-local Reverse = string.reverse
 local GetRealmName = GetRealmName
 local GetInstanceInfo = GetInstanceInfo
 
@@ -22,23 +20,25 @@ local LARGE_NUMBER_SEPERATOR = LARGE_NUMBER_SEPERATOR
 
 function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throttle)
 	-- UIParent.lua#2936
-	-- Optimized, but maintains some "quirks" from Blizzard.
+	-- Optimized, but maintains "quirks" from Blizzard.
 	Throttle = Throttle or 0.1
 
-	if ( not Self.frame or not Self.throttle ) then
+	if ( not Self.frame ) then
 		Self.frame = 1
 		Self.numColumns = Floor(Width / FrameW)
 		Self.columnWidth = FrameW / Width
 		Self.rowHeight = FrameH / Height
-		Self.numRows = nil
 	end
 
-	if ( not Self.throttle or Self.throttle > Throttle ) then
+	local Accumulated = Self.throttle
+
+	if ( not Accumulated or Accumulated > Throttle ) then
+		local FramesToAdvance = Accumulated and Floor(Accumulated / Throttle) or 0
+
+		Self.frame = ((Self.frame - 1 + FramesToAdvance) % NumFrames) + 1
 		Self.throttle = 0
 
-		local CurrentFrame = Self.frame
-		local ZeroIndex = CurrentFrame - 1
-
+		local ZeroIndex = Self.frame - 1
 		local Column = ZeroIndex % Self.numColumns
 		local Row = Floor(ZeroIndex / Self.numColumns)
 
@@ -48,10 +48,8 @@ function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapse
 		local Bottom = Top + Self.rowHeight
 
 		Self:SetTexCoord(Left, Right, Top, Bottom)
-
-		Self.frame = (CurrentFrame % NumFrames) + 1
 	else
-		Self.throttle = Self.throttle + Elapsed
+		Self.throttle = Accumulated + Elapsed
 	end
 end
 
