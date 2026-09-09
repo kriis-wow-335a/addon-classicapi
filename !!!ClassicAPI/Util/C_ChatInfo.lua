@@ -105,15 +105,23 @@ C_ChatInfo.UncensorChatLine
 _G.C_ChatInfo = C_ChatInfo
 
 --[[
-	CHATTHROTTLELIB OVERRIDE
+	CHATTHROTTLELIB PATCH
 ]]
 
-local CTL = _G.ChatThrottleLib
-local CTL_SendAddonMessage = CTL.SendAddonMessage
-CTL.version = 50 -- Force ClassicAPI CTL.
-CTL.SendAddonMessage = function(...)
-	local _, _, _, _, ChatType = ...
+local SendAddonMessagePatched = function(Self, Prio, Prefix, Text, ChatType, ...)
 	if ( ChatType == "PARTY" or ChatType == "RAID" or ChatType == "GUILD" or ChatType == "BATTLEGROUND" or ChatType == "WHISPER" ) then
-		return CTL_SendAddonMessage(...)
+		return Self.__CAPIPatch(Self, Prio, Prefix, Text, ChatType, ...)
 	end
 end
+
+local Frame = CreateFrame("Frame")
+Frame:RegisterEvent("ADDON_LOADED")
+Frame:SetScript("OnEvent", function()
+	local Ctl = _G.ChatThrottleLib
+	if ( not Ctl ) then return end
+
+	if ( Ctl.SendAddonMessage ~= SendAddonMessagePatched ) then
+		Ctl.__CAPIPatch = Ctl.SendAddonMessage
+		Ctl.SendAddonMessage = SendAddonMessagePatched
+	end
+end)

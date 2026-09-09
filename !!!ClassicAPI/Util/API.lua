@@ -21,7 +21,7 @@ local LARGE_NUMBER_SEPERATOR = LARGE_NUMBER_SEPERATOR
 function AnimateTexCoords(Self, Width, Height, FrameW, FrameH, NumFrames, Elapsed, Throttle)
 	-- UIParent.lua#2936
 	-- Optimized, but maintains "quirks" from Blizzard.
-	Throttle = Throttle or 0.1
+	Throttle = (not Throttle or Throttle < 0.1) and 0.1 or Throttle
 
 	if ( not Self.frame ) then
 		Self.frame = 1
