@@ -108,20 +108,20 @@ _G.C_ChatInfo = C_ChatInfo
 	CHATTHROTTLELIB PATCH
 ]]
 
-local SendAddonMessagePatched = function(Self, Prio, Prefix, Text, ChatType, ...)
+local SendAddonMessagePatch = function(Self, Prio, Prefix, Text, ChatType, ...)
 	if ( ChatType == "PARTY" or ChatType == "RAID" or ChatType == "GUILD" or ChatType == "BATTLEGROUND" or ChatType == "WHISPER" ) then
-		return Self.__CAPIPatch(Self, Prio, Prefix, Text, ChatType, ...)
+		return Self.SendAddonMessageOrig(Self, Prio, Prefix, Text, ChatType, ...)
 	end
 end
 
 local Frame = CreateFrame("Frame")
 Frame:RegisterEvent("ADDON_LOADED")
 Frame:SetScript("OnEvent", function()
-	local Ctl = _G.ChatThrottleLib
-	if ( not Ctl ) then return end
+	local CTL = _G.ChatThrottleLib
+	if ( not CTL ) then return end
 
-	if ( Ctl.SendAddonMessage ~= SendAddonMessagePatched ) then
-		Ctl.__CAPIPatch = Ctl.SendAddonMessage
-		Ctl.SendAddonMessage = SendAddonMessagePatched
+	if ( CTL.SendAddonMessage ~= SendAddonMessagePatch ) then
+		CTL.SendAddonMessageOrig = CTL.SendAddonMessage
+		CTL.SendAddonMessage = SendAddonMessagePatch
 	end
 end)
