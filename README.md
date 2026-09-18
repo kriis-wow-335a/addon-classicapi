@@ -18,7 +18,7 @@
 <kbd>none</kbd> 
 
 > [!note] ↳ Still looking for more information?
-> You may find additional details on the [**Wiki**](https://gitlab.com/Tsoukie/classicapi/-/wikis/home).
+> You may find additional details on the [**Wiki**](https://gitlab.com/tsoukie-3.3.5/classicapi/-/wikis/home).
 
 <br />
 
@@ -30,9 +30,9 @@
 
 Latest Release and Changes `[.zip, .tar.gz, ...]`:
 
-#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/Tsoukie/classicapi/-/releases" target="_blank">ClassicAPI</a>
+#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases" target="_blank">ClassicAPI</a>
 
-Required Client Version: 3.3.5a (Vanilla, TBC, WotLK) | <a href="https://gitlab.com/Tsoukie/classicapi/-/releases" target="_blank">⌕ All Releases</a>
+Required Client Version: 3.3.5a (Vanilla, TBC, WotLK) | <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases" target="_blank">⌕ All Releases</a>
 
 <details>
 <summary>Installation Instructions</summary>
@@ -57,7 +57,7 @@ Client Directory
 
 # Reporting Issues
 
-If you experience any problems, please report the issue [here](https://gitlab.com/Tsoukie/classicapi/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
+If you experience any problems, please report the issue [here](https://gitlab.com/tsoukie-3.3.5/classicapi/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
 
 <br />
 
