@@ -135,7 +135,7 @@ function C_Item.IsLocked(ItemLocation)
 	local EquipmentSlotIndex, Locked, _ = ItemLocation.equipmentSlotIndex
 
 	if ( EquipmentSlotIndex ) then
-		Locked = IsInventoryItemLocked(EquipmentSlotIndex) ~= nil
+		Locked = IsInventoryItemLocked(EquipmentSlotIndex)
 	else
 		_, _, Locked = GetContainerItemInfo(ItemLocation.bagID, ItemLocation.slotIndex)
 	end

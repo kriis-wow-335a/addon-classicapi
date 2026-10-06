@@ -6,7 +6,6 @@ if ( C_Timer ) then return end
 -- freeze the client. Splitting intervals into 30-minute chunks avoids the 2048s boundary
 -- without affecting standard non-looping timers.
 
-local _G = _G
 local Type = type
 local PCall = pcall
 local Ceil = math.ceil
