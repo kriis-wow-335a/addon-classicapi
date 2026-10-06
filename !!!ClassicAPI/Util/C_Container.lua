@@ -1,6 +1,7 @@
 local _, Private = ...
 
 local _G = _G
+local GetItemInfo = GetItemInfo
 local ITEM_SOULBOUND = ITEM_SOULBOUND
 local GetContainerItemInfo = GetContainerItemInfo
 
@@ -9,12 +10,13 @@ local C_Container = C_Container or {}
 local Tooltip = Private.Tooltip
 
 function C_Container.GetContainerItemInfo(ContainerIndex, SlotIndex)
-	local Icon, Stack, Locked, Quality, Readable, _, Link = GetContainerItemInfo(ContainerIndex, SlotIndex)
+	local Icon, Stack, Locked, Quality, Readable, Lootable, Link = GetContainerItemInfo(ContainerIndex, SlotIndex)
 	if ( not Icon ) then return end
 
 	Tooltip:ClearLines()
 	Tooltip:SetBagItem(ContainerIndex, SlotIndex)
 	local Line = _G["CAPI_ScanTooltipTextLeft2"]
+	local _, _, _, _, _, _, _, _, _, _, Value = GetItemInfo(Link)
 
 	return {
 		iconFileID = Icon,
@@ -22,10 +24,10 @@ function C_Container.GetContainerItemInfo(ContainerIndex, SlotIndex)
 		isLocked = Locked,
 		quality = Quality,
 		isReadable = Readable,
-		hasLoot = false,
+		hasLoot = Lootable,
 		hyperlink = Link,
 		isFiltered = false,
-		hasNoValue = false,
+		hasNoValue = Value == 0,
 		itemID = C_Container.GetContainerItemID(ContainerIndex, SlotIndex),
 		isBound = Line and Line:GetText() == ITEM_SOULBOUND
 	}
