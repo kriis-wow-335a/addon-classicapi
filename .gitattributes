@@ -1,0 +1,8 @@
+.gitlab             export-ignore
+.gitattributes      export-ignore
+
+LICENSE             export-ignore
+README.md           export-ignore
+AGENTS.md           export-ignore
+COPYRIGHT.md        export-ignore
+CONTRIBUTING.md     export-ignore

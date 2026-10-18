@@ -1,0 +1,169 @@
+stages:
+  - release
+
+# -------------------------------------------------------------------
+# UPDATE .TOC, PUSH TO REPO, RETAG & RELEASE WITH BRANCH RULES
+# -------------------------------------------------------------------
+
+create_release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  before_script:
+    - apk add --no-cache bash git curl jq
+  script:
+    - |
+      bash << 'EOF'
+      RAW_VERSION="${CI_COMMIT_TAG#v}"
+      TAG_NAME="$CI_COMMIT_TAG"
+      ADDON_NAME="ClassicAPI"
+      TOC_FILE="!!!${ADDON_NAME}/!!!${ADDON_NAME}.toc"
+      BOT_NAME="Clockwork Gnome"
+      BOT_EMAIL="noreply@gitlab.com"
+
+      # 1. Detect if this is a beta/pre-release tag
+      IS_BETA=false
+      if [[ "$TAG_NAME" =~ (beta|pre|rc|alpha) ]]; then
+        IS_BETA=true
+      fi
+
+      # 2. Fetch tags & all remote branches quietly
+      git fetch --tags --force --quiet
+      git fetch --all --quiet 2>/dev/null || true
+
+      # 3. Enforce branch restriction for beta tags and determine target branch
+      if [[ "$IS_BETA" == "true" ]]; then
+        # Check if the tag commit exists on origin/beta or origin/dev
+        BRANCH_CHECK=$(git branch -r --contains "$TAG_NAME" | grep -E "origin/(beta|dev)" || true)
+        if [[ -z "$BRANCH_CHECK" ]]; then
+          echo "Error: Beta/Pre-release tags can only be created from the beta or dev branch."
+          exit 1
+        fi
+
+        # Target the exact branch the beta tag was created on
+        TARGET_BRANCH=$(git branch -r --contains "$TAG_NAME" | sed 's/^[ *]*//' | grep -E '^origin/(beta|dev)$' | sed 's|origin/||' | head -n 1)
+        if [[ -z "$TARGET_BRANCH" ]]; then
+          TARGET_BRANCH="beta"
+        fi
+        echo "Beta tag detected. Target branch locked to: $TARGET_BRANCH"
+      else
+        TARGET_BRANCH="${CI_DEFAULT_BRANCH}"
+        echo "Stable tag detected. Target branch: $TARGET_BRANCH"
+      fi
+
+      # 4. Build Changelog with GitLab Alert Banner, Commits header, and Conditional New Contributors
+      PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match "[0-9]*" --match "v[0-9]*" --exclude "$TAG_NAME" "HEAD^" 2>/dev/null || true)
+
+      if [[ -n "$PREVIOUS_TAG" ]]; then
+        COMMIT_RANGE="${PREVIOUS_TAG}..HEAD"
+      else
+        COMMIT_RANGE="HEAD"
+      fi
+
+      {
+        # GitLab multi-line quote alert for pre-releases
+        if [[ "$IS_BETA" == "true" ]]; then
+          echo "> [!WARNING] WARNING: PRE-RELEASE"
+          echo "> This is an experimental pre-release build. It is intended for public testing purposes and feedback. It may contain bugs or incomplete features."
+          echo ""
+        fi
+
+        # Introductory summary placeholder
+        echo "This release includes various improvements, bug fixes, and stability updates."
+        echo ""
+        echo "### Commits"
+        echo ""
+
+        # Main Commit List
+        git log --no-merges --format="- %s ∙ [%an](https://gitlab.com/%an) (%h)" "$COMMIT_RANGE" | grep -v "${BOT_NAME}"
+
+        # Detect New Contributors ONLY if it's a stable release AND a previous tag exists
+        if [[ "$IS_BETA" == "false" && -n "$PREVIOUS_TAG" ]]; then
+          NEW_CONTRIBUTORS=""
+          CURRENT_AUTHORS=$(git log --no-merges --format="%an" "$COMMIT_RANGE" | grep -v "${BOT_NAME}" | sort -u)
+
+          for author in $CURRENT_AUTHORS; do
+            PRIOR_COMMITS=$(git log --no-merges --format="%an" "${PREVIOUS_TAG}" | grep -F "$author" || true)
+            if [[ -z "$PRIOR_COMMITS" ]]; then
+              NEW_CONTRIBUTORS="${NEW_CONTRIBUTORS}- [@${author}](https://gitlab.com/${author})\n"
+            fi
+          done
+
+          # Append New Contributors section if any found
+          if [[ -n "$NEW_CONTRIBUTORS" ]]; then
+            echo ""
+            echo "### New Contributors"
+            echo ""
+            echo -e "$NEW_CONTRIBUTORS"
+          fi
+        fi
+
+        echo ""
+        echo "---"
+
+        # Footer link
+        if [[ -n "$PREVIOUS_TAG" ]]; then
+          echo "[Full Changelog](${CI_PROJECT_URL}/-/compare/${PREVIOUS_TAG}...${TAG_NAME})"
+        else
+          echo "[Full Changelog](${CI_PROJECT_URL}/-/commits/${TAG_NAME})"
+        fi
+      } > release-notes.md
+
+      # 5. Update ## Version: inside the .toc file
+      if [[ -f "$TOC_FILE" ]]; then
+        echo "Updating $TOC_FILE version header to $RAW_VERSION..."
+        sed -i -E 's/^(## Version:).*/\1 '"$RAW_VERSION"'/' "$TOC_FILE"
+      else
+        echo "Error: $TOC_FILE not found."
+        exit 1
+      fi
+
+      # 6. Commit update to target branch and force-repoint the tag
+      if [ -n "$GIT_RELEASE_TOKEN" ]; then
+        echo "Pushing updated $TOC_FILE back to repository ($TARGET_BRANCH) and moving tag $TAG_NAME..."
+
+        git config user.name "$BOT_NAME"
+        git config user.email "$BOT_EMAIL"
+
+        PUSH_REPO_URL="https://oauth2:${GIT_RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+
+        git add "$TOC_FILE"
+
+        if ! git diff-index --quiet HEAD -- "$TOC_FILE"; then
+          git commit -m "Release version $RAW_VERSION [ci skip]"
+          git push "$PUSH_REPO_URL" "HEAD:refs/heads/${TARGET_BRANCH}"
+
+          git tag -f "$TAG_NAME"
+          git push "$PUSH_REPO_URL" "refs/tags/${TAG_NAME}:refs/tags/${TAG_NAME}" --force
+        else
+          echo "No changes detected in $TOC_FILE (already up-to-date)."
+        fi
+      else
+        echo "Warning: GIT_RELEASE_TOKEN not found. Skipping push and retag operations."
+      fi
+
+      # 7. Define native source code archive asset link
+      ARCHIVE_NAME="${CI_PROJECT_NAME}-${TAG_NAME}.zip"
+      ARCHIVE_URL="${CI_PROJECT_URL}/-/archive/${TAG_NAME}/${ARCHIVE_NAME}"
+
+      echo "Linking native source archive: $ARCHIVE_URL"
+
+      # 8. Format release title dynamically with pre-release prefix if applicable
+      RELEASE_TITLE="${CI_PROJECT_TITLE} $RAW_VERSION"
+      if [[ "$IS_BETA" == "true" ]]; then
+        RELEASE_TITLE="${CI_PROJECT_TITLE} $RAW_VERSION (Pre-release)"
+      fi
+
+      # 9. Create release via release-cli
+      ASSET_LINK=$(jq -c -n \
+        --arg name "$ARCHIVE_NAME" \
+        --arg url "$ARCHIVE_URL" \
+        '{name: $name, url: $url, link_type: "package"}')
+
+      release-cli create \
+        --name "$RELEASE_TITLE" \
+        --tag-name "$TAG_NAME" \
+        --description "release-notes.md" \
+        --assets-link "$ASSET_LINK"
+      EOF
