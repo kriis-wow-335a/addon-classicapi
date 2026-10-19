@@ -54,7 +54,7 @@ local HookSecureFunc = hooksecurefunc
 
 local UIObject
 local EventHandler = Private.EventHandler
-local UIObjectLine, UIObjectLineUpdate, UIObjectLineDraw, UIObjectLineJoinPoint, UIObjectLineSplitPoint, UIObjectLineClamp, UIObjectLineAnchorOffset, UIObjectLineSizeChanged, UIObjectVerticalOrder, UIObjectHorizontalOrder
+local UIObjectLine, UIObjectLineUpdate, UIObjectLineDraw, UIObjectLineClamp, UIObjectLineAnchorOffset, UIObjectLineSizeChanged, UIObjectVerticalOrder, UIObjectHorizontalOrder
 
 UIObject = {
 	FrameScriptObject = {
@@ -587,20 +587,6 @@ UIObject = {
 				UIObjectHorizontalOrder = {LEFT = 0, [""] = 1, RIGHT = 2}
 				UIObjectVerticalOrder = {TOP = 0, [""] = 1, BOTTOM = 2}
 
-				function UIObjectLineSplitPoint(Point)
-					local V = Point:match("^TOP") or Point:match("^BOTTOM") or ""
-					local H = Point:match("LEFT$") or Point:match("RIGHT$") or ""
-					return V, H
-				end
-
-				function UIObjectLineJoinPoint(V, H)
-					local Point = V .. H
-					if ( Point == "" ) then
-						return "CENTER"
-					end
-					return Point
-				end
-
 				function UIObjectLineClamp(Value)
 					if ( Value > 10000 ) then
 						return 10000
@@ -699,8 +685,10 @@ UIObject = {
 					Self:ClearAllPoints()
 
 					if ( StartTarget == EndTarget ) then
-						local StartV, StartH = UIObjectLineSplitPoint(Start)
-						local EndV, EndH = UIObjectLineSplitPoint(End)
+						local StartV = Start:match("^TOP") or Start:match("^BOTTOM") or ""
+						local StartH = Start:match("LEFT$") or Start:match("RIGHT$") or ""
+						local EndV = End:match("^TOP") or End:match("^BOTTOM") or ""
+						local EndH = End:match("LEFT$") or End:match("RIGHT$") or ""
 
 						if ( StartV == EndV and Self._StartY == Self._EndY ) then
 							UIObjectLineDraw(Self)
@@ -711,8 +699,11 @@ UIObject = {
 								LeftObj, RightObj, LeftH, RightH = Self._EndX, Self._StartX, EndH, StartH
 							end
 
-							Self:SetPoint("TOPLEFT", StartTarget, UIObjectLineJoinPoint(StartV, LeftH), LeftObj, Self._StartY + Thickness / 2)
-							Self:SetPoint("BOTTOMRIGHT", StartTarget, UIObjectLineJoinPoint(StartV, RightH), RightObj, Self._StartY - Thickness / 2)
+							local StartAnchor = StartV .. LeftH
+							local EndAnchor = StartV .. RightH
+
+							Self:SetPoint("TOPLEFT", StartTarget, ((StartAnchor ~= "") and StartAnchor or "CENTER"), LeftObj, Self._StartY + Thickness / 2)
+							Self:SetPoint("BOTTOMRIGHT", StartTarget, ((EndAnchor ~= "") and EndAnchor or "CENTER"), RightObj, Self._StartY - Thickness / 2)
 							return
 						elseif ( StartH == EndH and Self._StartX == Self._EndX ) then
 							UIObjectLineDraw(Self)
@@ -723,8 +714,11 @@ UIObject = {
 								TopObj, BottomObj, TopV, BottomV = Self._EndY, Self._StartY, EndV, StartV
 							end
 
-							Self:SetPoint("TOPLEFT", StartTarget, UIObjectLineJoinPoint(TopV, StartH), Self._StartX - Thickness / 2, TopObj)
-							Self:SetPoint("BOTTOMRIGHT", StartTarget, UIObjectLineJoinPoint(BottomV, StartH), Self._StartX + Thickness / 2, BottomObj)
+							local TopAnchor = TopV .. StartH
+							local BottomAnchor = BottomV .. StartH
+
+							Self:SetPoint("TOPLEFT", StartTarget, ((TopAnchor ~= "") and TopAnchor or "CENTER"), Self._StartX - Thickness / 2, TopObj)
+							Self:SetPoint("BOTTOMRIGHT", StartTarget, ((BottomAnchor ~= "") and BottomAnchor or "CENTER"), Self._StartX + Thickness / 2, BottomObj)
 							return
 						elseif ( Start == End ) then
 							UIObjectLineDraw(Self, true, StartTarget, Start, Self._StartX, Self._StartY, Self._EndX, Self._EndY, Thickness)
