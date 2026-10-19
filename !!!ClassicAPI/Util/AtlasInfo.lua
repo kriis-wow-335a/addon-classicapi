@@ -1,5 +1,3 @@
-local _, Private = ...
-
 --[[
 	Usage:
 		AtlasInfo = {
@@ -28,6 +26,8 @@ local _, Private = ...
 
 		Manual Calc: X/WIDTH || Y/HEIGHT
 ]]
+
+local _, Private = ...
 
 local AtlasInfo = {
 	["FrameGeneral/UIFrameDiamondMetal"] = {

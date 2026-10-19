@@ -1,10 +1,10 @@
-if ( C_Timer ) then return end
-
 -- Looping animation groups accumulate elapsed time toward their duration, resetting on loop.
 -- Near 2048s, float32 precision drops enough that tiny deltas (<~0.000122s) can get lost.
 -- That precision loss is rare, but if it happens, the animation can stall and potentially
 -- freeze the client. Splitting intervals into 30-minute chunks avoids the 2048s boundary
 -- without affecting standard non-looping timers.
+
+if ( C_Timer ) then return end
 
 local Type = type
 local PCall = pcall

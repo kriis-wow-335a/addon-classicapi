@@ -1,14 +1,3 @@
-local C_Texture = C_Texture or {}
-
-local _G = _G
-local Type = type
-local Error = error
-local Pairs = pairs
-local Print = print
-local Gsub = string.gsub
-local Match = string.match
-local Format = string.format
-
 --[[
 	API C_Texture.RegisterAtlasTable
 	--------------------
@@ -63,6 +52,17 @@ local Format = string.format
 
 		4: Enjoy usage of all atlas methods, such as SetAtlas, GetAtlas and more.
 ]]
+
+local C_Texture = C_Texture or {}
+
+local _G = _G
+local Type = type
+local Error = error
+local Pairs = pairs
+local Print = print
+local Gsub = string.gsub
+local Match = string.match
+local Format = string.format
 
 C_Texture.AtlasData = C_Texture.AtlasData or {}
 
