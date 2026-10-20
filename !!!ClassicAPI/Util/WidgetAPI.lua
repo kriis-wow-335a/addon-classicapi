@@ -52,9 +52,8 @@ local CreateFrame = CreateFrame
 local GetMetaTable = getmetatable
 local HookSecureFunc = hooksecurefunc
 
-local UIObject
 local EventHandler = Private.EventHandler
-local UIObjectLine, UIObjectLineUpdate, UIObjectLineDraw, UIObjectLineClamp, UIObjectLineAnchorOffset, UIObjectLineSizeChanged, UIObjectVerticalOrder, UIObjectHorizontalOrder
+local UIObject, UIObjectLine
 
 UIObject = {
 	FrameScriptObject = {
@@ -584,10 +583,12 @@ UIObject = {
 
 			-- Line specific data is organized here and lazy-loaded to keep the file clean.
 			if ( not UIObjectLine ) then
-				UIObjectHorizontalOrder = {LEFT = 0, [""] = 1, RIGHT = 2}
-				UIObjectVerticalOrder = {TOP = 0, [""] = 1, BOTTOM = 2}
+				local UIObjectLineUpdate
 
-				function UIObjectLineClamp(Value)
+				local UIObjectHorizontalOrder = {LEFT = 0, [""] = 1, RIGHT = 2}
+				local UIObjectVerticalOrder = {TOP = 0, [""] = 1, BOTTOM = 2}
+
+				local function UIObjectLineClamp(Value)
 					if ( Value > 10000 ) then
 						return 10000
 					elseif ( Value < -10000 ) then
@@ -596,13 +597,13 @@ UIObject = {
 					return Value
 				end
 
-				function UIObjectLineSizeChanged(Frame)
+				local function UIObjectLineSizeChanged(Frame)
 					for LineObject in Pairs(Frame._Lines) do
 						UIObjectLineUpdate(LineObject)
 					end
 				end
 
-				function UIObjectLineAnchorOffset(Anchor, OffsetX, OffsetY, Target)
+				local function UIObjectLineAnchorOffset(Anchor, OffsetX, OffsetY, Target)
 					local PointX, PointY = 0, 0
 					local Width, Height = Target:GetWidth() or 0, Target:GetHeight() or 0
 					if ( Anchor:find("LEFT") ) then
@@ -618,7 +619,7 @@ UIObject = {
 					return PointX + OffsetX, PointY + OffsetY
 				end
 
-				function UIObjectLineDraw(Line, IsDiagonal, Target, RefPoint, StartX, StartY, EndX, EndY, Thickness)
+				local function UIObjectLineDraw(Line, IsDiagonal, Target, RefPoint, StartX, StartY, EndX, EndY, Thickness)
 					if ( IsDiagonal ) then
 						local LineFactor2 = 128 / 126 / 2
 						local LineThicknessFactor = 16
