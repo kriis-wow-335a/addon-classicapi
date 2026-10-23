@@ -176,7 +176,7 @@ local function Initialize()
 
 				if ( InterceptEntry and InterceptRegistry[InterceptEntry] == Name ) then
 					if ( LastEnabledAddon and InterceptEntry[1] ) then
-						Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
+						Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
 					end
 
 					InterceptRegistry[InterceptEntry] = nil
