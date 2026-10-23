@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: !!!ClassicAPI
 ## Notes: Emulate aspects of the Classic API.
-## Version: 1.31
+## Version: 1.32
 ## Author: Tsoukie
 
 Util\ErrorUtil.lua
