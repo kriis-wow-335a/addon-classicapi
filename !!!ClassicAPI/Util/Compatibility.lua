@@ -1,9 +1,8 @@
-local AddonName = ...
-
 local _G = _G
 local Type = type
 local Select = select
 local Number = tonumber
+local Sort = table.sort
 local Find = string.find
 local Match = string.match
 local GetAddOnInfo = GetAddOnInfo
@@ -167,45 +166,57 @@ local function Initialize()
 	local LastEnabledAddon = nil
 	if ( GlobalRegistry ) then DepsRegistry = {} end
 
+	local AddonList = {}
+	local AddonListCount = 1
+
 	for i = 1, GetNumAddOns() do
 		local Name, _, _, Enabled = GetAddOnInfo(i)
-
 		if ( Enabled and not IsAddOnLoadOnDemand(i) ) then
-			if ( InterceptRegistry ) then
-				local InterceptEntry = InterceptRegistry[Name]
-
-				if ( InterceptEntry and InterceptRegistry[InterceptEntry] == Name ) then
-					if ( LastEnabledAddon and InterceptEntry[1] ) then
-						Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
-					end
-
-					InterceptRegistry[InterceptEntry] = nil
-					InterceptRegistry[Name] = nil
-				end
-			end
-
-			if ( GlobalRegistry ) then
-				for j = 1, Select("#", GetAddOnDependencies(i)) do
-					local DepName = Select(j, GetAddOnDependencies(i))
-
-					if ( DepName and GlobalRegistry[DepName] and DepName ~= Name ) then
-						local GlobalEntry = GlobalRegistry[DepName]
-						if ( GlobalEntry ) then
-							GlobalEntry.__Deps = GlobalEntry.__Deps + 1
-							DepsRegistry[Name] = DepName
-						end
-
-						break
-					end
-				end
-			end
-
-			LastEnabledAddon = Name
+			AddonList[AddonListCount] = Name
+			AddonListCount = AddonListCount + 1
 		end
+	end
+
+	-- Follow ADDON_LOADED order.
+	Sort(AddonList, function(a, b) return a < b end)
+
+	for i = 1, (AddonListCount-1) do
+		local Name = AddonList[i]
+
+		if ( InterceptRegistry ) then
+			local InterceptEntry = InterceptRegistry[Name]
+
+			if ( InterceptEntry and InterceptRegistry[InterceptEntry] == Name ) then
+				if ( LastEnabledAddon and InterceptEntry[1] ) then
+					Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
+				end
+
+				InterceptRegistry[InterceptEntry] = nil
+				InterceptRegistry[Name] = nil
+			end
+		end
+
+		if ( GlobalRegistry ) then
+			for j = 1, Select("#", GetAddOnDependencies(Name)) do
+				local DepName = Select(j, GetAddOnDependencies(Name))
+
+				if ( DepName and GlobalRegistry[DepName] and DepName ~= Name ) then
+					local GlobalEntry = GlobalRegistry[DepName]
+					if ( GlobalEntry ) then
+						GlobalEntry.__Deps = GlobalEntry.__Deps + 1
+						DepsRegistry[Name] = DepName
+					end
+
+					break
+				end
+			end
+		end
+
+		LastEnabledAddon = Name
 	end
 end
 
-Register("Details", MODE_RESTORE_GLOBALS, nil, "IsInGroup", "IsInRaid", "GetNumGroupMembers")
+Register("Details", MODE_RESTORE_GLOBALS, "!", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
 Register("WeakAuras", MODE_RESTORE_GLOBALS, "<5.21.3", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
 Register("aux-addon", MODE_RESTORE_GLOBALS, nil, "C_Container", "SOUNDKIT")
 
