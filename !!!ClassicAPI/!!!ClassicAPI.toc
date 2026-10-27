@@ -32,8 +32,8 @@ Util\C_PvP.lua
 Util\C_Texture.lua
 Util\C_GossipInfo.lua
 Util\C_ChatInfo.lua
-Util\C_SpellBook.lua
 Util\C_Spell.lua
+Util\C_SpellBook.lua
 Util\C_Item.lua
 Util\C_UI.lua
 Util\C_NewItems.lua
