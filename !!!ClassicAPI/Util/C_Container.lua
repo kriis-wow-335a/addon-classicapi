@@ -4,6 +4,7 @@ local _G = _G
 local GetItemInfo = GetItemInfo
 local ITEM_SOULBOUND = ITEM_SOULBOUND
 local GetContainerItemInfo = GetContainerItemInfo
+local GetContainerItemQuestInfo = GetContainerItemQuestInfo
 
 local C_Container = C_Container or {}
 
@@ -51,6 +52,15 @@ function C_Container.PlayerHasHearthstone()
 	end
 end
 
+function C_Container.GetContainerItemQuestInfo(ContainerIndex, SlotIndex)
+	local IsQuestItem, QuestId, IsActive = GetContainerItemQuestInfo(ContainerIndex, SlotIndex)
+	return {
+		isQuestItem = IsQuestItem,
+		questID     = QuestId,
+		isActive    = IsActive,
+	}
+end
+
 C_Container.GetBagName = GetBagName
 C_Container.GetItemCooldown = GetItemCooldown
 C_Container.UseContainerItem = UseContainerItem
@@ -60,6 +70,7 @@ C_Container.PickupContainerItem = PickupContainerItem
 C_Container.GetContainerItemLink = GetContainerItemLink
 C_Container.GetContainerNumSlots = GetContainerNumSlots
 C_Container.SetBagPortraitTexture = SetBagPortraitTexture
+C_Container.GetContainerItemCooldown = GetContainerItemCooldown
 C_Container.GetContainerNumFreeSlots = GetContainerNumFreeSlots
 C_Container.ContainerIDToInventoryID = ContainerIDToInventoryID
 C_Container.GetContainerItemDurability = GetContainerItemDurability
@@ -83,9 +94,7 @@ C_Container.SetSortBagsRightToLeft
 C_Container.GetBankAutosortDisabled
 C_Container.ShowContainerSellCursor
 C_Container.SetBankAutosortDisabled
-C_Container.GetContainerItemCooldown
 C_Container.SetInsertItemsLeftToRight
-C_Container.GetContainerItemQuestInfo
 C_Container.GetInsertItemsLeftToRight
 C_Container.ContainerRefundItemPurchase
 C_Container.GetBackpackAutosortDisabled
