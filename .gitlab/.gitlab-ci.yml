@@ -17,8 +17,8 @@ create_release:
       bash << 'EOF'
       RAW_VERSION="${CI_COMMIT_TAG#v}"
       TAG_NAME="$CI_COMMIT_TAG"
-      ADDON_NAME="ClassicAPI"
-      TOC_FILE="!!!${ADDON_NAME}/!!!${ADDON_NAME}.toc"
+      ADDON_NAME="!!!ClassicAPI"
+      TOC_FILE="${ADDON_NAME}/${ADDON_NAME}.toc"
       BOT_NAME="Clockwork Gnome"
       BOT_EMAIL="noreply@gitlab.com"
 
@@ -52,13 +52,15 @@ create_release:
         echo "Stable tag detected. Target branch: $TARGET_BRANCH"
       fi
 
-      # 4. Build Changelog with GitLab Alert Banner, Commits header, and Conditional New Contributors
+      # 4. Build Changelog with GitLab Alert Banner and Collapsible Layout
       PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match "[0-9]*" --match "v[0-9]*" --exclude "$TAG_NAME" "HEAD^" 2>/dev/null || true)
 
       if [[ -n "$PREVIOUS_TAG" ]]; then
         COMMIT_RANGE="${PREVIOUS_TAG}..HEAD"
+        CHANGELOG_URL="${CI_PROJECT_URL}/-/compare/${PREVIOUS_TAG}...${TAG_NAME}"
       else
         COMMIT_RANGE="HEAD"
+        CHANGELOG_URL="${CI_PROJECT_URL}/-/commits/${TAG_NAME}"
       fi
 
       {
@@ -69,10 +71,15 @@ create_release:
           echo ""
         fi
 
-        # Introductory summary placeholder
+        # Introductory summary
         echo "This release includes various improvements, bug fixes, and stability updates."
         echo ""
-        echo "### Commits"
+        echo "---"
+        echo ""
+
+        # Collapsible Details Section Start
+        echo "<details open>"
+        echo "<summary>Commits &bull; [Full Changelog]($CHANGELOG_URL)</summary>"
         echo ""
 
         # Main Commit List
@@ -93,21 +100,15 @@ create_release:
           # Append New Contributors section if any found
           if [[ -n "$NEW_CONTRIBUTORS" ]]; then
             echo ""
-            echo "### New Contributors"
+            echo "**New Contributors**"
             echo ""
             echo -e "$NEW_CONTRIBUTORS"
           fi
         fi
 
         echo ""
-        echo "---"
+        echo "</details>"
 
-        # Footer link
-        if [[ -n "$PREVIOUS_TAG" ]]; then
-          echo "[Full Changelog](${CI_PROJECT_URL}/-/compare/${PREVIOUS_TAG}...${TAG_NAME})"
-        else
-          echo "[Full Changelog](${CI_PROJECT_URL}/-/commits/${TAG_NAME})"
-        fi
       } > release-notes.md
 
       # 5. Update ## Version: inside the .toc file
