@@ -1013,6 +1013,8 @@ UIObject = {
 	},
 
 	GameTooltip = {
+		SetSpellBookItem = GameTooltip.SetSpell,
+
 		SetItemByID = function(Self, ItemID)
 			if ( not ItemID ) then
 				Error(Format('Usage: %s:SetItemByID(itemID)', Self:GetName() or '<unnamed>'), 2)
