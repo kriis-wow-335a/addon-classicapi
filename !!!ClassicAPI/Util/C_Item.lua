@@ -106,25 +106,26 @@ function C_Item.GetItemGemID(ItemInfo, Index)
 end
 
 C_Item.GetItemGem = GetItemGem
-C_Item.GetItemIconByID = GetItemIcon
 C_Item.GetItemCount = GetItemCount
 C_Item.GetItemStats = GetItemStats
-C_Item.GetItemCooldown = GetItemCooldown
 C_Item.GetItemSpell = GetItemSpell
+C_Item.IsUsableItem = IsUsableItem
+C_Item.ItemHasRange = ItemHasRange
+C_Item.GetItemIconByID = GetItemIcon
 C_Item.GetItemFamily = GetItemFamily
-C_Item.GetItemStatDelta = GetItemStatDelta
-C_Item.GetItemUniqueness = GetItemUniqueness
-C_Item.IsConsumableItem = IsConsumableItem
 C_Item.IsCurrentItem = IsCurrentItem
-C_Item.IsDressableItem = IsDressableItem
-C_Item.IsEquippableItem = IsEquippableItem
-C_Item.IsEquippedItem = IsEquippedItem
-C_Item.IsEquippedItemType = IsEquippedItemType
 C_Item.IsHarmfulItem = IsHarmfulItem
 C_Item.IsHelpfulItem = IsHelpfulItem
 C_Item.IsItemInRange = IsItemInRange
-C_Item.IsUsableItem = IsUsableItem
-C_Item.ItemHasRange = ItemHasRange
+C_Item.IsEquippedItem = IsEquippedItem
+C_Item.GetItemCooldown = GetItemCooldown
+C_Item.IsDressableItem = IsDressableItem
+C_Item.IsEquippableItem = IsEquippableItem
+C_Item.GetItemStatDelta = GetItemStatDelta
+C_Item.IsConsumableItem = IsConsumableItem
+C_Item.GetItemUniqueness = GetItemUniqueness
+C_Item.IsEquippedItemType = IsEquippedItemType
+C_Item.GetItemQualityColor = GetItemQualityColor
 
 -- ITEMLOCATIONMIXIN RELIANT
 function C_Item.GetItemName(ItemLocation)
