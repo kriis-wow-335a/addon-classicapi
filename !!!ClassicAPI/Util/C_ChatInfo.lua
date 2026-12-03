@@ -114,9 +114,7 @@ local SendAddonMessagePatch = function(Self, Prio, Prefix, Text, ChatType, ...)
 	end
 end
 
-local Frame = CreateFrame("Frame")
-Frame:RegisterEvent("ADDON_LOADED")
-Frame:SetScript("OnEvent", function()
+Private.Frame:RegisterEventCallback("ADDON_LOADED", function()
 	local CTL = _G.ChatThrottleLib
 	if ( not CTL ) then return end
 

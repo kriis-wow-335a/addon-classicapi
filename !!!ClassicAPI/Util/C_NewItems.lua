@@ -1,5 +1,7 @@
 if ( C_NewItems ) then return end
 
+local _, Private = ...
+
 local GetContainerNumSlots = GetContainerNumSlots
 local GetContainerItemInfo = GetContainerItemInfo
 local GetContainerItemID = GetContainerItemID
@@ -7,7 +9,7 @@ local CursorHasItem = CursorHasItem
 local GetTime = GetTime
 local Type = type
 
-local C_NewItems = CreateFrame("Frame")
+local C_NewItems = {}
 
 local INVENTORY, STACK_UI
 local MIN, MAX = 0, 4
@@ -74,7 +76,7 @@ function Query(Event, ContainerIndex)
 							Slot[TIMESTAMP] = nil
 						end
 
-						if ( Event == "CONSTRUCT" or Buffer or (StackCurrent or -1) < (Stack or 0) ) then
+						if ( Event == "INITIALIZE" or Buffer or (StackCurrent or -1) < (Stack or 0) ) then
 							if ( not (Buffer and Stack == 9998 and not StackCurrent) ) then
 								Slot[STACK] = StackCurrent
 								Slot[ITEM_ID] = nil
@@ -133,30 +135,31 @@ hooksecurefunc("PickupContainerItem", function(ContainerIndex, SlotIndex)
 	end
 end)
 
-local function Processor(Self, Event, ...)
-	if ( Self == "CONSTRUCT" ) then
-		STACK_UI = StackSplitFrame -- Avoid hook to SplitContainerItem?
-		INVENTORY = {}
+local function BAG_UPDATE(ContainerIndex)
+	Query("BAG_UPDATE", ContainerIndex)
+end
 
-		for i=MIN,MAX do
-			Query(Self, i)
-		end
+local function BAG_CLOSED(ContainerIndex)
+	Bag("BAG_CLOSED", ContainerIndex)
+end
 
-		local BAG_UPDATE = {GetFramesRegisteredForEvent("BAG_UPDATE")}
+local function Initialize()
+	STACK_UI = StackSplitFrame -- Avoid hook to SplitContainerItem?
+	INVENTORY = {}
 
-		C_NewItems:RegisterEvent("BAG_UPDATE")
-		C_NewItems:RegisterEvent("BAG_CLOSED")
-		C_NewItems:SetScript("OnEvent", Processor)
+	for i=MIN,MAX do
+		Query("INITIALIZE", i)
+	end
 
-		for i=1,#BAG_UPDATE do
-			local Frame = BAG_UPDATE[i]
-			Frame:UnregisterEvent("BAG_UPDATE")
-			Frame:RegisterEvent("BAG_UPDATE")
-		end
-	elseif ( Event == "BAG_CLOSED" ) then
-		Bag(Event, ...)
-	else
-		Query(Event, ...)
+	local BAG_UPDATE = {GetFramesRegisteredForEvent("BAG_UPDATE")}
+
+	Private.Frame:RegisterEventCallback("BAG_UPDATE", BAG_UPDATE)
+	Private.Frame:RegisterEventCallback("BAG_CLOSED", BAG_CLOSED)
+
+	for i=1,#BAG_UPDATE do
+		local Frame = BAG_UPDATE[i]
+		Frame:UnregisterEvent("BAG_UPDATE")
+		Frame:RegisterEvent("BAG_UPDATE")
 	end
 end
 
@@ -167,7 +170,7 @@ end
 ]]
 
 function C_NewItems.ClearAll()
-	if ( not INVENTORY ) then return Processor("CONSTRUCT") end
+	if ( not INVENTORY ) then return Initialize() end
 
 	for i=MIN,MAX do
 		Query(nil, i)
@@ -175,14 +178,14 @@ function C_NewItems.ClearAll()
 end
 
 function C_NewItems.IsNewItem(ContainerIndex, SlotIndex)
-	if ( not INVENTORY ) then return Processor("CONSTRUCT") end
+	if ( not INVENTORY ) then return Initialize() end
 
 	local Slot = GetSlotInfo(ContainerIndex, SlotIndex)
 	return (Slot and Slot[ITEM_ID]) and true
 end
 
 function C_NewItems.RemoveNewItem(ContainerIndex, SlotIndex)
-	if ( not INVENTORY ) then return Processor("CONSTRUCT") end
+	if ( not INVENTORY ) then return Initialize() end
 
 	local Slot = GetSlotInfo(ContainerIndex, SlotIndex)
 	if ( Slot ) then

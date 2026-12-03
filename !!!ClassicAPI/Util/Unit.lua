@@ -34,6 +34,17 @@ function C_UnitInRange(Unit)
 	), true
 end
 
+if ( UNIT_RANGE_ITEM ) then
+	local function C_UnitInRange_ItemCache()
+		-- Force client to cache Vial of the Sunwell
+		C_Item.RequestLoadItemDataByID(UNIT_RANGE_ITEM)
+
+		Private.Frame:UnregisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
+	end
+
+	Private.Frame:RegisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
+end
+
 function UnitDistanceSquared(Unit)
 	if ( UnitIsConnected(Unit) ) then
 		local Px, Py = GetPlayerMapPosition("player")
