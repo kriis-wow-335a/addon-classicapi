@@ -21,6 +21,15 @@ local EventHandler_Define = EventHandler.Define
 local GTCOMM
 local UNIT_RANGE_ITEM = (WOW_PROJECT_ID_RCE ~= WOW_PROJECT_CLASSIC) and 34471
 
+if ( UNIT_RANGE_ITEM ) then -- Force client to cache Vial of the Sunwell
+	local function C_UnitInRange_ItemCache()
+		C_Item.RequestLoadItemDataByID(UNIT_RANGE_ITEM)
+		Private.Frame:UnregisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
+	end
+
+	Private.Frame:RegisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
+end
+
 function C_UnitInRange(Unit)
 	-- 1. CheckInteractDistance(Unit, 4) is ~28 yards and very cheap.
 	-- 2. UnitInRange(Unit) handles party/raid members (~36 yards).
@@ -32,17 +41,6 @@ function C_UnitInRange(Unit)
 		UnitInRange(Unit) or
 		(UNIT_RANGE_ITEM and IsItemInRange(UNIT_RANGE_ITEM, Unit) == 1)
 	), true
-end
-
-if ( UNIT_RANGE_ITEM ) then
-	local function C_UnitInRange_ItemCache()
-		-- Force client to cache Vial of the Sunwell
-		C_Item.RequestLoadItemDataByID(UNIT_RANGE_ITEM)
-
-		Private.Frame:UnregisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
-	end
-
-	Private.Frame:RegisterEventCallback("PLAYER_ENTERING_WORLD", C_UnitInRange_ItemCache)
 end
 
 function UnitDistanceSquared(Unit)
