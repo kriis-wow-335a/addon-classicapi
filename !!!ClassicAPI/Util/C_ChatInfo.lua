@@ -60,12 +60,10 @@ function C_ChatInfo.GetColorForChatType(ChatType)
 end
 
 function C_ChatInfo.GetChatTypeName(TypeID)
-	local Index = 1
 	for Name, Data in Pairs(ChatTypeInfo) do
-		if ( TypeID == Index ) then
+		if ( Data.id == TypeID ) then
 			return Name
 		end
-		Index = Index + 1
 	end
 end
 
