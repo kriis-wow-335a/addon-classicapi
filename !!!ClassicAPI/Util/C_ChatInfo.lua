@@ -40,6 +40,8 @@ function C_ChatInfo.CanPlayerSpeakLanguage(LanguageID)
 			return true
 		end
 	end
+
+	return false
 end
 
 function C_ChatInfo.SendAddonMessage(Prefix, Message, ChatType, Target)
@@ -74,8 +76,7 @@ C_ChatInfo.IsAddonMessagePrefixRegistered = Private.True
 C_ChatInfo.RegisterAddonMessagePrefix = Private.True
 C_ChatInfo.GetRegisteredAddonMessagePrefixes = Private.Void
 
--- INCOMPLETE
---[[
+--[[ INCOMPLETE
 C_ChatInfo.GetChannelInfoFromIdentifier
 C_ChatInfo.GetChannelRuleset
 C_ChatInfo.GetChannelShortcut
