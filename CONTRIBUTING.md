@@ -34,7 +34,7 @@ If you're unsure about code implementation, consider opening an issue instead. T
 
 ### **Whitespace and Indentation**
 * **Indentation:** Use **Tabs** for indentation, not spaces.
-* **Parentheses Spacing:** Use "Loose" spacing inside parentheses for conditionals and table lookups:
+* **Parentheses Spacing:** Use "Loose" spacing inside parentheses for `if` statements only:
     * **Correct:** `if ( Objects ) then`
     * **Incorrect:** `if(Objects)then`
 
@@ -57,7 +57,8 @@ If you're unsure about code implementation, consider opening an issue instead. T
 * Use `PostHook` or `PreHook` patterns if needed, rather than directly overwriting native methods to maintain compatibility with other addons.
 
 ### **Event Handling**
-* Event emulation should flow through the centralized `EventHandler` system.
+* Event emulation should flow through the centralized `EventHandler` system. Instead of creating custom frames and calling `SetScript("OnEvent")` for modules or files, use `Private.Frame` in combination with `WidgetAPI` frame methods (`RegisterEventCallback`, `UnregisterEventCallback`, `RegisterUnitEventCallback`, `UnregisterUnitEventCallback`) rather than duplicating frame creation.
+* **Shared Private Utilities:** Leverage shared core objects and utilities initialized in `Util/ClassicAPI.lua` (such as `Private.Frame`, `Private.TEXTURE_PATH`, `Private.Tooltip`, and dummy helpers like `Private.Void`, `Private.True`, `Private.False`, `Private.Zero`) rather than re-creating them per file.
 
 ---
 
