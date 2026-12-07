@@ -1,3 +1,5 @@
+local _, Private = ...
+
 local UnitAura = UnitAura
 local UnitBuff = UnitBuff
 local UnitDebuff = UnitDebuff
