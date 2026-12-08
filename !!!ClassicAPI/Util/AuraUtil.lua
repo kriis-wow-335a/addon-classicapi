@@ -11,8 +11,8 @@ function AuraUtil.FindAura(predicate, unit, filter, predicateArg1, predicateArg2
         if not name then
             return nil;
         end
-        if predicate(predicateArg1, predicateArg2, predicateArg3, name, rank, icon, count, type, duration, expire, caster, steal, consolidate, id) then
-            return name, rank, icon, count, type, duration, expire, caster, steal, consolidate, id;
+        if predicate(predicateArg1, predicateArg2, predicateArg3, name, icon, count, type, duration, expire, caster, steal, consolidate, id) then
+            return name, icon, count, type, duration, expire, caster, steal, consolidate, id;
         end
         auraIndex = auraIndex + 1;
     end
