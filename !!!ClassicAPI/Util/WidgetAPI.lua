@@ -55,6 +55,35 @@ local HookSecureFunc = hooksecurefunc
 local EventHandler = Private.EventHandler
 local UIObject, UIObjectLine
 
+-- 3.3.5 Alpha animations add their change to the region's current alpha, so an animation
+-- only runs from FromAlpha when the region starts there. Like Retail, the region's own
+-- alpha comes back once the animation has ended.
+local function AlphaAnimationPlay(Self)
+	local Region = Self:GetRegionParent()
+	-- Play after Pause fires OnPlay again: the alpha to restore is still the first one.
+	if ( Region and Self._RestoreAlpha == nil ) then
+		Self._RestoreAlpha = Region:GetAlpha()
+		Region:SetAlpha(Self:GetFromAlpha())
+	end
+end
+
+local function AlphaAnimationEnd(Self)
+	local Region = Self:GetRegionParent()
+	if ( Region and Self._RestoreAlpha ) then
+		Region:SetAlpha(Self._RestoreAlpha)
+	end
+	Self._RestoreAlpha = nil
+end
+
+local function AlphaAnimationHook(Self)
+	if ( not Self._AlphaHooked ) then
+		Self._AlphaHooked = true
+		Self:HookScript("OnPlay", AlphaAnimationPlay)
+		Self:HookScript("OnFinished", AlphaAnimationEnd)
+		Self:HookScript("OnStop", AlphaAnimationEnd)
+	end
+end
+
 UIObject = {
 	FrameScriptObject = {
 		IsForbidden = function(Self) return Self._Forbidden or false end,
@@ -417,6 +446,7 @@ UIObject = {
 			end
 
 			Self._FromAlpha = From
+			AlphaAnimationHook(Self)
 
 			if ( Self._ToAlpha ) then
 				Self:SetChange(Self._ToAlpha - From)
@@ -429,6 +459,7 @@ UIObject = {
 			end
 
 			Self._ToAlpha = To
+			AlphaAnimationHook(Self)
 
 			if ( Self._FromAlpha ) then
 				Self:SetChange(To - Self._FromAlpha)
