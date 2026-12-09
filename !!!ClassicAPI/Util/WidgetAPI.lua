@@ -407,8 +407,9 @@ UIObject = {
 			return Self._FromAlpha or 0
 		end,
 
+		-- Retail defaults: fromAlpha 0, toAlpha 1 (XML Alpha attributes).
 		GetToAlpha = function(Self)
-			return Self._ToAlpha or 0
+			return Self._ToAlpha or 1
 		end,
 
 		SetFromAlpha = function(Self, From)
@@ -417,10 +418,7 @@ UIObject = {
 			end
 
 			Self._FromAlpha = From
-
-			if ( Self._ToAlpha ) then
-				Self:SetChange(Self._ToAlpha - From)
-			end
+			Self:SetChange((Self._ToAlpha or 1) - From)
 		end,
 
 		SetToAlpha = function(Self, To)
@@ -429,10 +427,7 @@ UIObject = {
 			end
 
 			Self._ToAlpha = To
-
-			if ( Self._FromAlpha ) then
-				Self:SetChange(To - Self._FromAlpha)
-			end
+			Self:SetChange(To - (Self._FromAlpha or 0))
 		end,
 	},
 
