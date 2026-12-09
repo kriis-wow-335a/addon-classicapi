@@ -75,11 +75,23 @@ local function AlphaAnimationEnd(Self)
 	Self._RestoreAlpha = nil
 end
 
+-- AnimationGroup:SetToFinalAlpha(true) keeps the end alpha instead.
+local function AlphaAnimationFinished(Self)
+	local Group = Self:GetParent()
+	local Region = Self:GetRegionParent()
+	if ( Region and Group and Group._ToFinalAlpha ) then
+		Region:SetAlpha(Self:GetToAlpha())
+		Self._RestoreAlpha = nil
+	else
+		AlphaAnimationEnd(Self)
+	end
+end
+
 local function AlphaAnimationHook(Self)
 	if ( not Self._AlphaHooked ) then
 		Self._AlphaHooked = true
 		Self:HookScript("OnPlay", AlphaAnimationPlay)
-		Self:HookScript("OnFinished", AlphaAnimationEnd)
+		Self:HookScript("OnFinished", AlphaAnimationFinished)
 		Self:HookScript("OnStop", AlphaAnimationEnd)
 	end
 end
@@ -410,6 +422,14 @@ UIObject = {
 	},
 
 	AnimationGroup = {
+		SetToFinalAlpha = function(Self, ToFinalAlpha)
+			Self._ToFinalAlpha = ToFinalAlpha and true or false
+		end,
+
+		IsSetToFinalAlpha = function(Self)
+			return Self._ToFinalAlpha or false
+		end,
+
 		Restart = function(Self)
 			Self:Stop()
 			Self:Play()
