@@ -40,6 +40,8 @@ function C_ChatInfo.CanPlayerSpeakLanguage(LanguageID)
 			return true
 		end
 	end
+
+	return false
 end
 
 function C_ChatInfo.SendAddonMessage(Prefix, Message, ChatType, Target)
@@ -60,12 +62,10 @@ function C_ChatInfo.GetColorForChatType(ChatType)
 end
 
 function C_ChatInfo.GetChatTypeName(TypeID)
-	local Index = 1
 	for Name, Data in Pairs(ChatTypeInfo) do
-		if ( TypeID == Index ) then
+		if ( Data.id == TypeID ) then
 			return Name
 		end
-		Index = Index + 1
 	end
 end
 
@@ -76,8 +76,7 @@ C_ChatInfo.IsAddonMessagePrefixRegistered = Private.True
 C_ChatInfo.RegisterAddonMessagePrefix = Private.True
 C_ChatInfo.GetRegisteredAddonMessagePrefixes = Private.Void
 
--- INCOMPLETE
---[[
+--[[ INCOMPLETE
 C_ChatInfo.GetChannelInfoFromIdentifier
 C_ChatInfo.GetChannelRuleset
 C_ChatInfo.GetChannelShortcut
@@ -114,9 +113,7 @@ local SendAddonMessagePatch = function(Self, Prio, Prefix, Text, ChatType, ...)
 	end
 end
 
-local Frame = CreateFrame("Frame")
-Frame:RegisterEvent("ADDON_LOADED")
-Frame:SetScript("OnEvent", function()
+Private.Frame:RegisterEventCallback("ADDON_LOADED", function()
 	local CTL = _G.ChatThrottleLib
 	if ( not CTL ) then return end
 

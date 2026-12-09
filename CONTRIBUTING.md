@@ -25,7 +25,7 @@ If you're unsure about code implementation, consider opening an issue instead. T
 * **Prioritize Descriptive Naming:** Avoid abbreviations to ensure the codebase remains readable and maintainable. Use full, descriptive names for variables, functions, and files (e.g., use UnitToken instead of UT). This reduces cognitive load and prevents naming collisions.
 
 ### **Namespace & Scoping**
-* **Private Namespace:** Use the `local _, Private = ...` pattern at the top of files to share data across the addon without polluting the global environment if required.
+* **Private Namespace:** Use `local _, Private = ...` at the top of a file only when sharing state or helpers across add-on files via `Private`. Do not include it in self-contained files that do not reference `Private`.
 * **Internal Storage:** When storing data on WoW UI objects (Frames, Textures), prefix the key with an underscore (e.g., `Self._Atlas` or `Self._Forbidden`) to prevent collisions with other addons or the game engine.
 
 ---
@@ -34,7 +34,7 @@ If you're unsure about code implementation, consider opening an issue instead. T
 
 ### **Whitespace and Indentation**
 * **Indentation:** Use **Tabs** for indentation, not spaces.
-* **Parentheses Spacing:** Use "Loose" spacing inside parentheses for conditionals and table lookups:
+* **Parentheses Spacing:** Use "Loose" spacing inside parentheses for `if` statements only:
     * **Correct:** `if ( Objects ) then`
     * **Incorrect:** `if(Objects)then`
 
@@ -57,7 +57,8 @@ If you're unsure about code implementation, consider opening an issue instead. T
 * Use `PostHook` or `PreHook` patterns if needed, rather than directly overwriting native methods to maintain compatibility with other addons.
 
 ### **Event Handling**
-* Event emulation should flow through the centralized `EventHandler` system.
+* Event emulation should flow through the centralized `EventHandler` system. Instead of creating custom frames and calling `SetScript("OnEvent")` for modules or files, use `Private.Frame` in combination with `WidgetAPI` frame methods (`RegisterEventCallback`, `UnregisterEventCallback`, `RegisterUnitEventCallback`, `UnregisterUnitEventCallback`) rather than duplicating frame creation.
+* **Shared Private Utilities:** Leverage shared core objects and utilities initialized in `Util/ClassicAPI.lua` (such as `Private.Frame`, `Private.TEXTURE_PATH`, `Private.Tooltip`, and dummy helpers like `Private.Void`, `Private.True`, `Private.False`, `Private.Zero`) rather than re-creating them per file.
 
 ---
 

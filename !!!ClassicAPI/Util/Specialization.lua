@@ -11,24 +11,27 @@ local EventHandler_Fire = EventHandler.Fire
 
 --[[ EventHandler: INSPECT_READY ]]
 
-local INSPECT_READY = CreateFrame("Frame")
+local QueuedGUID
 
 local function InspectNotify(Unit)
 	local GUID = UnitGUID(Unit)
 	if ( GUID and UnitIsVisible(Unit) and UnitIsConnected(Unit) and CheckInteractDistance(Unit, 1) ) then
-		INSPECT_READY.Queued = GUID
+		QueuedGUID = GUID
 	end
 end
 
-local function InspectReady(_, Event)
-	if ( Event and INSPECT_READY.Queued ) then
-		EventHandler_Fire(nil, "INSPECT_READY", INSPECT_READY.Queued)
+local function ClearQueuedInspect()
+	QueuedGUID = nil
+end
+
+local function InspectReady(Event)
+	if ( QueuedGUID ) then
+		EventHandler_Fire(nil, "INSPECT_READY", QueuedGUID)
+		QueuedGUID = nil
 	end
-	INSPECT_READY.Queued = nil
 end
 
 EventHandler.Define("Event", "INSPECT_READY")
 HookSecureFunc("NotifyInspect", InspectNotify)
-HookSecureFunc("ClearInspectPlayer", InspectReady)
-INSPECT_READY:SetScript("OnEvent", InspectReady)
-INSPECT_READY:RegisterEvent("INSPECT_TALENT_READY")
+HookSecureFunc("ClearInspectPlayer", ClearQueuedInspect)
+Private.Frame:RegisterEventCallback("INSPECT_TALENT_READY", InspectReady)

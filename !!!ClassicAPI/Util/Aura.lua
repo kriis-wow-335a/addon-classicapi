@@ -1,3 +1,5 @@
+local _, Private = ...
+
 local UnitAura = UnitAura
 local UnitBuff = UnitBuff
 local UnitDebuff = UnitDebuff
@@ -15,9 +17,7 @@ local SPEC_OUT		= 6
 
 local _, CLASS_PLAYER = UnitClass("player")
 
-function SpellIsPriorityAura(SpellID)
-	return false
-end
+SpellIsPriorityAura = Private.False
 
 function SpellCanApplyAura(SpellName)
 	local Info = SpellName and AuraRegistry[SpellName]

@@ -55,6 +55,47 @@ local HookSecureFunc = hooksecurefunc
 local EventHandler = Private.EventHandler
 local UIObject, UIObjectLine
 
+-- 3.3.5 Alpha animations add their change to the region's current alpha, so an animation
+-- only runs from FromAlpha when the region starts there. Like Retail, the region's own
+-- alpha comes back once the animation has ended.
+local function AlphaAnimationPlay(Self)
+	local Region = Self:GetRegionParent()
+	-- Play after Pause fires OnPlay again: the alpha to restore is still the first one.
+	if ( Region and Self._RestoreAlpha == nil ) then
+		Self._RestoreAlpha = Region:GetAlpha()
+		Region:SetAlpha(Self:GetFromAlpha())
+	end
+end
+
+local function AlphaAnimationEnd(Self)
+	local Region = Self:GetRegionParent()
+	if ( Region and Self._RestoreAlpha ) then
+		Region:SetAlpha(Self._RestoreAlpha)
+	end
+	Self._RestoreAlpha = nil
+end
+
+-- AnimationGroup:SetToFinalAlpha(true) keeps the end alpha instead.
+local function AlphaAnimationFinished(Self)
+	local Group = Self:GetParent()
+	local Region = Self:GetRegionParent()
+	if ( Region and Group and Group._ToFinalAlpha ) then
+		Region:SetAlpha(Self:GetToAlpha())
+		Self._RestoreAlpha = nil
+	else
+		AlphaAnimationEnd(Self)
+	end
+end
+
+local function AlphaAnimationHook(Self)
+	if ( not Self._AlphaHooked ) then
+		Self._AlphaHooked = true
+		Self:HookScript("OnPlay", AlphaAnimationPlay)
+		Self:HookScript("OnFinished", AlphaAnimationFinished)
+		Self:HookScript("OnStop", AlphaAnimationEnd)
+	end
+end
+
 UIObject = {
 	FrameScriptObject = {
 		IsForbidden = function(Self) return Self._Forbidden or false end,
@@ -381,6 +422,14 @@ UIObject = {
 	},
 
 	AnimationGroup = {
+		SetToFinalAlpha = function(Self, ToFinalAlpha)
+			Self._ToFinalAlpha = ToFinalAlpha and true or false
+		end,
+
+		IsSetToFinalAlpha = function(Self)
+			return Self._ToFinalAlpha or false
+		end,
+
 		Restart = function(Self)
 			Self:Stop()
 			Self:Play()
