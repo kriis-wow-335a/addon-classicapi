@@ -21,6 +21,10 @@
 		ScrollingMessageFrame, SimpleHTML, ColorSelect, Cooldown, GameTooltip, ScrollFrame, Slider,
 		StatusBar, Minimap, WorldFrame, MovieFrame
 
+		If helper functions or private state are needed, wrap the method itself (or a whole
+		"UIObject" class entry) in an IIFE so locals stay scoped, aren't recreated per call,
+		and don't turn the top of the file into a junk drawer of orphaned helpers.
+
 		If method(s) already exist define a "Prehook" or "Posthook" table within the object class:
 			FrameScriptObject = {
 				Posthook = {
@@ -44,6 +48,7 @@ local Error = error
 local Min = math.min
 local Max = math.max
 local Abs = math.abs
+local Select = select
 local Sqrt = math.sqrt
 local GetTime = GetTime
 local Gsub = string.gsub
@@ -53,9 +58,8 @@ local GetMetaTable = getmetatable
 local HookSecureFunc = hooksecurefunc
 
 local EventHandler = Private.EventHandler
-local UIObject, UIObjectLine
 
-UIObject = {
+local UIObject = {
 	FrameScriptObject = {
 		IsForbidden = function(Self) return Self._Forbidden or false end,
 		SetForbidden = function(Self) Self._Forbidden = true end,
@@ -475,34 +479,26 @@ UIObject = {
 	Frame = {
 		CreateMaskTexture = Private.Void, -- Incomplete, placeholder, potentially impossible to implement
 
-		DesaturateHierarchy = function(Self, Desaturation, ExcludeRoot)
-			local ScanRegions, ScanChildren
+		DesaturateHierarchy = (function()
+			local function ScanFrame(Frame, Desaturation, ExcludeRoot)
+				if ( not Frame ) then return end
 
-			ScanRegions = function(Region, ...)
-				if ( not Region ) then return end
-
-				if ( Region:IsObjectType("Texture") ) then
-					Region:SetDesaturation(Desaturation)
+				if ( not ExcludeRoot ) then
+					for Index = 1, Select("#", Frame:GetRegions()) do
+						local Region = Select(Index, Frame:GetRegions())
+						if ( Region and Region:IsObjectType("Texture") ) then
+							Region:SetDesaturation(Desaturation)
+						end
+					end
 				end
 
-				return ScanRegions(...)
+				for Index = 1, Select("#", Frame:GetChildren()) do
+					ScanFrame(Select(Index, Frame:GetChildren()), Desaturation, false)
+				end
 			end
 
-			ScanChildren = function(Child, ...)
-				if ( not Child ) then return end
-
-				ScanRegions(Child:GetRegions())
-				ScanChildren(Child:GetChildren())
-
-				return ScanChildren(...)
-			end
-
-			if ( not ExcludeRoot ) then
-				ScanRegions(Self:GetRegions())
-			end
-
-			ScanChildren(Self:GetChildren())
-		end,
+			return ScanFrame
+		end)(),
 
 		DoesClipChildren = function(Self)
 			return (Self._ClipsChildren and Self._ClipsChildren:IsShown())
@@ -578,250 +574,208 @@ UIObject = {
 			end
 		end,
 
-		CreateLine = function(Self, Name, Layer, Template, SubLevel)
-			local Line = Self:CreateTexture(Name, Layer or "ARTWORK", Template, SubLevel)
+		CreateLine = (function()
+			local LineUpdate
 
-			-- Line specific data is organized here and lazy-loaded to keep the file clean.
-			if ( not UIObjectLine ) then
-				local UIObjectLineUpdate
+			local function UIObjectOrder(Point)
+				return ((Point == "LEFT" or Point == "TOP") and 0) or ((Point == "RIGHT" or Point == "BOTTOM") and 2) or 1
+			end
 
-				local UIObjectHorizontalOrder = {LEFT = 0, [""] = 1, RIGHT = 2}
-				local UIObjectVerticalOrder = {TOP = 0, [""] = 1, BOTTOM = 2}
+			local function LineClamp(Value)
+				if ( Value > 10000 ) then
+					return 10000
+				elseif ( Value < -10000 ) then
+					return -10000
+				end
+				return Value
+			end
 
-				local function UIObjectLineClamp(Value)
-					if ( Value > 10000 ) then
-						return 10000
-					elseif ( Value < -10000 ) then
-						return -10000
-					end
-					return Value
+			local function LineSizeChanged(Frame)
+				for LineObject in Pairs(Frame._Lines) do
+					LineUpdate(LineObject)
+				end
+			end
+
+			local function LineAnchorOffset(Anchor, OffsetX, OffsetY, Target)
+				local Width, Height = Target:GetWidth() or 0, Target:GetHeight() or 0
+				local PointX = (Anchor:find("LEFT") and -Width / 2) or (Anchor:find("RIGHT") and Width / 2) or 0
+				local PointY = (Anchor:find("TOP") and Height / 2) or (Anchor:find("BOTTOM") and -Height / 2) or 0
+				return PointX + OffsetX, PointY + OffsetY
+			end
+
+			function LineUpdate(Self)
+				local Start, End = Self._StartAnchor, Self._EndAnchor
+				if ( not Start or not End ) then return end
+
+				local Parent = Self:GetParent()
+				if ( not Parent ) then return end
+
+				if ( not Parent._Lines ) then
+					Parent._Lines = {}
+					Parent:HookScript("OnSizeChanged", LineSizeChanged)
+				end
+				Parent._Lines[Self] = true
+
+				local Thickness = Self._Thickness or 4
+				local StartTarget, EndTarget = Self._StartRelative or Parent, Self._EndRelative or Parent
+				local StartX, StartY, EndX, EndY = Self._StartX, Self._StartY, Self._EndX, Self._EndY
+				local StartV, StartH, EndV, EndH, RefPoint
+
+				Self:ClearAllPoints()
+
+				if ( StartTarget == EndTarget ) then
+					StartV = Start:match("^TOP") or Start:match("^BOTTOM") or ""
+					StartH = Start:match("LEFT$") or Start:match("RIGHT$") or ""
+					EndV = End:match("^TOP") or End:match("^BOTTOM") or ""
+					EndH = End:match("LEFT$") or End:match("RIGHT$") or ""
 				end
 
-				local function UIObjectLineSizeChanged(Frame)
-					for LineObject in Pairs(Frame._Lines) do
-						UIObjectLineUpdate(LineObject)
-					end
-				end
-
-				local function UIObjectLineAnchorOffset(Anchor, OffsetX, OffsetY, Target)
-					local PointX, PointY = 0, 0
-					local Width, Height = Target:GetWidth() or 0, Target:GetHeight() or 0
-					if ( Anchor:find("LEFT") ) then
-						PointX = -Width / 2
-					elseif ( Anchor:find("RIGHT") ) then
-						PointX = Width / 2
-					end
-					if ( Anchor:find("TOP") ) then
-						PointY = Height / 2
-					elseif ( Anchor:find("BOTTOM") ) then
-						PointY = -Height / 2
-					end
-					return PointX + OffsetX, PointY + OffsetY
-				end
-
-				local function UIObjectLineDraw(Line, IsDiagonal, Target, RefPoint, StartX, StartY, EndX, EndY, Thickness)
-					if ( IsDiagonal ) then
-						local LineFactor2 = 128 / 126 / 2
-						local LineThicknessFactor = 16
-
-						local DeltaX, DeltaY = EndX - StartX, EndY - StartY
-						local CenterX, CenterY = (StartX + EndX) / 2, (StartY + EndY) / 2
-						if ( DeltaX < 0 ) then
-							DeltaX, DeltaY = -DeltaX, -DeltaY
-						end
-
-						local Distance = Sqrt(DeltaX * DeltaX + DeltaY * DeltaY)
-						if ( not (Distance > 0.01) ) then
-							Line:SetPoint("CENTER", Target, RefPoint, StartX, StartY)
-							Line:SetSize(0.01, 0.01)
-							return
-						end
-
-						local WidthFactor = Thickness * LineThicknessFactor
-						local SinVal, CosVal = -DeltaY / Distance, DeltaX / Distance
-						local SinCos = SinVal * CosVal
-						local BoxWidth, BoxHeight, BottomLeftX, BottomLeftY, TopLeftX, TopLeftY, TopRightX, TopRightY, BottomRightX, BottomRightY
-
-						if ( DeltaY >= 0 ) then
-							BoxWidth = ((Distance * CosVal) - (WidthFactor * SinVal)) * LineFactor2
-							BoxHeight = ((WidthFactor * CosVal) - (Distance * SinVal)) * LineFactor2
-							BottomLeftX, BottomLeftY, BottomRightY = (WidthFactor / Distance) * SinCos, SinVal * SinVal, (Distance / WidthFactor) * SinCos
-							BottomRightX, TopLeftX, TopLeftY, TopRightX = 1 - BottomLeftY, BottomLeftY, 1 - BottomRightX, 1 - BottomLeftX
-							TopRightY = BottomRightX
-						else
-							BoxWidth = ((Distance * CosVal) + (WidthFactor * SinVal)) * LineFactor2
-							BoxHeight = ((WidthFactor * CosVal) + (Distance * SinVal)) * LineFactor2
-							BottomLeftX, BottomLeftY, BottomRightX = SinVal * SinVal, -(Distance / WidthFactor) * SinCos, 1 + (WidthFactor / Distance) * SinCos
-							BottomRightY, TopLeftX, TopLeftY, TopRightY = BottomLeftX, 1 - BottomRightX, 1 - BottomLeftX, 1 - BottomLeftY
-							TopRightX = TopLeftY
-						end
-
-						Line:SetTexture(Private.TEXTURE_PATH.."UIObjectLine")
-						Line:SetTexCoord(UIObjectLineClamp(TopLeftX), UIObjectLineClamp(TopLeftY), UIObjectLineClamp(BottomLeftX), UIObjectLineClamp(BottomLeftY), UIObjectLineClamp(TopRightX), UIObjectLineClamp(TopRightY), UIObjectLineClamp(BottomRightX), UIObjectLineClamp(BottomRightY))
-						Line:SetPoint("BOTTOMLEFT", Target, RefPoint, CenterX - BoxWidth, CenterY - BoxHeight)
-						Line:SetPoint("TOPRIGHT", Target, RefPoint, CenterX + BoxWidth, CenterY + BoxHeight)
-					else
-						Line:SetTexture(1, 1, 1, 1)
-						Line:SetTexCoord(0, 1, 0, 1)
-					end
-				end
-
-				function UIObjectLineUpdate(Self)
-					local Start, End = Self._StartAnchor, Self._EndAnchor
-					if ( not Start or not End ) then return end
-
-					local Parent = Self:GetParent()
-					if ( not Parent ) then return end
-
-					if ( not Parent._Lines ) then
-						Parent._Lines = {}
-						Parent:HookScript("OnSizeChanged", UIObjectLineSizeChanged)
-					end
-					Parent._Lines[Self] = true
-
-					local Thickness = Self._Thickness or 4
-					local StartTarget = Self._StartRelative or Parent
-					local EndTarget = Self._EndRelative or Parent
-
-					Self:ClearAllPoints()
-
-					if ( StartTarget == EndTarget ) then
-						local StartV = Start:match("^TOP") or Start:match("^BOTTOM") or ""
-						local StartH = Start:match("LEFT$") or Start:match("RIGHT$") or ""
-						local EndV = End:match("^TOP") or End:match("^BOTTOM") or ""
-						local EndH = End:match("LEFT$") or End:match("RIGHT$") or ""
-
-						if ( StartV == EndV and Self._StartY == Self._EndY ) then
-							UIObjectLineDraw(Self)
-							local LeftObj, RightObj = Self._StartX, Self._EndX
-							local LeftH, RightH = StartH, EndH
-
-							if ( UIObjectHorizontalOrder[StartH] > UIObjectHorizontalOrder[EndH] or (StartH == EndH and Self._StartX > Self._EndX) ) then
-								LeftObj, RightObj, LeftH, RightH = Self._EndX, Self._StartX, EndH, StartH
-							end
-
-							local StartAnchor = StartV .. LeftH
-							local EndAnchor = StartV .. RightH
-
-							Self:SetPoint("TOPLEFT", StartTarget, ((StartAnchor ~= "") and StartAnchor or "CENTER"), LeftObj, Self._StartY + Thickness / 2)
-							Self:SetPoint("BOTTOMRIGHT", StartTarget, ((EndAnchor ~= "") and EndAnchor or "CENTER"), RightObj, Self._StartY - Thickness / 2)
-							return
-						elseif ( StartH == EndH and Self._StartX == Self._EndX ) then
-							UIObjectLineDraw(Self)
-							local TopObj, BottomObj = Self._StartY, Self._EndY
-							local TopV, BottomV = StartV, EndV
-
-							if ( UIObjectVerticalOrder[StartV] > UIObjectVerticalOrder[EndV] or (StartV == EndV and Self._StartY < Self._EndY) ) then
-								TopObj, BottomObj, TopV, BottomV = Self._EndY, Self._StartY, EndV, StartV
-							end
-
-							local TopAnchor = TopV .. StartH
-							local BottomAnchor = BottomV .. StartH
-
-							Self:SetPoint("TOPLEFT", StartTarget, ((TopAnchor ~= "") and TopAnchor or "CENTER"), Self._StartX - Thickness / 2, TopObj)
-							Self:SetPoint("BOTTOMRIGHT", StartTarget, ((BottomAnchor ~= "") and BottomAnchor or "CENTER"), Self._StartX + Thickness / 2, BottomObj)
-							return
-						elseif ( Start == End ) then
-							UIObjectLineDraw(Self, true, StartTarget, Start, Self._StartX, Self._StartY, Self._EndX, Self._EndY, Thickness)
-							return
-						end
+				if ( StartV and StartV == EndV and StartY == EndY ) then
+					if ( UIObjectOrder(StartH) > UIObjectOrder(EndH) or (StartH == EndH and StartX > EndX) ) then
+						StartX, EndX, StartH, EndH = EndX, StartX, EndH, StartH
 					end
 
-					local StartX, Sy = UIObjectLineAnchorOffset(Self._StartAnchor, Self._StartX, Self._StartY, StartTarget)
-					local Ex, Ey = UIObjectLineAnchorOffset(Self._EndAnchor, Self._EndX, Self._EndY, EndTarget)
+					local LeftAnchor, RightAnchor = StartV .. StartH, StartV .. EndH
+					Self:SetPoint("TOPLEFT", StartTarget, ((LeftAnchor ~= "") and LeftAnchor or "CENTER"), StartX, StartY + Thickness / 2)
+					Self:SetPoint("BOTTOMRIGHT", StartTarget, ((RightAnchor ~= "") and RightAnchor or "CENTER"), EndX, StartY - Thickness / 2)
+				elseif ( StartH and StartH == EndH and StartX == EndX ) then
+					if ( UIObjectOrder(StartV) > UIObjectOrder(EndV) or (StartV == EndV and StartY < EndY) ) then
+						StartY, EndY, StartV, EndV = EndY, StartY, EndV, StartV
+					end
+
+					local TopAnchor, BottomAnchor = StartV .. StartH, EndV .. StartH
+					Self:SetPoint("TOPLEFT", StartTarget, ((TopAnchor ~= "") and TopAnchor or "CENTER"), StartX - Thickness / 2, StartY)
+					Self:SetPoint("BOTTOMRIGHT", StartTarget, ((BottomAnchor ~= "") and BottomAnchor or "CENTER"), StartX + Thickness / 2, EndY)
+				elseif ( StartV and Start == End ) then
+					RefPoint = Start
+				else
+					StartX, StartY = LineAnchorOffset(Start, StartX, StartY, StartTarget)
+					EndX, EndY = LineAnchorOffset(End, EndX, EndY, EndTarget)
 
 					if ( StartTarget ~= EndTarget ) then
 						local StartCenterX, StartCenterY = StartTarget:GetCenter()
 						local EndCenterX, EndCenterY = EndTarget:GetCenter()
 						if ( StartCenterX and EndCenterX ) then
 							local Scale = EndTarget:GetEffectiveScale() / StartTarget:GetEffectiveScale()
-							Ex = Ex + (EndCenterX * Scale - StartCenterX)
-							Ey = Ey + (EndCenterY * Scale - StartCenterY)
+							EndX = EndX + (EndCenterX * Scale - StartCenterX)
+							EndY = EndY + (EndCenterY * Scale - StartCenterY)
 						end
 					end
 
-					if ( Sy == Ey ) then
-						UIObjectLineDraw(Self)
-						Self:SetPoint("LEFT", StartTarget, "CENTER", Min(StartX, Ex), Sy)
-						Self:SetWidth(Max(Abs(Ex - StartX), 1))
+					if ( StartY == EndY ) then
+						Self:SetPoint("LEFT", StartTarget, "CENTER", Min(StartX, EndX), StartY)
+						Self:SetWidth(Max(Abs(EndX - StartX), 1))
 						Self:SetHeight(Thickness)
-						return
-					elseif ( StartX == Ex ) then
-						UIObjectLineDraw(Self)
-						Self:SetPoint("BOTTOM", StartTarget, "CENTER", StartX, Min(Sy, Ey))
-						Self:SetHeight(Max(Abs(Ey - Sy), 1))
+					elseif ( StartX == EndX ) then
+						Self:SetPoint("BOTTOM", StartTarget, "CENTER", StartX, Min(StartY, EndY))
+						Self:SetHeight(Max(Abs(EndY - StartY), 1))
 						Self:SetWidth(Thickness)
-						return
+					else
+						RefPoint = "CENTER"
 					end
-
-					UIObjectLineDraw(Self, true, StartTarget, "CENTER", StartX, Sy, Ex, Ey, Thickness)
 				end
 
-				UIObjectLine = {
-					SetThickness = function(Self, Thickness)
-						Self._Thickness = Thickness
-						UIObjectLineUpdate(Self)
-					end,
+				if ( not RefPoint ) then
+					Self:SetTexture(1, 1, 1, 1)
+					Self:SetTexCoord(0, 1, 0, 1)
+					return
+				end
 
-					GetThickness = function(Self)
-						return Self._Thickness or 4
-					end,
+				local DeltaX, DeltaY = EndX - StartX, EndY - StartY
+				local CenterX, CenterY = (StartX + EndX) / 2, (StartY + EndY) / 2
+				if ( DeltaX < 0 ) then
+					DeltaX, DeltaY = -DeltaX, -DeltaY
+				end
 
-					SetColorTexture = function(Self, R, G, B, A)
-						if ( not R and not G and not B ) then
-							Error(Format('Usage: %s:SetColorTexture(red, green, blue[, alpha])', Self:GetName() or '<unnamed>'), 2)
-						end
-						Self:SetVertexColor(R, G, B, A or 1)
-					end,
+				local Distance = Sqrt(DeltaX * DeltaX + DeltaY * DeltaY)
+				if ( not (Distance > 0.01) ) then
+					Self:SetPoint("CENTER", StartTarget, RefPoint, StartX, StartY)
+					Self:SetSize(0.01, 0.01)
+					return
+				end
 
-					SetStartPoint = function(Self, Point, RelativeTo, OffsetX, OffsetY)
-						if ( Type(RelativeTo) == "number" ) then
-							OffsetY = OffsetX
-							OffsetX = RelativeTo
-							RelativeTo = nil
-						end
+				local WidthFactor, LineFactor2 = Thickness * 16, 128 / 126 / 2
+				local SinVal, CosVal = -DeltaY / Distance, DeltaX / Distance
+				local SinCos = SinVal * CosVal
+				local BoxWidth, BoxHeight, BottomLeftX, BottomLeftY, TopLeftX, TopLeftY, TopRightX, TopRightY, BottomRightX, BottomRightY
 
-						Self._StartAnchor = (Point or "CENTER"):upper()
-						Self._StartRelative = RelativeTo
-						Self._StartX = OffsetX or 0
-						Self._StartY = OffsetY or 0
+				if ( DeltaY >= 0 ) then
+					BoxWidth = ((Distance * CosVal) - (WidthFactor * SinVal)) * LineFactor2
+					BoxHeight = ((WidthFactor * CosVal) - (Distance * SinVal)) * LineFactor2
+					BottomLeftX, BottomLeftY, BottomRightY = (WidthFactor / Distance) * SinCos, SinVal * SinVal, (Distance / WidthFactor) * SinCos
+					BottomRightX, TopLeftX, TopLeftY, TopRightX = 1 - BottomLeftY, BottomLeftY, 1 - BottomRightY, 1 - BottomLeftX
+					TopRightY = BottomRightX
+				else
+					BoxWidth = ((Distance * CosVal) + (WidthFactor * SinVal)) * LineFactor2
+					BoxHeight = ((WidthFactor * CosVal) + (Distance * SinVal)) * LineFactor2
+					BottomLeftX, BottomLeftY, BottomRightX = SinVal * SinVal, -(Distance / WidthFactor) * SinCos, 1 + (WidthFactor / Distance) * SinCos
+					BottomRightY, TopLeftX, TopLeftY, TopRightY = BottomLeftX, 1 - BottomRightX, 1 - BottomLeftX, 1 - BottomLeftY
+					TopRightX = TopLeftY
+				end
 
-						UIObjectLineUpdate(Self)
-					end,
-
-					GetStartPoint = function(Self)
-						return Self._StartAnchor, Self._StartRelative, Self._StartX, Self._StartY
-					end,
-
-					SetEndPoint = function(Self, Point, RelativeTo, OffsetX, OffsetY)
-						if ( Type(RelativeTo) == "number" ) then
-							OffsetY = OffsetX
-							OffsetX = RelativeTo
-							RelativeTo = nil
-						end
-
-						Self._EndAnchor = (Point or "CENTER"):upper()
-						Self._EndRelative = RelativeTo
-						Self._EndX = OffsetX or 0
-						Self._EndY = OffsetY or 0
-
-						UIObjectLineUpdate(Self)
-					end,
-
-					GetEndPoint = function(Self)
-						return Self._EndAnchor, Self._EndRelative, Self._EndX, Self._EndY
-					end,
-				}
+				Self:SetTexture(Private.TEXTURE_PATH.."UIObjectLine")
+				Self:SetTexCoord(LineClamp(TopLeftX), LineClamp(TopLeftY), LineClamp(BottomLeftX), LineClamp(BottomLeftY), LineClamp(TopRightX), LineClamp(TopRightY), LineClamp(BottomRightX), LineClamp(BottomRightY))
+				Self:SetPoint("BOTTOMLEFT", StartTarget, RefPoint, CenterX - BoxWidth, CenterY - BoxHeight)
+				Self:SetPoint("TOPRIGHT", StartTarget, RefPoint, CenterX + BoxWidth, CenterY + BoxHeight)
 			end
 
-			-- Inject line-specific methods.
-			for MethodName, Function in Pairs(UIObjectLine) do
-				Line[MethodName] = Function
-			end
+			local LineMethods = {
+				SetThickness = function(Self, Thickness)
+					Self._Thickness = Thickness
+					LineUpdate(Self)
+				end,
 
-			Line._Thickness = 4
-			return Line
-		end,
+				GetThickness = function(Self)
+					return Self._Thickness or 4
+				end,
+
+				SetColorTexture = function(Self, R, G, B, A)
+					if ( not R and not G and not B ) then
+						Error(Format('Usage: %s:SetColorTexture(red, green, blue[, alpha])', Self:GetName() or '<unnamed>'), 2)
+					end
+					Self:SetVertexColor(R, G, B, A or 1)
+				end,
+
+				SetStartPoint = function(Self, Point, RelativeTo, OffsetX, OffsetY)
+					if ( Type(RelativeTo) == "number" ) then
+						OffsetX, OffsetY, RelativeTo = RelativeTo, OffsetX, nil
+					end
+
+					Self._StartAnchor, Self._StartRelative, Self._StartX, Self._StartY = (Point or "CENTER"):upper(), RelativeTo, OffsetX or 0, OffsetY or 0
+					LineUpdate(Self)
+				end,
+
+				GetStartPoint = function(Self)
+					return Self._StartAnchor, Self._StartRelative, Self._StartX, Self._StartY
+				end,
+
+				SetEndPoint = function(Self, Point, RelativeTo, OffsetX, OffsetY)
+					if ( Type(RelativeTo) == "number" ) then
+						OffsetX, OffsetY, RelativeTo = RelativeTo, OffsetX, nil
+					end
+
+					Self._EndAnchor, Self._EndRelative, Self._EndX, Self._EndY = (Point or "CENTER"):upper(), RelativeTo, OffsetX or 0, OffsetY or 0
+					LineUpdate(Self)
+				end,
+
+				GetEndPoint = function(Self)
+					return Self._EndAnchor, Self._EndRelative, Self._EndX, Self._EndY
+				end,
+			}
+
+			-- CreateLine
+			return function(Self, Name, Layer, Template, SubLevel)
+				local Line = Self:CreateTexture(Name, Layer or "ARTWORK", Template, SubLevel)
+
+				-- Inject line-specific methods.
+				for MethodName, Function in Pairs(LineMethods) do
+					Line[MethodName] = Function
+				end
+
+				Line._Thickness = 4
+				return Line
+			end
+		end)(),
 
 		PostHook = {
 			RegisterEvent = EventHandler.RegisterEvent,
@@ -982,12 +936,9 @@ UIObject = {
 	},
 
 	SimpleHTML = {
-		GetContentHeight = function(Self)
+		GetContentHeight = (function()
 			-- Get all regions, this also includes <img> generated images.
 			-- Note: More object validation is required if external regions are attached.
-
-			local Top = Self:GetTop()
-			if ( not Top ) then return 0 end
 
 			local function GetBottom(Bottom, Region, ...)
 				if ( not Region ) then return Bottom end
@@ -997,9 +948,14 @@ UIObject = {
 				return GetBottom(Bottom, ...)
 			end
 
-			local Bottom = GetBottom(nil, Self:GetRegions())
-			return (Bottom) and (Top - Bottom:GetBottom()) or 0
-		end,
+			return function(Self)
+				local Top = Self:GetTop()
+				if ( not Top ) then return 0 end
+
+				local Bottom = GetBottom(nil, Self:GetRegions())
+				return (Bottom) and (Top - Bottom:GetBottom()) or 0
+			end
+		end)(),
 
 		GetText = function(Self)
 			return Self._HTMLText
