@@ -1133,9 +1133,89 @@ UIObject = {
 			Self:SetAlpha(DrawSwipe and 1 or 0.0001)
 		end,
 
-		SetEdgeColor = Private.Void, -- Incompatible (3.3.5),
-		SetEdgeScale = Private.Void, -- Incompatible (3.3.5),
-		SetEdgeTexture = Private.Void, -- Incompatible (3.3.5),
+		SetEdgeColor = function(Self, R, G, B, A)
+			if ( Self._SetEdgeColorR == R and Self._SetEdgeColorG == G and
+				Self._SetEdgeColorB == B and Self._SetEdgeColorA == A ) then
+					return
+			end
+
+			Self._SetEdgeColorR = R
+			Self._SetEdgeColorG = G
+			Self._SetEdgeColorB = B
+			Self._SetEdgeColorA = A
+
+			local Swipe = Self._Swipe
+			if ( not Swipe or not Swipe.Parent ) then
+				Self:SetSwipeTexture("", 0, 0, 0, .65)
+				if ( not Swipe ) then return end
+				Swipe = Self._Swipe
+			end
+
+			local Edge = Swipe[6]
+			if ( Edge ) then
+				if ( R and G and B ) then
+					Edge.Texture:SetVertexColor(R, G, B, A or 1)
+				else
+					Edge.Texture:SetVertexColor(1, 1, 1, 1)
+				end
+			end
+		end,
+
+		SetEdgeScale = function(Self, Scale)
+			if ( Self._SetEdgeScale == Scale ) then return end
+
+			Self._SetEdgeScale = Scale
+
+			local Swipe = Self._Swipe
+			if ( not Swipe or not Swipe.Parent ) then
+				Self:SetSwipeTexture("", 0, 0, 0, .65)
+				if ( not Swipe ) then return end
+				Swipe = Self._Swipe
+			end
+
+			if ( Self:IsShown() ) then
+				-- Trigger layout logic to update edge geometry & scaling
+				local CooldownCaptureShowFunc = Self:GetScript("OnShow")
+				if ( CooldownCaptureShowFunc ) then
+					CooldownCaptureShowFunc(Self)
+				end
+			end
+		end,
+
+		SetEdgeTexture = function(Self, Texture, R, G, B, A)
+			local EffectiveTexture = (Texture ~= "") and Texture or "Interface\\Cooldown\\edge"
+
+			if ( Self._SetEdgeTexture == EffectiveTexture and
+				Self._SetEdgeColorR == R and Self._SetEdgeColorG == G and
+				Self._SetEdgeColorB == B and Self._SetEdgeColorA == A ) then
+					return
+			end
+
+			Self._SetEdgeTexture = EffectiveTexture
+
+			if ( R or G or B or A ) then
+				Self._SetEdgeColorR = R
+				Self._SetEdgeColorG = G
+				Self._SetEdgeColorB = B
+				Self._SetEdgeColorA = A
+			end
+
+			local Swipe = Self._Swipe
+			if ( not Swipe or not Swipe.Parent ) then
+				Self:SetSwipeTexture("", 0, 0, 0, .65)
+				if ( not Swipe ) then return end
+				Swipe = Self._Swipe
+			end
+
+			local Edge = Swipe[6]
+			if ( Edge ) then
+				local TextureObj = Edge.Texture
+				TextureObj:SetTexture(EffectiveTexture)
+				if ( Self._SetEdgeColorR ) then
+					TextureObj:SetVertexColor(Self._SetEdgeColorR, Self._SetEdgeColorG, Self._SetEdgeColorB, Self._SetEdgeColorA or 1)
+				end
+			end
+		end,
 
 		SetHideCountdownNumbers = function(Self, HideNumbers)
 			Self.noCooldownCount = (HideNumbers) and true or nil -- OmniCC
@@ -1165,22 +1245,21 @@ UIObject = {
 
 			local Swipe = Self._Swipe
 			if ( Swipe and Swipe.Parent ) then
-				if ( not (R and G and B and A) ) then
-					Error(Format('Usage: %s:SetSwipeColor(r, g, b, a)', Self:GetName() or '<unnamed>'), 2)
+				if ( not (R and G and B) ) then
+					Error(Format('Usage: %s:SetSwipeColor(r, g, b[, a])', Self:GetName() or '<unnamed>'), 2)
 				end
 
 				for i=1, 5 do -- Quadrants, Wedge
 					local SwipeTexture = Swipe[i].Texture
-
 					if ( not Self._SetSwipeTexture ) then
-						SwipeTexture:SetTexture(R, G, B, A)
+						SwipeTexture:SetTexture(R, G, B, A or .65)
 						SwipeTexture:SetVertexColor(1, 1, 1, 1)
 					else
-						SwipeTexture:SetVertexColor(R, G, B, A)
+						SwipeTexture:SetVertexColor(R, G, B, A or .65)
 					end
 				end
 			elseif ( A ) then
-				Self:SetAlpha(A)
+				Self:SetAlpha(A) -- Support for other implementations.
 			end
 		end,
 
@@ -1190,19 +1269,17 @@ UIObject = {
 			Self._SetUseCircularEdge = UseCircularEdge or nil
 
 			local Swipe = Self._Swipe
-			if ( Swipe and Swipe.Parent ) then
-				local Edge = Swipe[6]
+			if ( not Swipe or not Swipe.Parent ) then
+				Self:SetSwipeTexture("", 0, 0, 0, .65)
+				if ( not Swipe ) then return end
+				Swipe = Self._Swipe
+			end
 
-				if ( Edge ) then
-					local Texture = Edge.Texture
-
-					Texture:ClearAllPoints()
-					if ( UseCircularEdge ) then
-						Texture:SetAllPoints(Edge)
-					else
-						Texture:SetPoint("TOPLEFT", Edge, -12, 12)
-						Texture:SetPoint("BOTTOMRIGHT", Edge, 12, -12)
-					end
+			if ( Self:IsShown() ) then
+				-- Trigger layout logic to update edge geometry & scaling
+				local CooldownCaptureShowFunc = Self:GetScript("OnShow")
+				if ( CooldownCaptureShowFunc ) then
+					CooldownCaptureShowFunc(Self)
 				end
 			end
 		end,

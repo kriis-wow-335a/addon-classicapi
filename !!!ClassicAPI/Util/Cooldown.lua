@@ -2,6 +2,7 @@ local _, Private = ...
 
 local Cos = cos
 local Sin = sin
+local Sqrt = math.sqrt
 local GetTime = GetTime
 local Floor = math.floor
 local CreateFrame = CreateFrame
@@ -36,13 +37,13 @@ local function CooldownCaptureSetAlpha(Self, Value)
 	SetCooldownAlpha(Self._Swipe, Value)
 end
 
-local function CooldownCaptureEdge(Swipe, Enabled)
+local function CooldownCaptureEdge(Swipe, Enabled, Width, Height)
 	local Edge = Swipe[6]
 
 	if ( Enabled ) then
-		if ( not Edge ) then
-			local Parent = Swipe.Parent
+		local Parent = Swipe.Parent
 
+		if ( not Edge ) then
 			-- Edge (Swipe[6])
 			Edge = CreateFrame("ScrollFrame", nil, Swipe)
 			Edge:SetPoint("TOPLEFT", Parent)
@@ -53,12 +54,10 @@ local function CooldownCaptureEdge(Swipe, Enabled)
 				Edge:SetScrollChild(Anchor)
 
 					local Texture = Anchor:CreateTexture(nil, "ARTWORK")
-					Texture:SetTexture("Interface\\Cooldown\\edge")
-					if ( Parent._SetUseCircularEdge ) then
-						Texture:SetAllPoints(Edge)
-					else
-						Texture:SetPoint("TOPLEFT", Edge, -12, 12)
-						Texture:SetPoint("BOTTOMRIGHT", Edge, 12, -12)
+					Texture:SetTexture(Parent._SetEdgeTexture or "Interface\\Cooldown\\edge")
+
+					if ( Parent._SetEdgeColorR ) then
+						Texture:SetVertexColor(Parent._SetEdgeColorR, Parent._SetEdgeColorG, Parent._SetEdgeColorB, Parent._SetEdgeColorA or 1)
 					end
 
 					local Anim = Texture:CreateAnimationGroup()
@@ -72,6 +71,20 @@ local function CooldownCaptureEdge(Swipe, Enabled)
 
 			Edge.Texture, Edge.Rotation = Texture, Rotation
 			Swipe[6] = Edge
+		end
+
+		-- Edge Scaling
+		local Scale = Parent._SetEdgeScale or 1
+		local EffectiveScale = Parent:GetEffectiveScale() or 1
+		local EdgeWidth = (55 * Scale) / EffectiveScale
+
+		if ( Parent._SetUseCircularEdge ) then
+			Edge.Texture:SetPoint("TOPLEFT", Edge, "TOPLEFT", (Width / 2) - (EdgeWidth / 2), 0)
+			Edge.Texture:SetPoint("BOTTOMRIGHT", Edge, "BOTTOMLEFT", (Width / 2) + (EdgeWidth / 2), 0)
+		else
+			local ExtraHeight = (Sqrt(Width * Width + Height * Height) / 2) - (Height / 2)
+			Edge.Texture:SetPoint("TOPLEFT", Edge, "TOPLEFT", (Width / 2) - (EdgeWidth / 2), ExtraHeight)
+			Edge.Texture:SetPoint("BOTTOMRIGHT", Edge, "BOTTOMLEFT", (Width / 2) + (EdgeWidth / 2), -ExtraHeight)
 		end
 
 		Edge:Show()
@@ -201,15 +214,15 @@ local function CooldownCaptureShow(Self)
 			Swipe.Reverse = Reverse
 		end
 
-		local Edge = Self:GetDrawEdge() or nil
-		if ( Edge ~= Swipe.DrawEdge ) then
-			Swipe.DrawEdge = Edge
-			CooldownCaptureEdge(Swipe, Edge)
-		end
-
 		local Width, Height = Swipe:GetSize()
 		Swipe.Aspect = Width/Height
 		Swipe[5].Texture:SetSize(Width, Height) -- Wedge
+
+		local DrawEdge = Self:GetDrawEdge() or nil
+		if ( Swipe.DrawEdge ~= DrawEdge ) then
+			Swipe.DrawEdge = DrawEdge
+		end
+		CooldownCaptureEdge(Swipe, DrawEdge, Width, Height)
 
 		SetCooldownAlpha(Self, 0)
 		Swipe:Show()
@@ -259,6 +272,7 @@ local function CooldownCapture(Self, Enabled)
 			-- Hooks
 			Self:HookScript("OnShow", CooldownCaptureShow)
 			Self:HookScript("OnHide", CooldownCaptureHide)
+			Self:HookScript("OnSizeChanged", CooldownCaptureShow)
 
 			Self._Swipe = Swipe
 		end
@@ -270,6 +284,10 @@ local function CooldownCapture(Self, Enabled)
 			Self.SetAlpha = CooldownCaptureSetAlpha
 
 			Swipe:SetScript("OnUpdate", CooldownCaptureTimer)
+
+			if ( Self:IsShown() ) then
+				CooldownCaptureShow(Self)
+			end
 		end
 
 		return Swipe
