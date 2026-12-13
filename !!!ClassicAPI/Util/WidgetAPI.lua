@@ -25,7 +25,7 @@
 		"UIObject" class entry) in an IIFE so locals stay scoped, aren't recreated per call,
 		and don't turn the top of the file into a junk drawer of orphaned helpers.
 
-		If method(s) already exist define a "Prehook" or "Posthook" table within the object class:
+		If method(s) already exist define a "PreHook" or "PostHook" table within the object class:
 			FrameScriptObject = {
 				Posthook = {
 					GetName = function()end
@@ -197,12 +197,12 @@ local UIObject = {
 
 		SetIgnoreParentAlpha = function(Self, Ignore)
 			-- Incomplete, placeholder, potentially impossible to implement
-			Self._IgnoreParentAlpha = Ignore
+			Self._IgnoreParentAlpha = (Ignore) and true or nil
 		end,
 
 		SetIgnoreParentScale = function(Self, Ignore)
 			-- Incomplete, placeholder, potentially impossible to implement
-			Self._IgnoreParentScale = Ignore
+			Self._IgnoreParentScale = (Ignore) and true or nil
 		end,
 	},
 
@@ -218,7 +218,7 @@ local UIObject = {
 		end,
 
 		GetDesaturation = function(Self)
-			return Self._Desaturation
+			return Self._Desaturation or 0
 		end,
 
 		GetRotation = function(Self)
@@ -234,7 +234,7 @@ local UIObject = {
 		end,
 
 		IsSnappingToPixelGrid = function(Self)
-			return Self._SnappingToPixelGrid
+			return Self._SnappingToPixelGrid or false
 		end,
 
 		SetAtlas = function(Self, AtlasName, UseAtlasSize, FilterMode, ResetTexCoords)
@@ -276,7 +276,10 @@ local UIObject = {
 		end,
 
 		SetDesaturation = function(Self, Desaturation)
-			Self:SetDesaturated(Desaturation)
+			if ( Type(Desaturation) ~= "number" ) then
+				Error(Format('Usage: %s:SetDesaturation(number)', Self:GetName() or '<unnamed>'), 2)
+			end
+			Self:SetDesaturated(Desaturation > 0)
 			Self._Desaturation = Desaturation
 		end,
 
@@ -284,7 +287,7 @@ local UIObject = {
 
 		SetSnapToPixelGrid = function(Self, Snap)
 			-- Incomplete, placeholder, potentially impossible to implement
-			Self._SnappingToPixelGrid = Snap
+			Self._SnappingToPixelGrid = (Snap) and true or nil
 		end,
 
 		SetTexelSnappingBias = function(Self, Bias)
@@ -393,6 +396,19 @@ local UIObject = {
 		SetPlaying = function(Self, Play)
 			if ( Play ) then Self:Play() else Self:Stop() end
 		end,
+
+		SetToFinalAlpha = function(Self, ToFinalAlpha)
+			-- Deferred: emulating Retail Alpha + SetToFinalAlpha in 3.3.5a is tricky because the
+			-- engine applies relative offsets on top of base alpha, resets/discards alpha writes
+			-- around finish/stop/next-frame teardown, has edge cases with sibling/order chains,
+			-- looping groups, and SetScript wiping hooks, and stopping early can fire OnStop
+			-- instead of group OnFinished.
+			Self._ToFinalAlpha = (ToFinalAlpha) and true or nil
+		end,
+
+		IsSetToFinalAlpha = function(Self)
+			return Self._ToFinalAlpha or false
+		end,
 	},
 
 	Animation = {
@@ -412,7 +428,7 @@ local UIObject = {
 		end,
 
 		GetToAlpha = function(Self)
-			return Self._ToAlpha or 0
+			return Self._ToAlpha or 1
 		end,
 
 		SetFromAlpha = function(Self, From)
@@ -421,10 +437,7 @@ local UIObject = {
 			end
 
 			Self._FromAlpha = From
-
-			if ( Self._ToAlpha ) then
-				Self:SetChange(Self._ToAlpha - From)
-			end
+			Self:SetChange((Self._ToAlpha or 1) - From)
 		end,
 
 		SetToAlpha = function(Self, To)
@@ -433,10 +446,7 @@ local UIObject = {
 			end
 
 			Self._ToAlpha = To
-
-			if ( Self._FromAlpha ) then
-				Self:SetChange(To - Self._FromAlpha)
-			end
+			Self:SetChange(To - (Self._FromAlpha or 0))
 		end,
 	},
 
@@ -501,7 +511,7 @@ local UIObject = {
 		end)(),
 
 		DoesClipChildren = function(Self)
-			return (Self._ClipsChildren and Self._ClipsChildren:IsShown())
+			return (Self._ClipsChildren and Self._ClipsChildren:IsShown()) and true or false
 		end,
 
 		GetResizeBounds = function(Self)
@@ -561,6 +571,8 @@ local UIObject = {
 		end,
 
 		SetUsingParentLevel = function(Self, UsingParentLevel)
+			UsingParentLevel = UsingParentLevel and true or nil
+
 			if ( Self._UsingParentLevel ~= UsingParentLevel ) then
 				if ( UsingParentLevel ) then
 					Self._OrigFrameLevel = Self:GetFrameLevel()
@@ -577,7 +589,7 @@ local UIObject = {
 		CreateLine = (function()
 			local LineUpdate
 
-			local function UIObjectOrder(Point)
+			local function LineOrder(Point)
 				return ((Point == "LEFT" or Point == "TOP") and 0) or ((Point == "RIGHT" or Point == "BOTTOM") and 2) or 1
 			end
 
@@ -631,7 +643,7 @@ local UIObject = {
 				end
 
 				if ( StartV and StartV == EndV and StartY == EndY ) then
-					if ( UIObjectOrder(StartH) > UIObjectOrder(EndH) or (StartH == EndH and StartX > EndX) ) then
+					if ( LineOrder(StartH) > LineOrder(EndH) or (StartH == EndH and StartX > EndX) ) then
 						StartX, EndX, StartH, EndH = EndX, StartX, EndH, StartH
 					end
 
@@ -639,7 +651,7 @@ local UIObject = {
 					Self:SetPoint("TOPLEFT", StartTarget, ((LeftAnchor ~= "") and LeftAnchor or "CENTER"), StartX, StartY + Thickness / 2)
 					Self:SetPoint("BOTTOMRIGHT", StartTarget, ((RightAnchor ~= "") and RightAnchor or "CENTER"), EndX, StartY - Thickness / 2)
 				elseif ( StartH and StartH == EndH and StartX == EndX ) then
-					if ( UIObjectOrder(StartV) > UIObjectOrder(EndV) or (StartV == EndV and StartY < EndY) ) then
+					if ( LineOrder(StartV) > LineOrder(EndV) or (StartV == EndV and StartY < EndY) ) then
 						StartY, EndY, StartV, EndV = EndY, StartY, EndV, StartV
 					end
 
@@ -901,7 +913,7 @@ local UIObject = {
 
 	EditBox = {
 		Enable = function(Self)
-			Self._Enabled = true
+			Self._Disabled = nil
 			Self:SetFontObject("GameFontWhite")
 			Self:EnableMouse(true)
 			Self:ClearFocus()
@@ -912,7 +924,7 @@ local UIObject = {
 		end,
 
 		Disable = function(Self)
-			Self._Enabled = nil
+			Self._Disabled = true
 			Self:SetFontObject("GameFontDisable")
 			Self:EnableMouse(false)
 			Self:ClearFocus()
@@ -931,7 +943,7 @@ local UIObject = {
 		end,
 
 		IsEnabled = function(Self)
-			return Self._Enabled or false
+			return Self._Disabled ~= true
 		end,
 	},
 
@@ -1024,7 +1036,7 @@ local UIObject = {
 		end,
 
 		GetEdgeScale = function(Self)
-			return 1
+			return Self._SetEdgeScale or 1
 		end,
 
 		GetRotation = function(Self)
@@ -1220,9 +1232,10 @@ local UIObject = {
 		end,
 
 		SetUseCircularEdge = function(Self, UseCircularEdge)
-			if ( Self._SetUseCircularEdge == UseCircularEdge ) then return end
+			UseCircularEdge = (UseCircularEdge) and true or nil
 
-			Self._SetUseCircularEdge = UseCircularEdge or nil
+			if ( Self._SetUseCircularEdge == UseCircularEdge ) then return end
+			Self._SetUseCircularEdge = UseCircularEdge
 
 			local Swipe = Self._Swipe
 			if ( not Swipe or not Swipe.Parent ) then
@@ -1339,7 +1352,7 @@ local UIObject = {
 		end,
 	},
 
-	-- Currently no methods.
+	-- Unused classes, but required for processing.
 	FontInstance = true,
 	Font = true,
 	Path = true,
@@ -1494,7 +1507,7 @@ end
 for Class in Pairs(UIObject) do
 	local Object = GetObject(Class)
 	if ( Object ) then
-		local Metatable = ( Object == true ) and _G[Class] or GetMetaTable(Object).__index
+		local Metatable = (Object == true) and _G[Class] or GetMetaTable(Object).__index
 		if ( Metatable ) then
 			Process(Metatable)
 		end
