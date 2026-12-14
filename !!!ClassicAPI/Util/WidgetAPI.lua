@@ -1188,32 +1188,34 @@ local UIObject = {
 		end,
 
 		SetSwipeColor = function(Self, R, G, B, A)
-			if ( Self._SetSwipeTextureR == R and Self._SetSwipeTextureG == G and
-				Self._SetSwipeTextureB == B and Self._SetSwipeTextureA == A ) then
-					return
+			if ( not (R and G and B) ) then
+				Error(Format('Usage: %s:SetSwipeColor(r, g, b[, a])', Self:GetName() or '<unnamed>'), 2)
 			end
 
-			Self._SetSwipeTextureR = R
-			Self._SetSwipeTextureG = G
-			Self._SetSwipeTextureB = B
-			Self._SetSwipeTextureA = A
+			A = A or 1
 
 			local Swipe = Self._Swipe
 			if ( Swipe and Swipe.Parent ) then
-				if ( not (R and G and B) ) then
-					Error(Format('Usage: %s:SetSwipeColor(r, g, b[, a])', Self:GetName() or '<unnamed>'), 2)
+				if ( Self._SetSwipeTextureR == R and Self._SetSwipeTextureG == G and
+					Self._SetSwipeTextureB == B and Self._SetSwipeTextureA == A ) then
+						return
 				end
+
+				Self._SetSwipeTextureR = R
+				Self._SetSwipeTextureG = G
+				Self._SetSwipeTextureB = B
+				Self._SetSwipeTextureA = A
 
 				for i=1, 5 do -- Quadrants, Wedge
 					local SwipeTexture = Swipe[i].Texture
 					if ( not Self._SetSwipeTexture ) then
-						SwipeTexture:SetTexture(R, G, B, A or .65)
+						SwipeTexture:SetTexture(R, G, B, A)
 						SwipeTexture:SetVertexColor(1, 1, 1, 1)
 					else
-						SwipeTexture:SetVertexColor(R, G, B, A or .65)
+						SwipeTexture:SetVertexColor(R, G, B, A)
 					end
 				end
-			elseif ( A ) then
+			else
 				Self:SetAlpha(A) -- Support for other implementations.
 			end
 		end,
