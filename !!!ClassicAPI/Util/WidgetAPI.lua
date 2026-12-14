@@ -396,19 +396,6 @@ local UIObject = {
 		SetPlaying = function(Self, Play)
 			if ( Play ) then Self:Play() else Self:Stop() end
 		end,
-
-		SetToFinalAlpha = function(Self, ToFinalAlpha)
-			-- Deferred: emulating Retail Alpha + SetToFinalAlpha in 3.3.5a is tricky because the
-			-- engine applies relative offsets on top of base alpha, resets/discards alpha writes
-			-- around finish/stop/next-frame teardown, has edge cases with sibling/order chains,
-			-- looping groups, and SetScript wiping hooks, and stopping early can fire OnStop
-			-- instead of group OnFinished.
-			Self._ToFinalAlpha = (ToFinalAlpha) and true or nil
-		end,
-
-		IsSetToFinalAlpha = function(Self)
-			return Self._ToFinalAlpha or false
-		end,
 	},
 
 	Animation = {
