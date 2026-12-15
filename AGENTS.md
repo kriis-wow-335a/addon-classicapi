@@ -14,28 +14,28 @@ Understanding where files live is critical for maintaining architectural consist
 ```text
 !!!ClassicAPI/
 ├── !!!ClassicAPI.toc               # Main addon TOC file defining file load order.
-├── Util/                           # Central core files location.
+├── Util/                           # Central core files location and C_* namespace modules.
 │   ├── ClassicAPI.lua              # Primarily used to initialize default functions or systems used within the Private scope.
 │   ├── C_Timer.lua                 # Optimized timer system to emulate modern C_Timer, implemented on the older client using the animation system.
+│   ├── C_Item.lua, C_Spell.lua, etc. # Modular C_* namespace emulations for modern container, item, spell, quest, etc. APIs.
 │   ├── EventHandler.lua            # System to callback registered emulated modern events, can also handle different types of callbacks.
 │   ├── Compatibility.lua           # Handles compatibility workarounds for various addons.
 │   ├── WidgetAPI.lua               # A system to automatically add or modify methods/functions on an object with inheritance, all children receive the methods of the parent. This is used to modify or add the modern WidgetAPI.
-│   ├── HealPrediction.lua          # Emulation for modern UNIT_HEAL_PREDICTION event, relying on our EventHandler.lua system. It lazy loads a reference to LibHealComm-3.0 library, an addon that needs this event must emebed/load the library for it to return valid healing information.
+│   ├── Mixin.lua, Pools.lua, etc.  # Modern utility libraries, mixins, pools, and helper classes.
 │   ├── API.lua                     # Misc API functions that don't fit within a certain file/category.
 │   └── ...
 ├── Templates/                      # XML Templates and related helpers.
-│   ├── Load.xml                    # Main file defining template load order.
 │   ├── InterfaceOptions.lua        # Helps adjust the older interface options window size to provide support for modern addons.
 │   ├── UIPanelTemplates.lua        # General template functions backported from modern/classic client versions.
 │   ├── UIPanelTemplates.xml        # General template XML backported from modern/classic client versions.
 │   ├── C_UIDropDownMenu.lua        # Custom C_UIDropDownMenu implementation to avoid taint issues with Blizzard's UIDropDownMenu.
 │   ├── C_UIDropDownMenu.xml        # Custom C_UIDropDownMenu XML definitions.
 │   ├── C_EasyMenu.lua              # Custom C_EasyMenu implementation to avoid taint issues with Blizzard's EasyMenu.
-│   ├── Backdrop.lua                # Stores default backdrop definitions and BackdropTemplateMixin (relies on Util/NineSliceUtil.lua).
+│   ├── Backdrop.lua                # Stores default backdrop definitions and BackdropTemplateMixin.
 │   ├── Backdrop.xml                # Backport of BackdropTemplate from modern client versions.
 │   ├── ActionBarFrame.xml          # Backported templates specifically for ActionBarFrame.xml in modern clients.
 │   └── XML_Helper.lua              # XML helper functions.
-└── Texture/                        # Textures backported directly from modern versions of the game. Keep it minimal, only for mandatory/globally used, since it will cause our project to grow too large in size.
+└── Texture/                        # Textures backported directly from modern versions of the game. Keep it minimal, only for mandatory/globally used.
 ```
 
 ---
@@ -50,13 +50,13 @@ Understanding where files live is critical for maintaining architectural consist
 
 ### **2. Whitespace, Indentation & Semicolons**
 * **Indentation:** Use **Tabs**, never spaces.
-* **Conditional Spacing ("Loose" Parentheses):** Use spaces inside parentheses for conditionals and table lookups:
+* **Conditional Spacing ("Loose" Parentheses):** Use spaces inside parentheses for `if` statements only:
     * *Correct:* `if ( Objects ) then`
     * *Incorrect:* `if(Objects)then`
 * **Semicolons:** Avoid using semicolons in new files. When modifying existing files, be consistent with surrounding code, but err on the side of no semicolons.
 
 ### **3. Scoping & Namespaces**
-* **Private Namespace:** Use the `local _, Private = ...` pattern at the top of files to share data safely across the add-on namespace without polluting the global environment.
+* **Private Namespace:** Use `local _, Private = ...` at the top of a file only when sharing state or helpers across add-on files via `Private`. Do not include it in self-contained files that do not reference `Private`.
 * **Internal Storage:** Prefix internal data stored on WoW UI objects with an underscore (e.g., `Self._Atlas`, `Self._Forbidden`) to prevent collisions with other add-ons or the game engine.
 
 ---
@@ -73,7 +73,8 @@ Understanding where files live is critical for maintaining architectural consist
 ## Architecture & Engineering Patterns
 * **Widget Inheritance:** When adding new widget methods, hook into the correct parent in the [WoW Widget Hierarchy](https://warcraft.wiki.gg/wiki/Widget_API) (e.g., `ScriptRegion` vs `Frame`) so children inherit methods automatically.
 * **API Safety & Hooks:** Avoid directly overriding native functions where possible. When modifying widgets, use `PreHook` or `PostHook` patterns to prevent engine taint and runtime errors.
-* **Event Handling:** All emulated events must flow through the centralized `EventHandler` system.
+* **Event Handling & Callbacks:** All emulated events must flow through the centralized `EventHandler` system. Instead of creating custom frames and calling `SetScript("OnEvent")` for modules or files, use `Private.Frame` in combination with `WidgetAPI` frame methods (`RegisterEventCallback`, `UnregisterEventCallback`, `RegisterUnitEventCallback`, `UnregisterUnitEventCallback`) rather than duplicating frame creation.
+* **Shared Private Utilities:** Leverage shared core objects and utilities initialized in `Util/ClassicAPI.lua` (such as `Private.Frame`, `Private.TEXTURE_PATH`, `Private.Tooltip`, and dummy helpers like `Private.Void`, `Private.True`, `Private.False`, `Private.Zero`) rather than re-creating them per file.
 
 ---
 

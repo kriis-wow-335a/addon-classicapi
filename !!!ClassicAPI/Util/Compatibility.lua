@@ -1,3 +1,5 @@
+local _, Private = ...
+
 local _G = _G
 local Type = type
 local Select = select
@@ -10,7 +12,7 @@ local GetAddOnMetadata = GetAddOnMetadata
 local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
 local GetAddOnDependencies = GetAddOnDependencies
 
-local Engine, GlobalRegistry, InterceptRegistry, DepsRegistry
+local EventReady, GlobalRegistry, InterceptRegistry, DepsRegistry
 
 local MODE_RESTORE_GLOBALS = 1
 local MODE_ALERT_INCOMPATIBLE = 2
@@ -26,40 +28,41 @@ local function GetVersionValue(VersionStr)
 	return (Major * 10000) + (Minor * 100) + Patch
 end
 
-local function Process(Self, Event, AddOn)
-	if ( Event == "ADDON_LOADED" ) then
-		-- Intercept
-		local Intercept = InterceptRegistry and InterceptRegistry[AddOn]
-		if ( Intercept ) then
-			for i = 1, #Intercept do _G[Intercept[i]] = nil end
-			InterceptRegistry[AddOn] = nil
-		end
+local function ADDON_LOADED(AddOn)
+	-- Intercept
+	local Intercept = InterceptRegistry and InterceptRegistry[AddOn]
+	if ( Intercept ) then
+		for i = 1, #Intercept do _G[Intercept[i]] = nil end
+		InterceptRegistry[AddOn] = nil
+	end
 
-		-- Global
-		if ( GlobalRegistry ) then
-			local TargetParent = DepsRegistry and DepsRegistry[AddOn]
-			local LookupName = TargetParent or AddOn
+	-- Global
+	if ( GlobalRegistry ) then
+		local TargetParent = DepsRegistry and DepsRegistry[AddOn]
+		local LookupName = TargetParent or AddOn
 
-			local Global = GlobalRegistry[LookupName]
-			if ( Global ) then
-				Global.__Deps = Global.__Deps - 1
-				if ( Global.__Deps <= 0 ) then
-					for i = 1, #Global do
-						local Key = Global[i]
-						_G[Key] = Global[Key]
-					end
-					GlobalRegistry[LookupName] = nil
+		local Global = GlobalRegistry[LookupName]
+		if ( Global ) then
+			Global.__Deps = Global.__Deps - 1
+			if ( Global.__Deps <= 0 ) then
+				for i = 1, #Global do
+					local Key = Global[i]
+					_G[Key] = Global[Key]
 				end
+				GlobalRegistry[LookupName] = nil
 			end
 		end
-	else
-		GlobalRegistry = nil
-		InterceptRegistry = nil
-		DepsRegistry = nil
-		Self:UnregisterEvent(Event)
-		Self:UnregisterEvent("ADDON_LOADED")
-		Self:SetScript("OnEvent", nil)
 	end
+end
+
+local function PLAYER_LOGIN()
+	GlobalRegistry = nil
+	InterceptRegistry = nil
+	DepsRegistry = nil
+	EventReady = nil
+
+	Private.Frame:UnregisterEventCallback("ADDON_LOADED", ADDON_LOADED)
+	Private.Frame:UnregisterEventCallback("PLAYER_LOGIN", PLAYER_LOGIN)
 end
 
 local function Register(AddOn, Mode, VersionReq, ...)
@@ -114,11 +117,10 @@ local function Register(AddOn, Mode, VersionReq, ...)
 
 			StaticPopup_Show(PopupID, AddOn)
 		else
-			if ( not Engine ) then
-				Engine = CreateFrame("Frame")
-				Engine:SetScript("OnEvent", Process)
-				Engine:RegisterEvent("ADDON_LOADED")
-				Engine:RegisterEvent("PLAYER_LOGIN")
+			if ( not EventReady ) then
+				Private.Frame:RegisterEventCallback("ADDON_LOADED", ADDON_LOADED)
+				Private.Frame:RegisterEventCallback("PLAYER_LOGIN", PLAYER_LOGIN)
+				EventReady = true
 			end
 
 			local IsPreload = (Mode == MODE_INTERCEPT_PRELOAD)

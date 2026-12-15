@@ -192,14 +192,16 @@ EventHandler.Define("Event", "ITEM_DATA_LOAD_RESULT")
 --EventHandler.Define("Event", "QUEST_DATA_LOAD_RESULT")
 --EventHandler.Define("Event", "SPELL_DATA_LOAD_RESULT")
 
--- [ClassicAPI.lua:PLAYER_ENTERING_WORLD] A switch to delay processing until in the world.
+-- Delay processing until in the world.
 function Private.AsyncCallbackSystemReady()
+	Private.Frame:UnregisterEventCallback("PLAYER_ENTERING_WORLD", Private.AsyncCallbackSystemReady)
 	Private.AsyncCallbackSystemReady = nil
 
 	ItemEventListener:Init()
 	--QuestEventListener.Init()
 	--SpellEventListener.Init()
 end
+Private.Frame:RegisterEventCallback("PLAYER_ENTERING_WORLD", Private.AsyncCallbackSystemReady)
 
 -- Global
 _G.AsyncCallbackAPIType = AsyncCallbackAPIType
