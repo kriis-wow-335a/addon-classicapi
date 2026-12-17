@@ -6,16 +6,12 @@
 
 [**ClassicAPI**](#) is simply an addon that stores and emulates certain functions, templates, and systems from WoW Classic. The goal is to streamline the development process a bit to alleviate time spent backporting. Not everything can be ported, but bridging the gap as much as possible, allowing the compatibility and creation of more modern addons, improving the gameplay experience on the older 3.3.5a client.
 
-:warning: **Note: Still in early development, many features will be missing!**
-
 #### ⋮ KEY FEATURES
 
 - Unified backport of functions, templates and systems across addons.
 - It's just a regular addon, no need to patch, or modify your client in any way.
 
-#### ⋮ COMMANDS
-
-<kbd>none</kbd> 
+> [!caution] :warning: Still in early development, many features will be missing!
 
 > [!note] ↳ Still looking for more information?
 > You may find additional details on the [**Wiki**](https://gitlab.com/tsoukie-3.3.5/classicapi/-/wikis/home).
@@ -52,6 +48,11 @@ Client Directory
             └── ...
 </pre>
 </details>
+
+---
+
+> [!important] Server Compatibility & Support
+> For information regarding supported servers, compatibility, and known limitations, see the [**Server Compatibility**](https://gitlab.com/tsoukie-3.3.5/classicapi/-/wikis/home/server-compatibility) page.
 
 <br />
 
