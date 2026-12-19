@@ -6,19 +6,19 @@
 
 [**ClassicAPI**](#) is simply an addon that stores and emulates certain functions, templates, and systems from WoW Classic. The goal is to streamline the development process a bit to alleviate time spent backporting. Not everything can be ported, but bridging the gap as much as possible, allowing the compatibility and creation of more modern addons, improving the gameplay experience on the older 3.3.5a client.
 
-:warning: **Note: Still in early development, many features will be missing!**
-
 #### ⋮ KEY FEATURES
 
 - Unified backport of functions, templates and systems across addons.
-- It's just a regular addon, no need to patch, or modify your client in any way.
+- It's just a regular addon, no need to patch or modify your client in any way.
 
-#### ⋮ COMMANDS
+> [!caution] ⚠︎ Still in early development, many features will be missing!
 
-<kbd>none</kbd> 
+---
 
 > [!note] ↳ Still looking for more information?
 > You may find additional details on the [**Wiki**](https://gitlab.com/tsoukie-3.3.5/classicapi/-/wikis/home).
+
+---
 
 <br />
 
@@ -30,9 +30,7 @@
 
 Latest Release and Changes `[.zip, .tar.gz, ...]`:
 
-#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases" target="_blank">ClassicAPI</a>
-
-Required Client Version: 3.3.5a (Vanilla, TBC, WotLK) | <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases" target="_blank">⌕ All Releases</a>
+#### <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases/permalink/latest" target="_blank">⇣ ClassicAPI</a> | <a href="https://gitlab.com/tsoukie-3.3.5/classicapi/-/releases" target="_blank">⌕ All Releases</a>
 
 <details>
 <summary>Installation Instructions</summary>
@@ -53,11 +51,23 @@ Client Directory
 </pre>
 </details>
 
+---
+
+> [!note] Required Client: Standard 3.3.5a (Build 12340)
+> Includes original Vanilla, The Burning Crusade, and Wrath of the Lich King game data. Custom or modified clients are not officially supported, and behavior may vary depending on client changes.
+
+---
+
+> [!note] Server Compatibility & Support
+> For information regarding supported servers, compatibility, and known limitations, see the [**Server Compatibility**](https://gitlab.com/tsoukie-3.3.5/classicapi/-/wikis/home/server-compatibility) page.
+
+---
+
 <br />
 
 # Reporting Issues
 
-If you experience any problems, please report the issue [here](https://gitlab.com/tsoukie-3.3.5/classicapi/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
+If you experience any problems, please report the issue [here](https://gitlab.com/tsoukie-3.3.5/classicapi/-/issues). Doing so is the best way for us to track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
 
 <br />
 
