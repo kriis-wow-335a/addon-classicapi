@@ -1447,9 +1447,13 @@ local function GetObject(Class)
 		else
 			-- Exception handling for "Frame", "Button", etc.
 			-- It will safely fail for abstract classes "ScriptRegion", "FrameScriptObject", etc.
-			local Success
-			Success, Object = PCall(CreateFrame, Class)
-			if ( not Success ) then return end
+			if ( Class == "Frame" ) then
+				Object = Private.Frame
+			else
+				local Success
+				Success, Object = PCall(CreateFrame, Class)
+				if ( not Success ) then return end
+			end
 		end
 
 		if ( Object ~= true and Object.Hide ) then
@@ -1484,7 +1488,7 @@ local function Process(Metatable)
 			for Method, Function in Pairs(Data) do
 				if ( Method == "PreHook" or Method == "PostHook" ) then
 					Hook(Method, Metatable, Function)
-				else
+				elseif ( not Metatable[Method] ) then
 					Metatable[Method] = Function
 				end
 			end
