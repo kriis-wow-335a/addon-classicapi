@@ -1,6 +1,8 @@
+if ( C_CVar ) then return end
+
 local _, Private = ...
 
-local C_CVar = C_CVar or {}
+local C_CVar = {}
 
 C_CVar.GetCVar = GetCVar
 C_CVar.SetCVar = SetCVar
