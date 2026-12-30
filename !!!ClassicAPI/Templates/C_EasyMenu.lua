@@ -11,14 +11,13 @@
 --		x - x offset
 --		y - y offset
 --		displayMode - border type
---		autoHideDelay - how long until the menu disappears
 --
 --
-function C_EasyMenu(menuList, menuFrame, anchor, x, y, displayMode, autoHideDelay )
+function C_EasyMenu(menuList, menuFrame, anchor, x, y, displayMode)
 	if ( displayMode == "MENU" ) then
 		menuFrame.displayMode = displayMode;
 	end
-	C_UIDropDownMenu_Initialize(menuFrame, EasyMenu_Initialize, displayMode, nil, menuList);
+	C_UIDropDownMenu_Initialize(menuFrame, C_EasyMenu_Initialize, displayMode, nil, menuList);
 	C_ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList);	
 end
 

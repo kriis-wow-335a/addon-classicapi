@@ -51,6 +51,22 @@ C_UIDropDownMenu_OnUpdate = UIDropDownMenu_OnUpdate
 C_UIDropDownMenu_StartCounting = UIDropDownMenu_StartCounting
 C_UIDropDownMenu_StopCounting = UIDropDownMenu_StopCounting
 
+local function getButton(level, id)
+	return _G[listFramePrefix..level..buttonPrefix..id]
+end
+
+local function getPart(frame, part)
+	return _G[frame:GetName()..part]
+end
+
+-- button width, not counting any icon
+local function measure(button, info)
+	local width = getPart(button, "NormalText"):GetWidth() + 40
+	if ( info.hasArrow or info.hasColorSwatch ) then width = width + 10 end
+	if ( info.notCheckable ) then width = width - 30 end
+	return width + (info.padding or 0)
+end
+
 function C_UIDropDownMenuDelegate_OnAttributeChanged (self, attribute, value)
 	if ( attribute == "createframes" and value == true ) then
 		C_UIDropDownMenu_CreateFrames(self:GetAttribute("createframes-level"), self:GetAttribute("createframes-index"))
@@ -182,9 +198,7 @@ function C_UIDropDownMenu_AddButton(info, level)
 
 	if ( info.text ) then
 		button:SetText(info.colorCode and (info.colorCode..info.text.."|r") or info.text)
-		width = normalText:GetWidth() + 40
-		if ( info.hasArrow or info.hasColorSwatch ) then width = width + 10 end
-		if ( info.notCheckable ) then width = width - 30 end
+		width = measure(button, info)
 
 		if ( info.icon ) then
 			icon:SetTexture(info.icon)
@@ -199,7 +213,6 @@ function C_UIDropDownMenu_AddButton(info, level)
 			icon:Hide()
 		end
 
-		if ( info.padding ) then width = width + info.padding end
 		if ( width > listFrame.maxWidth ) then listFrame.maxWidth = width end
 
 		local fontObj = info.fontObject or GameFontHighlightSmallLeft
@@ -325,11 +338,7 @@ function C_UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 		end
 
 		if ( button:IsShown() ) then
-			local width = _G[button:GetName().."NormalText"]:GetWidth() + 40
-			if ( button.hasArrow or button.hasColorSwatch ) then width = width + 10 end
-			if ( button.notCheckable ) then width = width - 30 end
-			if ( button.padding ) then width = width + button.padding end
-			if ( width > maxWidth ) then maxWidth = width end
+			maxWidth = math.max(maxWidth, measure(button, button))
 		end
 	end
 
@@ -369,7 +378,7 @@ function C_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, 
 		listFrame:SetScale(uiScale)
 		listFrame:Hide()
 
-		local point, relativePoint, relativeTo = "TOPLEFT", "BOTTOMLEFT", nil
+		local point, relativePoint, relativeTo, anchorFrame = "TOPLEFT", "BOTTOMLEFT"
 
 		if ( level == 1 ) then
 			C_UIDropDownMenuDelegate:SetAttribute("openmenu", dropDownFrame)
@@ -394,7 +403,7 @@ function C_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, 
 		else
 			if ( not dropDownFrame ) then dropDownFrame = C_UIDROPDOWNMENU_OPEN_MENU end
 			listFrame:ClearAllPoints()
-			local anchorFrame = (strsub(button:GetParent():GetName(), 1, 12) == listFramePrefix) and button or button:GetParent()
+			anchorFrame = (strsub(button:GetParent():GetName(), 1, 12) == listFramePrefix) and button or button:GetParent()
 			listFrame:SetPoint("TOPLEFT", anchorFrame, "TOPRIGHT", 0, 0)
 		end
 
@@ -432,28 +441,21 @@ function C_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, 
 	end
 end
 
--- Remaining setter/getter functions remain unchanged as they are simple and non-looping.
+local function setSelected(frame, name, id, value, useValue)
+	frame.selectedName, frame.selectedID, frame.selectedValue = name, id, value
+	C_UIDropDownMenu_Refresh(frame, useValue)
+end
 
 function C_UIDropDownMenu_SetSelectedName(frame, name, useValue)
-	frame.selectedName = name
-	frame.selectedID = nil
-	frame.selectedValue = nil
-	C_UIDropDownMenu_Refresh(frame, useValue)
+	setSelected(frame, name, nil, nil, useValue)
 end
 
 function C_UIDropDownMenu_SetSelectedValue(frame, value, useValue)
-	-- useValue will set the value as the text, not the name
-	frame.selectedName = nil
-	frame.selectedID = nil
-	frame.selectedValue = value
-	C_UIDropDownMenu_Refresh(frame, useValue)
+	setSelected(frame, nil, nil, value, useValue)
 end
 
 function C_UIDropDownMenu_SetSelectedID(frame, id, useValue)
-	frame.selectedID = id
-	frame.selectedName = nil
-	frame.selectedValue = nil
-	C_UIDropDownMenu_Refresh(frame, useValue)
+	setSelected(frame, nil, id, nil, useValue)
 end
 
 function C_UIDropDownMenu_GetSelectedName(frame)
@@ -461,23 +463,14 @@ function C_UIDropDownMenu_GetSelectedName(frame)
 end
 
 function C_UIDropDownMenu_GetSelectedID(frame)
-	if ( frame.selectedID ) then
-		return frame.selectedID
-	else
-		-- If no explicit selectedID then try to send the id of a selected value or name
-		local button
-		for i=1, C_UIDROPDOWNMENU_MAXBUTTONS do
-			button = _G[listFramePrefix..C_UIDROPDOWNMENU_MENU_LEVEL..buttonPrefix..i]
-			-- See if checked or not
-			if ( C_UIDropDownMenu_GetSelectedName(frame) ) then
-				if ( button:GetText() == C_UIDropDownMenu_GetSelectedName(frame) ) then
-					return i
-				end
-			elseif ( C_UIDropDownMenu_GetSelectedValue(frame) ) then
-				if ( button.value == C_UIDropDownMenu_GetSelectedValue(frame) ) then
-					return i
-				end
-			end
+	if ( frame.selectedID ) then return frame.selectedID end
+	local name, value = frame.selectedName, frame.selectedValue
+	for i=1, C_UIDROPDOWNMENU_MAXBUTTONS do
+		local button = getButton(C_UIDROPDOWNMENU_MENU_LEVEL, i)
+		if ( name ) then
+			if ( button:GetText() == name ) then return i end
+		elseif ( value and button.value == value ) then
+			return i
 		end
 	end
 end
@@ -527,15 +520,11 @@ function C_UIDropDownMenuButton_OnClick(self)
 end
 
 function C_HideDropDownMenu(level)
-	local listFrame = _G[listFramePrefix..level]
-	listFrame:Hide()
+	_G[listFramePrefix..level]:Hide()
 end
 
 function C_CloseDropDownMenus(level)
-	if ( not level ) then
-		level = 1
-	end
-	for i=level, C_UIDROPDOWNMENU_MAXLEVELS do
+	for i=level or 1, C_UIDROPDOWNMENU_MAXLEVELS do
 		_G[listFramePrefix..i]:Hide()
 	end
 end
@@ -551,18 +540,9 @@ function C_UIDropDownMenu_OnHide(self)
 end
 
 function C_UIDropDownMenu_SetWidth(frame, width, padding)
-	_G[frame:GetName().."Middle"]:SetWidth(width)
-	local defaultPadding = 25
-	if ( padding ) then
-		frame:SetWidth(width + padding)
-	else
-		frame:SetWidth(width + defaultPadding + defaultPadding)
-	end
-	if ( padding ) then
-		_G[frame:GetName().."Text"]:SetWidth(width)
-	else
-		_G[frame:GetName().."Text"]:SetWidth(width - defaultPadding)
-	end
+	getPart(frame, "Middle"):SetWidth(width)
+	frame:SetWidth(width + (padding or 50))
+	getPart(frame, "Text"):SetWidth(padding and width or width - 25)
 	frame.noResize = 1
 end
 
@@ -576,29 +556,20 @@ function C_UIDropDownMenu_SetButtonWidth(frame, width)
 end
 
 function C_UIDropDownMenu_SetText(frame, text)
-	local filterText = _G[frame:GetName().."Text"]
-	filterText:SetText(text)
+	getPart(frame, "Text"):SetText(text)
 end
 
 function C_UIDropDownMenu_GetText(frame)
-	local filterText = _G[frame:GetName().."Text"]
-	return filterText:GetText()
+	return getPart(frame, "Text"):GetText()
 end
 
 function C_UIDropDownMenu_ClearAll(frame)
-	-- Previous code refreshed the menu quite often and was a performance bottleneck
-	frame.selectedID = nil
-	frame.selectedName = nil
-	frame.selectedValue = nil
+	frame.selectedName, frame.selectedID, frame.selectedValue = nil, nil, nil
 	C_UIDropDownMenu_SetText(frame, "")
-
-	local button, checkImage
 	for i=1, C_UIDROPDOWNMENU_MAXBUTTONS do
-		button = _G[listFramePrefix..C_UIDROPDOWNMENU_MENU_LEVEL..buttonPrefix..i]
+		local button = getButton(C_UIDROPDOWNMENU_MENU_LEVEL, i)
 		button:UnlockHighlight()
-
-		checkImage = _G[listFramePrefix..C_UIDROPDOWNMENU_MENU_LEVEL..buttonPrefix..i.."Check"]
-		checkImage:Hide()
+		getPart(button, "Check"):Hide()
 	end
 end
 
@@ -626,11 +597,7 @@ function C_UIDropDownMenu_SetAnchor(dropdown, xOffset, yOffset, point, relativeT
 end
 
 function C_UIDropDownMenu_GetCurrentDropDown()
-	if ( C_UIDROPDOWNMENU_OPEN_MENU ) then
-		return C_UIDROPDOWNMENU_OPEN_MENU
-	elseif ( C_UIDROPDOWNMENU_INIT_MENU ) then
-		return C_UIDROPDOWNMENU_INIT_MENU
-	end
+	return C_UIDROPDOWNMENU_OPEN_MENU or C_UIDROPDOWNMENU_INIT_MENU
 end
 
 function C_UIDropDownMenuButton_GetChecked(self)
@@ -641,62 +608,69 @@ function C_UIDropDownMenuButton_GetName(self)
 	return _G[self:GetName().."NormalText"]:GetText()
 end
 
-function C_UIDropDownMenuButton_C_OpenColorPicker(self, button)
+function C_UIDropDownMenuButton_OpenColorPicker(self, button)
 	CloseMenus()
-	if ( not button ) then
-		button = self
-	end
+	button = button or self
 	C_UIDROPDOWNMENU_MENU_VALUE = button.value
-	C_OpenColorPicker(button)
+	OpenColorPicker(button)
 end
 
 function C_UIDropDownMenu_DisableButton(level, id)
-	_G[listFramePrefix..level..buttonPrefix..id]:Disable()
+	getButton(level, id):Disable()
 end
 
 function C_UIDropDownMenu_EnableButton(level, id)
-	_G[listFramePrefix..level..buttonPrefix..id]:Enable()
+	getButton(level, id):Enable()
 end
 
 function C_UIDropDownMenu_SetButtonText(level, id, text, colorCode)
-	local button = _G[listFramePrefix..level..buttonPrefix..id]
-	if ( colorCode) then
-		button:SetText(colorCode..text.."|r")
-	else
-		button:SetText(text)
-	end
+	getButton(level, id):SetText(colorCode and (colorCode..text.."|r") or text)
+end
+
+local function setEnabled(dropDown, enabled)
+	local label = getPart(dropDown, "Label")
+	local c = enabled and NORMAL_FONT_COLOR or GRAY_FONT_COLOR
+	if ( label ) then label:SetVertexColor(c.r, c.g, c.b) end
+	c = enabled and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
+	getPart(dropDown, "Text"):SetVertexColor(c.r, c.g, c.b)
+	local button = getPart(dropDown, buttonPrefix)
+	if ( enabled ) then button:Enable() else button:Disable() end
+	dropDown.isDisabled = not enabled and 1 or nil
 end
 
 function C_UIDropDownMenu_DisableDropDown(dropDown)
-	local label = _G[dropDown:GetName().."Label"]
-	if ( label ) then
-		label:SetVertexColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
-	end
-	_G[dropDown:GetName().."Text"]:SetVertexColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
-	_G[dropDown:GetName()..buttonPrefix]:Disable()
-	dropDown.isDisabled = 1
+	setEnabled(dropDown, false)
 end
 
 function C_UIDropDownMenu_EnableDropDown(dropDown)
-	local label = _G[dropDown:GetName().."Label"]
-	if ( label ) then
-		label:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
-	end
-	_G[dropDown:GetName().."Text"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
-	_G[dropDown:GetName()..buttonPrefix]:Enable()
-	dropDown.isDisabled = nil
+	setEnabled(dropDown, true)
 end
 
 function C_UIDropDownMenu_IsEnabled(dropDown)
 	return not dropDown.isDisabled
 end
 
+-- only valid right after the dropdown has been initialized
 function C_UIDropDownMenu_GetValue(id)
-	--Only works if the dropdown has just been initialized, lame, I know =(
-	local button = _G["C_DropDownList1Button"..id]
-	if ( button ) then
-		return _G["C_DropDownList1Button"..id].value
+	local button = getButton(1, id)
+	return button and button.value
+end
+
+function C_UIDropDownMenu_OpenSubMenu(owner, anchor)
+	local level = owner:GetParent():GetID() + 1
+	local listFrame = _G[listFramePrefix..level]
+	if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= anchor ) then
+		C_ToggleDropDownMenu(level, owner.value, nil, nil, nil, nil, owner.menuList, anchor)
+	end
+end
+
+function C_UIDropDownMenu_ShowTooltip(button)
+	if ( button.tooltipOnButton ) then
+		GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+		GameTooltip:AddLine(button.tooltipTitle, 1, 1, 1)
+		GameTooltip:AddLine(button.tooltipText)
+		GameTooltip:Show()
 	else
-		return nil
+		GameTooltip_AddNewbieTip(button, button.tooltipTitle, 1, 1, 1, button.tooltipText, 1)
 	end
 end

@@ -10,47 +10,31 @@
 				<Texture name="$parentCheck" file="Interface\Buttons\UI-CheckBox-Check">
 					<Size x="18" y="18"/>
 					<Anchors>
-						<Anchor point="LEFT">
-							<Offset x="0" y="0"/>
-						</Anchor>
+						<Anchor point="LEFT"/>
 					</Anchors>
 				</Texture>
 				<Texture name="$parentIcon" hidden="true">
-					<Size>
-						<AbsDimension x="16" y="16"/>
-					</Size>
+					<Size x="16" y="16"/>
 					<Anchors>
-						<Anchor point="RIGHT">
-							<Offset x="0" y="0"/>
-						</Anchor>
+						<Anchor point="RIGHT"/>
 					</Anchors>
 				</Texture>
 			</Layer>
 		</Layers>
 		<Frames>
 			<Button name="$parentColorSwatch" hidden="true">
-				<Size>
-					<AbsDimension x="16" y="16"/>
-				</Size>
+				<Size x="16" y="16"/>
 				<Anchors>
 					<Anchor point="RIGHT">
-						<Offset>
-							<AbsDimension x="-6" y="0"/>
-						</Offset>
+						<Offset x="-6" y="0"/>
 					</Anchor>
 				</Anchors>
 				<Layers>
 					<Layer level="BACKGROUND">
 						<Texture name="$parentSwatchBg">
-							<Size>
-								<AbsDimension x="14" y="14"/>
-							</Size>
+							<Size x="14" y="14"/>
 							<Anchors>
-								<Anchor point="CENTER">
-									<Offset>
-										<AbsDimension x="0" y="0"/>
-									</Offset>
-								</Anchor>
+								<Anchor point="CENTER"/>
 							</Anchors>
 							<Color r="1.0" g="1.0" b="1.0"/>
 						</Texture>
@@ -74,26 +58,16 @@
 				<NormalTexture name="$parentNormalTexture" file="Interface\ChatFrame\ChatFrameColorSwatch"/>
 			</Button>
 			<Button name="$parentExpandArrow" hidden="true">
-				<Size>
-					<AbsDimension x="16" y="16"/>
-				</Size>
+				<Size x="16" y="16"/>
 				<Anchors>
-					<Anchor point="RIGHT">
-						<Offset>
-							<AbsDimension x="0" y="0"/>
-						</Offset>
-					</Anchor>                   
+					<Anchor point="RIGHT"/>
 				</Anchors>
 				<Scripts>
 					<OnClick>
 						C_ToggleDropDownMenu(self:GetParent():GetParent():GetID() + 1, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self);
 					</OnClick>
 					<OnEnter>
-						local level =  self:GetParent():GetParent():GetID() + 1;
-						local listFrame = _G["C_DropDownList"..level];
-						if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
-							C_ToggleDropDownMenu(level, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self);
-						end
+						C_UIDropDownMenu_OpenSubMenu(self:GetParent(), self);
 						C_UIDropDownMenu_StopCounting(self:GetParent():GetParent());
 					</OnEnter>
 					<OnLeave>
@@ -106,11 +80,7 @@
 				<Anchors>
 					<Anchor point="TOPLEFT"/>
 					<Anchor point="BOTTOMLEFT"/>
-					<Anchor point="RIGHT" relativeTo="$parentColorSwatch" relativePoint="LEFT">
-						<Offset>
-							<AbsDimension x="0" y="0"/>
-						</Offset>
-					</Anchor>
+					<Anchor point="RIGHT" relativeTo="$parentColorSwatch" relativePoint="LEFT"/>
 				</Anchors>
 				<Scripts>
 					<OnEnter>
@@ -118,14 +88,7 @@
 						C_CloseDropDownMenus(self:GetParent():GetParent():GetID() + 1);
 						local parent = self:GetParent();
 						if ( parent.tooltipTitle and parent.tooltipWhileDisabled) then
-							if ( parent.tooltipOnButton ) then
-								GameTooltip:SetOwner(parent, "ANCHOR_RIGHT");
-								GameTooltip:AddLine(parent.tooltipTitle, 1.0, 1.0, 1.0);
-								GameTooltip:AddLine(parent.tooltipText);
-								GameTooltip:Show();
-							else
-								GameTooltip_AddNewbieTip(parent, parent.tooltipTitle, 1.0, 1.0, 1.0, parent.tooltipText, 1);
-							end
+							C_UIDropDownMenu_ShowTooltip(parent);
 						end
 					</OnEnter>
 					<OnLeave>
@@ -140,29 +103,18 @@
 				self:SetFrameLevel(2);
 			</OnLoad>
 			<OnClick>
-				C_UIDropDownMenuButton_OnClick(self, button, down);
+				C_UIDropDownMenuButton_OnClick(self);
 			</OnClick>
 			<OnEnter>
 				if ( self.hasArrow ) then
-					local level =  self:GetParent():GetID() + 1;
-					local listFrame = _G["C_DropDownList"..level];
-					if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
-						C_ToggleDropDownMenu(self:GetParent():GetID() + 1, self.value, nil, nil, nil, nil, self.menuList, self);
-					end
+					C_UIDropDownMenu_OpenSubMenu(self, self);
 				else
 					C_CloseDropDownMenus(self:GetParent():GetID() + 1);
 				end
 				_G[self:GetName().."Highlight"]:Show();
 				C_UIDropDownMenu_StopCounting(self:GetParent());
 				if ( self.tooltipTitle ) then
-					if ( self.tooltipOnButton ) then
-						GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-						GameTooltip:AddLine(self.tooltipTitle, 1.0, 1.0, 1.0);
-						GameTooltip:AddLine(self.tooltipText);
-						GameTooltip:Show();
-					else
-						GameTooltip_AddNewbieTip(self, self.tooltipTitle, 1.0, 1.0, 1.0, self.tooltipText, 1);
-					end
+					C_UIDropDownMenu_ShowTooltip(self);
 				end
 			</OnEnter>
 			<OnLeave>
@@ -230,21 +182,19 @@
 				self:Hide();
 			</OnClick>
 			<OnEnter>
-				C_UIDropDownMenu_StopCounting(self, motion);
+				C_UIDropDownMenu_StopCounting(self);
 			</OnEnter>
 			<OnLeave>
-				C_UIDropDownMenu_StartCounting(self, motion);
+				C_UIDropDownMenu_StartCounting(self);
 			</OnLeave>
 			<OnUpdate>
 				C_UIDropDownMenu_OnUpdate(self, elapsed);
 			</OnUpdate>
 			<OnShow>
-				for i=1, C_UIDROPDOWNMENU_MAXBUTTONS do
-					if (not self.noResize) then
+				if ( not self.noResize ) then
+					for i=1, C_UIDROPDOWNMENU_MAXBUTTONS do
 						_G[self:GetName().."Button"..i]:SetWidth(self.maxWidth);
 					end
-				end
-				if (not self.noResize) then
 					self:SetWidth(self.maxWidth+25);
 				end
 				self.showTime = nil;
@@ -258,51 +208,37 @@
 		</Scripts>
 	</Button>
 	<Frame name="C_UIDropDownMenuTemplate" virtual="true">
-		<Size>
-			<AbsDimension x="40" y="32"/>
-		</Size>
+		<Size x="40" y="32"/>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture name="$parentLeft" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
-					<Size>
-						<AbsDimension x="25" y="64"/>
-					</Size>
+					<Size x="25" y="64"/>
 					<Anchors>
 						<Anchor point="TOPLEFT">
-							<Offset>
-								<AbsDimension x="0" y="17"/>
-							</Offset>
+							<Offset x="0" y="17"/>
 						</Anchor>
 					</Anchors>
 					<TexCoords left="0" right="0.1953125" top="0" bottom="1"/>
 				</Texture>
 				<Texture name="$parentMiddle" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
-					<Size>
-						<AbsDimension x="115" y="64"/>
-					</Size>
+					<Size x="115" y="64"/>
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="$parentLeft" relativePoint="RIGHT"/>
 					</Anchors>
 					<TexCoords left="0.1953125" right="0.8046875" top="0" bottom="1"/>
 				</Texture>
 				<Texture name="$parentRight" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
-					<Size>
-						<AbsDimension x="25" y="64"/>
-					</Size>
+					<Size x="25" y="64"/>
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="$parentMiddle" relativePoint="RIGHT"/>
 					</Anchors>
 					<TexCoords left="0.8046875" right="1" top="0" bottom="1"/>
 				</Texture>
 				<FontString name="$parentText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
-					<Size>
-						<AbsDimension x="0" y="10"/>
-					</Size>
+					<Size x="0" y="10"/>
 					<Anchors>
 						<Anchor point="RIGHT" relativeTo="$parentRight">
-							<Offset>
-								<AbsDimension x="-43" y="2"/>
-							</Offset>
+							<Offset x="-43" y="2"/>
 						</Anchor>
 					</Anchors>
 				</FontString>
@@ -310,14 +246,10 @@
 		</Layers>
 		<Frames>
 			<Button name="$parentButton">
-				<Size>
-					<AbsDimension x="24" y="24"/>
-				</Size>
+				<Size x="24" y="24"/>
 				<Anchors>
 					<Anchor point="TOPRIGHT" relativeTo="$parentRight">
-						<Offset>
-							<AbsDimension x="-16" y="-18"/>
-						</Offset>
+						<Offset x="-16" y="-18"/>
 					</Anchor>
 				</Anchors>
 				<Scripts>
@@ -327,33 +259,25 @@
 					</OnClick>
 				</Scripts>
 				<NormalTexture name="$parentNormalTexture" file="Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up">
-					<Size>
-						<AbsDimension x="24" y="24"/>
-					</Size>
+					<Size x="24" y="24"/>
 					<Anchors>
 						<Anchor point="RIGHT"/>
 					</Anchors>
 				</NormalTexture>
 				<PushedTexture name="$parentPushedTexture" file="Interface\ChatFrame\UI-ChatIcon-ScrollDown-Down">
-					<Size>
-						<AbsDimension x="24" y="24"/>
-					</Size>
+					<Size x="24" y="24"/>
 					<Anchors>
 						<Anchor point="RIGHT"/>
 					</Anchors>
 				</PushedTexture>
 				<DisabledTexture name="$parentDisabledTexture" file="Interface\ChatFrame\UI-ChatIcon-ScrollDown-Disabled">
-					<Size>
-						<AbsDimension x="24" y="24"/>
-					</Size>
+					<Size x="24" y="24"/>
 					<Anchors>
 						<Anchor point="RIGHT"/>
 					</Anchors>
 				</DisabledTexture>
 				<HighlightTexture name="$parentHighlightTexture" file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD">
-					<Size>
-						<AbsDimension x="24" y="24"/>
-					</Size>
+					<Size x="24" y="24"/>
 					<Anchors>
 						<Anchor point="RIGHT"/>
 					</Anchors>
