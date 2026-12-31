@@ -1,101 +1,102 @@
-local _, Private = ...
-
 local _G = _G
-local CreateFrame = CreateFrame
-
-local unusedOverlayGlows
-local numOverlays = 0
 
 if ( _G.ActionButton_ShowOverlayGlow ) then return end
 
+local CreateFrame = CreateFrame
+local UIParent = UIParent
+
+local Pool
+local NumOverlays = 0
+
 local function ActionButton_GetOverlayGlow()
-	if ( not unusedOverlayGlows ) then
-		unusedOverlayGlows = {}
-	end
+	if ( Pool ) then
+		local Index = #Pool
+		local Overlay = Pool[Index]
 
-	local overlayIndex = #unusedOverlayGlows
-	local overlay = unusedOverlayGlows[overlayIndex]
-	if ( overlay ) then
-		unusedOverlayGlows[overlayIndex] = nil
-	else
-		numOverlays = numOverlays + 1
-		overlay = CreateFrame("Frame", "ActionButtonOverlay"..numOverlays, UIParent, "ActionBarButtonSpellActivationAlert")
-	end
-
-	return overlay
-end
-
-local function ActionButton_ShowOverlayGlow(self)
-	if ( self.overlay ) then
-		if ( self.overlay.animOut:IsPlaying() ) then
-			self.overlay.animOut:Stop()
-			self.overlay.animIn:Play()
-		end
-	else
-		self.overlay = ActionButton_GetOverlayGlow()
-		local frameWidth, frameHeight = self:GetSize()
-		self.overlay:SetParent(self)
-		self.overlay:ClearAllPoints()
-		--Make the height/width available before the next frame:
-		self.overlay:SetSize(frameWidth * 1.4, frameHeight * 1.4)
-		self.overlay:SetPoint("TOPLEFT", self, "TOPLEFT", -frameWidth * 0.2, frameHeight * 0.2)
-		self.overlay:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", frameWidth * 0.2, -frameHeight * 0.2)
-		self.overlay.animIn:Play()
-	end
-end
-
-local function ActionButton_OverlayGlowAnimOutFinished(animGroup)
-	local overlay = animGroup:GetParent()
-	local actionButton = overlay:GetParent()
-
-	if ( unusedOverlayGlows ) then
-		unusedOverlayGlows[#unusedOverlayGlows + 1] = overlay
-		actionButton.overlay = nil
-	end
-
-	overlay:Hide()
-end
-
-local function ActionButton_HideOverlayGlow(self)
-	if ( self.overlay ) then
-		if ( self.overlay.animIn:IsPlaying() ) then
-			self.overlay.animIn:Stop()
-		end
-		if ( self:IsVisible() ) then
-			self.overlay.animOut:Play()
-		else
-			ActionButton_OverlayGlowAnimOutFinished(self.overlay.animOut)	--We aren't shown anyway, so we'll instantly hide it.
+		if ( Overlay ) then
+			Pool[Index] = nil
+			return Overlay
 		end
 	end
+
+	NumOverlays = NumOverlays + 1
+	return CreateFrame("Frame", "ActionButtonOverlay"..NumOverlays, UIParent, "ActionBarButtonSpellActivationAlert")
 end
 
-local function ActionButton_OverlayGlowOnUpdate(self, elapsed)
-	AnimateTexCoords(self.ants, 256, 256, 48, 48, 22, elapsed, 0.01)
+local function ActionButton_ShowOverlayGlow(Button)
+	local Overlay = Button.overlay
 
-	--[[ Tsoukie: This doesn't exist on 3.3.5.
-	local cooldown = self:GetParent().cooldown 
-	-- we need some threshold to avoid dimming the glow during the gcd
-	-- (using 1500 exactly seems risky, what if casting speed is slowed or something?)
-	if(cooldown and cooldown:IsShown() and cooldown:GetCooldownDuration() > 3000) then
-		self:SetAlpha(0.5)
+	if ( Overlay ) then
+		if ( Overlay.FadingOut ) then
+			Overlay.FadingOut = nil
+			Overlay.animOut:Stop()
+			Overlay.animIn:Play()
+		end
+		return
+	end
+
+	Overlay = ActionButton_GetOverlayGlow()
+	Button.overlay = Overlay
+
+	local Width, Height = Button:GetSize()
+	local OffsetX, OffsetY = Width * 0.2, Height * 0.2
+
+	Overlay:SetParent(Button)
+	Overlay:ClearAllPoints()
+	-- Make the height/width available before the next frame.
+	Overlay:SetSize(Width * 1.4, Height * 1.4)
+	Overlay:SetPoint("TOPLEFT", Button, "TOPLEFT", -OffsetX, OffsetY)
+	Overlay:SetPoint("BOTTOMRIGHT", Button, "BOTTOMRIGHT", OffsetX, -OffsetY)
+	Overlay.animIn:Play()
+end
+
+local function ActionButton_OverlayGlowAnimOutFinished(AnimationGroup)
+	local Overlay = AnimationGroup:GetParent()
+
+	-- Cleared before Hide() so OnHide can't release the overlay twice.
+	Overlay.FadingOut = nil
+	Overlay:GetParent().overlay = nil
+	Overlay:Hide()
+
+	Pool = Pool or {}
+	Pool[#Pool + 1] = Overlay
+end
+
+local function ActionButton_HideOverlayGlow(Button)
+	local Overlay = Button.overlay
+	if ( not Overlay ) then return end
+
+	if ( Overlay.animIn:IsPlaying() ) then
+		Overlay.animIn:Stop()
+	end
+
+	if ( Button:IsVisible() ) then
+		-- IsPlaying() can't be trusted in OnHide.
+		Overlay.FadingOut = true
+		Overlay.animOut:Play()
 	else
-		self:SetAlpha(1.0)
-	end]]
+		ActionButton_OverlayGlowAnimOutFinished(Overlay.animOut)
+	end
 end
 
-local function ActionButton_OverlayGlowAnimInFinished(self)
-	local frame = self:GetParent()
-	local frameWidth, frameHeight = frame:GetSize()
-	frame.innerGlow:SetSize(frameWidth, frameHeight)
-	frame.outerGlow:SetSize(frameWidth, frameHeight)
-	frame.outerGlowOver:SetSize(frameWidth, frameHeight)
+local function ActionButton_OverlayGlowOnUpdate(Overlay, Elapsed)
+	AnimateTexCoords(Overlay.ants, 256, 256, 48, 48, 22, Elapsed, 0.01)
+end
 
-	frame.spark.animIn:Stop()
-	frame.innerGlow.animIn:Stop()
-	frame.innerGlowOver.animIn:Stop()
-	frame.outerGlow.animIn:Stop()
-	frame.outerGlowOver.animIn:Stop()
-	frame.ants.animIn:Stop()
+local function ActionButton_OverlayGlowAnimInFinished(AnimationGroup)
+	local Overlay = AnimationGroup:GetParent()
+	local Width, Height = Overlay:GetSize()
+
+	Overlay.innerGlow:SetSize(Width, Height)
+	Overlay.outerGlow:SetSize(Width, Height)
+	Overlay.outerGlowOver:SetSize(Width, Height)
+
+	Overlay.spark.animIn:Stop()
+	Overlay.innerGlow.animIn:Stop()
+	Overlay.innerGlowOver.animIn:Stop()
+	Overlay.outerGlow.animIn:Stop()
+	Overlay.outerGlowOver.animIn:Stop()
+	Overlay.ants.animIn:Stop()
 end
 
 -- Global
