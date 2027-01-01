@@ -12,59 +12,83 @@ local NativeRegister = EventHandler.RegisterEvent
 local NativeUnregister = EventHandler.UnregisterEvent
 
 local ObjectMap = {} -- Event -> {Frame1, Frame2, ...}
-local FilterMap = {} -- Object -> Event -> {Filter1, Filter2, ...}
+local FilterMap = {} -- Event -> Object -> {Filter1, Filter2, ...}
 local ParentMap = {} -- Object -> {Object1, Object2, ...}
 local EventRegistry = {} -- Event -> { Native = {Names}, OnEvent, OnRegister, OnUnregister }
 local NativeEventMap = {} -- Native -> Modern
+
+local Depth = 0 -- Nested dispatches, lists are only compacted at 0.
+
+local function Compact(Objects)
+	local Total, WriteIndex = #Objects, 0
+
+	for ReadIndex = 1, Total do
+		local Object = Objects[ReadIndex]
+		if ( Object ) then
+			WriteIndex = WriteIndex + 1
+			if ( ReadIndex ~= WriteIndex ) then Objects[WriteIndex] = Object end
+		end
+	end
+
+	for i = WriteIndex + 1, Total do Objects[i] = nil end
+end
 
 local function Dispatcher(_, NativeEvent, ...)
 	local Event = NativeEventMap[NativeEvent] or NativeEvent
 	local Objects = ObjectMap[Event]
 
-	if ( Objects ) then
-		local Registry = EventRegistry[Event]
-		if ( Registry and Registry.OnEvent and Registry.OnEvent("OnEvent", NativeEvent, ...) == false ) then return end
+	if ( not Objects ) then return end
 
-		local Arg1 = ...
-		local WriteIndex = 1
+	local Registry = EventRegistry[Event]
+	if ( Registry and Registry.OnEvent and Registry.OnEvent("OnEvent", NativeEvent, ...) == false ) then return end
 
-		for ReadIndex = 1, #Objects do
-			local Object = Objects[ReadIndex]
+	local Arg1 = ...
+	local Holes
 
-			if ( Object ) then
-				local Filter = FilterMap[Object] and FilterMap[Object][Event]
+	Depth = Depth + 1
 
-				if ( Filter and Arg1 ~= Filter[1] and Arg1 ~= Filter[2] and Arg1 ~= Filter[3] and Arg1 ~= Filter[4] ) then
-					-- Doesn't match the objects filter, halt.
+	for i = 1, #Objects do
+		local Object = Objects[i]
+
+		if ( Object ) then
+			local Filter = FilterMap[Event]
+			Filter = Filter and Filter[Object]
+
+			if ( not Filter or Arg1 == Filter[1] or Arg1 == Filter[2] or Arg1 == Filter[3] or Arg1 == Filter[4] ) then
+				if ( Type(Object) == "function" ) then
+					local Success, Err = PCall(Object, ...)
+					if ( not Success ) then CallErrorHandler(Err) end
 				else
-					if ( Type(Object) == "function" ) then
-						local Success, Err = PCall(Object, ...)
-						if ( not Success ) then
-							CallErrorHandler(Err)
-						end
-					else
-						local OnEvent = Object:GetScript("OnEvent")
-						if ( OnEvent ) then
-							local Success, Err = PCall(OnEvent, Object, Event, ...)
-							if ( not Success ) then
-								CallErrorHandler(Err)
-							end
-						end
+					local OnEvent = Object:GetScript("OnEvent")
+					if ( OnEvent ) then
+						local Success, Err = PCall(OnEvent, Object, Event, ...)
+						if ( not Success ) then CallErrorHandler(Err) end
 					end
 				end
-
-				-- Lazy shuffle, move objects up to fill gaps left by unregistered frames.
-				if ( ReadIndex ~= WriteIndex ) then
-					Objects[WriteIndex] = Object
-					Objects[ReadIndex] = nil
-				end
-
-				WriteIndex = WriteIndex + 1
-			else
-				Objects[ReadIndex] = nil -- Explicitly clear dead indexes.
 			end
+		else
+			Holes = true
 		end
 	end
+
+	Depth = Depth - 1
+
+	if ( Holes and Depth == 0 ) then Compact(Objects) end
+end
+
+-- Drop the parent link only once the callback isn't registered to any event.
+local function DispatcherUnlinkCallback(Object, Callback)
+	local Children = ParentMap[Object]
+	if ( not (Children and Children[Callback]) ) then return end
+
+	for _, Objects in Pairs(ObjectMap) do
+		for i = 1, #Objects do
+			if ( Objects[i] == Callback ) then return end -- Still registered, keep the link.
+		end
+	end
+
+	Children[Callback] = nil
+	if ( not Next(Children) ) then ParentMap[Object] = nil end
 end
 
 local function DispatcherRegister(Object, Event)
@@ -96,57 +120,55 @@ local function DispatcherRegister(Object, Event)
 end
 
 local function DispatcherUnregister(Object, Event)
+	-- Children first, so the live total below is accurate.
+	local Children = ParentMap[Object]
+	if ( Children ) then
+		for Child in Pairs(Children) do
+			DispatcherUnregister(Child, Event)
+			DispatcherUnlinkCallback(Object, Child)
+		end
+	end
+
 	local Objects = ObjectMap[Event]
+	if ( not Objects ) then return end
 
-	if ( Objects ) then
-		local ObjectsTotal = 0
-		local ObjectIndex
+	local ObjectsTotal = 0
+	local ObjectIndex
 
-		for i = 1, #Objects do
-			local Registered = Objects[i]
-			if ( Registered ) then
-				if ( Registered == Object ) then ObjectIndex = i end
-				ObjectsTotal = ObjectsTotal + 1
-			end
+	for i = 1, #Objects do
+		local Registered = Objects[i]
+		if ( Registered ) then
+			if ( Registered == Object ) then ObjectIndex = i end
+			ObjectsTotal = ObjectsTotal + 1
+		end
+	end
+
+	if ( not ObjectIndex ) then return end
+
+	if ( ObjectsTotal == 1 ) then
+		local Registry = EventRegistry[Event]
+
+		if ( Registry and Registry.OnUnregister and Registry.OnUnregister("OnUnregister", Event) == false ) then return end
+
+		-- Unregister native event(s) tied to the modern event, otherwise just unregister normally.
+		local Native = (Registry and Registry.Native) or Event
+		if ( Type(Native) == "table" ) then
+			for i = 1, #Native do NativeUnregister(EventHandler, Native[i]) end
+		else
+			NativeUnregister(EventHandler, Native)
 		end
 
-		-- Handle child object(s)
-		local ObjectChild = ParentMap[Object]
-		if ( ObjectChild ) then
-			for Child in Pairs(ObjectChild) do
-				DispatcherUnregister(Child, Event)
-			end
-			ParentMap[Object] = nil
-		end
+		ObjectMap[Event] = nil
+	end
 
-		if ( ObjectIndex ) then
-			-- Handle unregistration(s)
-			if ( ObjectsTotal == 1 ) then
-				local Registry = EventRegistry[Event]
+	-- Always mark, a running dispatch may still hold this list.
+	Objects[ObjectIndex] = false
+	if ( Depth == 0 ) then Compact(Objects) end -- Otherwise the dispatcher does it.
 
-				if ( Registry and Registry.OnUnregister and Registry.OnUnregister("OnUnregister", Event) == false ) then return end
-
-				-- Unregister native event(s) tied to the modern event, otherwise just unregister normally.
-				local Native = (Registry and Registry.Native) or Event
-				if ( Type(Native) == "table" ) then
-					for i = 1, #Native do NativeUnregister(EventHandler, Native[i]) end
-				else
-					NativeUnregister(EventHandler, Native)
-				end
-
-				ObjectMap[Event] = nil
-			else
-				-- Mark false for compression next dispatch.
-				Objects[ObjectIndex] = false
-			end
-
-			-- Handle filter(s)
-			local Filter = FilterMap[Object]
-			if ( Filter ) then
-				Filter[Event] = nil
-				if ( not Next(Filter) ) then FilterMap[Object] = nil end
-			end
-		end
+	local Filters = FilterMap[Event]
+	if ( Filters ) then
+		Filters[Object] = nil
+		if ( not Next(Filters) ) then FilterMap[Event] = nil end
 	end
 end
 
@@ -188,8 +210,8 @@ end
 
 local function RegisterUnitEvent(Object, Event, ...)
 	if ( ... ) then
-		FilterMap[Object] = FilterMap[Object] or {}
-		FilterMap[Object][Event] = {...}
+		FilterMap[Event] = FilterMap[Event] or {}
+		FilterMap[Event][Object] = {...}
 	end
 
 	DispatcherRegister(Object, Event)
@@ -207,22 +229,16 @@ end
 
 local function UnregisterEventCallback(Object, Event, Callback)
 	if ( Type(Callback) == "function" ) then
-		-- Unlink the callback from the parent object
-		local Parent = ParentMap[Object]
-		if ( Parent and Parent[Callback] ) then
-			Parent[Callback] = nil
-			if ( not Next(Parent) ) then ParentMap[Object] = nil end
-		end
-
 		DispatcherUnregister(Callback, Event)
+		DispatcherUnlinkCallback(Object, Callback)
 	end
 end
 
 local function UnregisterUnitEventCallback(Object, Event, Callback, Unit)
 	if ( Type(Callback) == "function" ) then
 		if ( Unit ) then
-			local ObjectFilter = FilterMap[Callback]
-			local EventFilter = ObjectFilter and ObjectFilter[Event]
+			local Filters = FilterMap[Event]
+			local EventFilter = Filters and Filters[Callback]
 
 			if ( EventFilter ) then
 				local Removed
@@ -241,14 +257,8 @@ local function UnregisterUnitEventCallback(Object, Event, Callback, Unit)
 			end
 		end
 
-		-- Unlink the callback from the parent object
-		local Parent = ParentMap[Object]
-		if ( Parent and Parent[Callback] ) then
-			Parent[Callback] = nil
-			if ( not Next(Parent) ) then ParentMap[Object] = nil end
-		end
-
 		DispatcherUnregister(Callback, Event)
+		DispatcherUnlinkCallback(Object, Callback)
 	end
 end
 
