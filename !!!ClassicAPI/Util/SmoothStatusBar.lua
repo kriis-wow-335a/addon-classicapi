@@ -1,12 +1,19 @@
 -- https://github.com/tomrus88/BlizzardInterfaceCode/blob/master/Interface/SharedXML/SmoothStatusBar.lua
 if ( not SmoothStatusBarMixin ) then
+	local _, Private = ...
+
+	local Next = next
 	local Pairs = pairs
 	local Abs = math.abs
 	local Clamp = Clamp
 	local FrameDeltaLerp = FrameDeltaLerp
 
-	local Bars = CreateFrame("Frame")
-	local BarsActive
+	local FrameTick = Private.FrameTick
+	local FrameTick_Start = FrameTick.Start
+	local FrameTick_Stop = FrameTick.Stop
+
+	local Bars = {} -- [Bar] -> target value
+	local IsProcessing = false
 
 	local function IsCloseEnough(Bar, NewValue, TargetValue)
 		local Min, Max = Bar:GetMinMaxValues()
@@ -18,28 +25,22 @@ if ( not SmoothStatusBarMixin ) then
 		return true
 	end
 
-	local function ProcessSmoothStatusBars(Self, Elapsed)
-		BarsActive = 0
-
+	local function ProcessSmoothStatusBars(Elapsed)
 		for Bar, TargetValue in Pairs(Bars) do
-			if ( Bar ~= 0 ) then
-				local EffectiveTargetValue = Clamp(TargetValue, Bar:GetMinMaxValues())
-				local NewValue = FrameDeltaLerp(Bar:GetValue(), EffectiveTargetValue, .25, Elapsed)
+			local EffectiveTargetValue = Clamp(TargetValue, Bar:GetMinMaxValues())
+			local NewValue = FrameDeltaLerp(Bar:GetValue(), EffectiveTargetValue, .25, Elapsed)
 
-				if ( IsCloseEnough(Bar, NewValue, EffectiveTargetValue) ) then
-					Bars[Bar] = nil
-					Bar:SetValue(EffectiveTargetValue)
-				else
-					Bar:SetValue(NewValue)
-				end
-
-				BarsActive = BarsActive + 1
+			if ( IsCloseEnough(Bar, NewValue, EffectiveTargetValue) ) then
+				Bars[Bar] = nil
+				Bar:SetValue(EffectiveTargetValue)
+			else
+				Bar:SetValue(NewValue)
 			end
 		end
 
-		if ( BarsActive == 0 ) then
-			Self:SetScript("OnUpdate", nil)
-			BarsActive = nil
+		if ( not Next(Bars) ) then
+			IsProcessing = nil
+			FrameTick_Stop(ProcessSmoothStatusBars)
 		end
 	end
 
@@ -58,8 +59,9 @@ if ( not SmoothStatusBarMixin ) then
 	function SmoothStatusBarMixin:SetSmoothedValue(Value)
 		Bars[self] = Value
 
-		if ( not BarsActive ) then
-			Bars:SetScript("OnUpdate", ProcessSmoothStatusBars)
+		if ( not IsProcessing ) then
+			IsProcessing = true
+			FrameTick_Start(ProcessSmoothStatusBars)
 		end
 	end
 
