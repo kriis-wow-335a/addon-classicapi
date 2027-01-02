@@ -18,6 +18,9 @@ local CallErrorHandler = CallErrorHandler
 local Tooltip = Private.Tooltip
 local EventHandler = Private.EventHandler
 local EventHandler_Fire = EventHandler.Fire
+local FrameTick = Private.FrameTick
+local FrameTick_Start = FrameTick.Start
+local FrameTick_Stop = FrameTick.Stop
 
 local AsyncCallbackAPIType = {
 	--ASYNC_QUEST = 1,
@@ -50,7 +53,8 @@ local function ProcessCallbacks(Self, Elapsed)
 	end
 
 	if ( TotalQueued == 0 ) then
-		return Self:SetScript("OnUpdate", nil)
+		Self._Updating = nil
+		return FrameTick_Stop(Self._OnUpdate)
 	end
 
 	for i = 1, TotalQueued do
@@ -77,8 +81,8 @@ local function ProcessCallbacks(Self, Elapsed)
 					Tooltip:SetHyperlink(Format(Self.api.hyperlinkFormat, ID))
 					Callbacks[CALL_PENDING] = true
 				elseif ( Timeout <= 0 ) then
-					EventHandler_Fire(nil, Self.api.event, ID, false)
 					Self:ClearCallbacks(ID)
+					EventHandler_Fire(nil, Self.api.event, ID, false)
 				end
 
 				Callbacks[CALL_ELAPSED] = Timeout - Elapsed
@@ -91,13 +95,19 @@ end
 
 function AsyncCallbackSystemMixin:Init(APIType)
 	if ( not APIType and self.apiType ) then
-		if ( not Private.AsyncCallbackSystemReady and Next(self.callbacks) ) then
-			self:SetScript("OnUpdate", ProcessCallbacks)
+		if ( not self._Updating and not Private.AsyncCallbackSystemReady and Next(self.callbacks) ) then
+			self._Updating = true
+			FrameTick_Start(self._OnUpdate)
 		end
 		return
 	end
 
 	self.callbacks = {}
+
+	-- FrameTick is keyed by function, so each listener needs its own.
+	self._OnUpdate = function(Elapsed)
+		ProcessCallbacks(self, Elapsed)
+	end
 
 	-- API Type should be set up from key value pairs before OnLoad.
 	self.api = PermittedAPI[APIType]
