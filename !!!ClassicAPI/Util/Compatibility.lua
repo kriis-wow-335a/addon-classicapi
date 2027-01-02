@@ -4,20 +4,23 @@ local _G = _G
 local Type = type
 local Select = select
 local Number = tonumber
-local Sort = table.sort
 local Find = string.find
 local Match = string.match
+local GetNumAddOns = GetNumAddOns
 local GetAddOnInfo = GetAddOnInfo
 local GetAddOnMetadata = GetAddOnMetadata
 local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand
 local GetAddOnDependencies = GetAddOnDependencies
 
-local EventReady, GlobalRegistry, InterceptRegistry, DepsRegistry
+-- All created on demand, released at PLAYER_LOGIN.
+local Restore -- [AddOn] -> { Global, ..., [Global] = Value, __Deps = Count }
+local Intercept -- [AddOn] -> { Global, ... } to nil once AddOn has loaded
+local Preload -- { AddOn, ... } whose intercept must run on the AddOn before it
+local Parents -- [Dependant] -> AddOn in Restore
 
 local MODE_RESTORE_GLOBALS = 1
 local MODE_ALERT_INCOMPATIBLE = 2
 local MODE_INTERCEPT_PRELOAD = 3
-local MODE_INTERCEPT_SCHEDULED = 4
 
 local function GetVersionValue(VersionStr)
 	if ( not VersionStr ) then return 0 end
@@ -29,37 +32,30 @@ local function GetVersionValue(VersionStr)
 end
 
 local function ADDON_LOADED(AddOn)
-	-- Intercept
-	local Intercept = InterceptRegistry and InterceptRegistry[AddOn]
-	if ( Intercept ) then
-		for i = 1, #Intercept do _G[Intercept[i]] = nil end
-		InterceptRegistry[AddOn] = nil
+	local Keys = Intercept and Intercept[AddOn]
+	if ( Keys ) then
+		for i = 1, #Keys do _G[Keys[i]] = nil end
+		Intercept[AddOn] = nil
 	end
 
-	-- Global
-	if ( GlobalRegistry ) then
-		local TargetParent = DepsRegistry and DepsRegistry[AddOn]
-		local LookupName = TargetParent or AddOn
-
-		local Global = GlobalRegistry[LookupName]
-		if ( Global ) then
-			Global.__Deps = Global.__Deps - 1
-			if ( Global.__Deps <= 0 ) then
-				for i = 1, #Global do
-					local Key = Global[i]
-					_G[Key] = Global[Key]
+	if ( Restore ) then
+		local Name = Parents and Parents[AddOn] or AddOn
+		local Saved = Restore[Name]
+		if ( Saved ) then
+			Saved.__Deps = Saved.__Deps - 1
+			if ( Saved.__Deps <= 0 ) then
+				for i = 1, #Saved do
+					local Key = Saved[i]
+					_G[Key] = Saved[Key]
 				end
-				GlobalRegistry[LookupName] = nil
+				Restore[Name] = nil
 			end
 		end
 	end
 end
 
 local function PLAYER_LOGIN()
-	GlobalRegistry = nil
-	InterceptRegistry = nil
-	DepsRegistry = nil
-	EventReady = nil
+	Restore, Intercept, Preload, Parents = nil, nil, nil, nil
 
 	Private.Frame:UnregisterEventCallback("ADDON_LOADED", ADDON_LOADED)
 	Private.Frame:UnregisterEventCallback("PLAYER_LOGIN", PLAYER_LOGIN)
@@ -117,108 +113,75 @@ local function Register(AddOn, Mode, VersionReq, ...)
 
 			StaticPopup_Show(PopupID, AddOn)
 		else
-			if ( not EventReady ) then
-				Private.Frame:RegisterEventCallback("ADDON_LOADED", ADDON_LOADED)
-				Private.Frame:RegisterEventCallback("PLAYER_LOGIN", PLAYER_LOGIN)
-				EventReady = true
+			-- One registration per AddOn: a second call replaces the first.
+			local Saved = { __Deps = 1, ... }
+			for i = 1, #Saved do
+				local Key = Saved[i]
+				Saved[Key] = _G[Key]
 			end
 
-			local IsPreload = (Mode == MODE_INTERCEPT_PRELOAD)
+			if ( not Restore ) then Restore = {} end
+			Restore[AddOn] = Saved
 
-			if ( IsPreload or Mode == MODE_INTERCEPT_SCHEDULED ) then
-				if ( not InterceptRegistry ) then InterceptRegistry = {} end
-
-				local Config = InterceptRegistry[AddOn]
-				if ( not Config ) then
-					Config = {}
-					InterceptRegistry[AddOn] = Config
-				end
-
-				local Offset = #Config
-				for i = 1, Select("#", ...) do
-					Config[Offset + i] = Select(i, ...)
-				end
-
-				if ( IsPreload ) then InterceptRegistry[Config] = AddOn end
-			end
-
-			if ( Mode == MODE_RESTORE_GLOBALS or IsPreload ) then
-				if ( not GlobalRegistry ) then GlobalRegistry = {} end
-
-				local Config = GlobalRegistry[AddOn]
-				if ( not Config ) then
-					Config = { __Deps = 1 }
-					GlobalRegistry[AddOn] = Config
-				end
-
-				local Offset = #Config
-				for i = 1, Select("#", ...) do
-					local Object = Select(i, ...)
-					Config[Offset + i] = Object
-					Config[Object] = _G[Object]
+			if ( Mode == MODE_INTERCEPT_PRELOAD ) then
+				if ( IsAddOnLoadOnDemand(AddOn) ) then
+					if ( not Intercept ) then Intercept = {} end
+					Intercept[AddOn] = Saved
+				else
+					if ( not Preload ) then Preload = {} end
+					Preload[#Preload + 1] = AddOn
 				end
 			end
 		end
+	end
+end
+
+local function FindParent(...)
+	for i = 1, Select("#", ...) do
+		local Dependency = Select(i, ...)
+		if ( Restore[Dependency] ) then return Dependency end
 	end
 end
 
 local function Initialize()
-	if ( not GlobalRegistry and not InterceptRegistry ) then return end
+	if ( not Restore ) then return end
 
-	local LastEnabledAddon = nil
-	if ( GlobalRegistry ) then DepsRegistry = {} end
+	Private.Frame:RegisterEventCallback("ADDON_LOADED", ADDON_LOADED)
+	Private.Frame:RegisterEventCallback("PLAYER_LOGIN", PLAYER_LOGIN)
 
-	local AddonList = {}
-	local AddonListCount = 1
+	local Previous = Preload and {} -- [Index in Preload] -> AddOn loading before it
 
 	for i = 1, GetNumAddOns() do
 		local Name, _, _, Enabled = GetAddOnInfo(i)
 		if ( Enabled and not IsAddOnLoadOnDemand(i) ) then
-			AddonList[AddonListCount] = Name
-			AddonListCount = AddonListCount + 1
+			local Parent = FindParent(GetAddOnDependencies(i))
+			if ( Parent ) then
+				Restore[Parent].__Deps = Restore[Parent].__Deps + 1
+				if ( not Parents ) then Parents = {} end
+				Parents[Name] = Parent
+			end
+
+			-- Closest name sorting before each preload target (ADDON_LOADED order).
+			if ( Preload ) then
+				for j = 1, #Preload do
+					if ( Name < Preload[j] and (not Previous[j] or Name > Previous[j]) ) then
+						Previous[j] = Name
+					end
+				end
+			end
 		end
 	end
 
-	-- Follow ADDON_LOADED order.
-	Sort(AddonList, function(a, b) return a < b end)
-
-	for i = 1, (AddonListCount-1) do
-		local Name = AddonList[i]
-
-		if ( InterceptRegistry ) then
-			local InterceptEntry = InterceptRegistry[Name]
-
-			if ( InterceptEntry and InterceptRegistry[InterceptEntry] == Name ) then
-				if ( LastEnabledAddon and InterceptEntry[1] ) then
-					Register(LastEnabledAddon, MODE_INTERCEPT_SCHEDULED, nil, InterceptEntry[1]) -- Unpack(InterceptEntry)
-				end
-
-				InterceptRegistry[InterceptEntry] = nil
-				InterceptRegistry[Name] = nil
-			end
+	if ( Preload ) then
+		if ( not Intercept ) then Intercept = {} end
+		for j = 1, #Preload do
+			if ( Previous[j] ) then Intercept[Previous[j]] = Restore[Preload[j]] end
 		end
-
-		if ( GlobalRegistry ) then
-			for j = 1, Select("#", GetAddOnDependencies(Name)) do
-				local DepName = Select(j, GetAddOnDependencies(Name))
-
-				if ( DepName and GlobalRegistry[DepName] and DepName ~= Name ) then
-					local GlobalEntry = GlobalRegistry[DepName]
-					if ( GlobalEntry ) then
-						GlobalEntry.__Deps = GlobalEntry.__Deps + 1
-						DepsRegistry[Name] = DepName
-					end
-
-					break
-				end
-			end
-		end
-
-		LastEnabledAddon = Name
+		Preload = nil
 	end
 end
 
-Register("Details", MODE_RESTORE_GLOBALS, "!", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
+Register("Details", MODE_RESTORE_GLOBALS, "!", "IsInGroup", "IsInRaid", "GetNumGroupMembers") -- Newer backports are missing Version, only run for older.
 Register("WeakAuras", MODE_RESTORE_GLOBALS, "<5.21.3", "IsInGroup", "IsInRaid", "GetNumGroupMembers")
 Register("aux-addon", MODE_RESTORE_GLOBALS, nil, "C_Container", "SOUNDKIT")
 
