@@ -13,8 +13,10 @@ local EventHandler_Fire = EventHandler.Fire
 local EventHandler_Define = EventHandler.Define
 
 local RESCOMM
+local RESCOMM_REGISTERED
 local HEALCOMM
 local HEALCOMM_PLAYER_GUID
+local HEALCOMM_REGISTERED
 
 local UNIT_INDEX = {"player", "pet", "target", "focus"}
 
@@ -47,6 +49,9 @@ function UnitGetIncomingHeals(Unit, Healer, GUID)
 				Unit = UnitGUID(Unit)
 			end
 
+			-- local Amount = HealComm:GetHealAmount(Unit, HealComm.CASTED_HEALS, GetTime() + 5, HEALCOMM_PLAYER_GUID)
+			-- return Amount and Amount * HealComm:GetHealModifier(Unit)
+
 			return HEALCOMM:GetHealAmount(Unit, HEALCOMM.CASTED_HEALS, GetTime() + 5, HEALCOMM_PLAYER_GUID)
 		end
 	end
@@ -77,15 +82,15 @@ local function UNIT_HEAL_PREDICTION(...)
 	end
 end
 
-local function HealComm_HealStarted(_, Event, SrcGUID, SpellID, Type, EndTime, ...)
+local function HealComm_HealStarted(Event, SrcGUID, SpellID, Type, EndTime, ...)
 	if ( SrcGUID == HEALCOMM_PLAYER_GUID and BitBand(Type, HEALCOMM.CASTED_HEALS) > 0 ) then
 		UNIT_HEAL_PREDICTION(...)
 	end
 end
 
-local function HealComm_ModifierChanged(_, _, SrcGUID)
+--[[local function HealComm_ModifierChanged(_, SrcGUID)
 	UNIT_HEAL_PREDICTION(SrcGUID)
-end
+end]]
 
 local function UNIT_HEAL_PREDICTION_EH(Trigger)
 	if ( Trigger == "OnRegister" ) then
@@ -97,24 +102,24 @@ local function UNIT_HEAL_PREDICTION_EH(Trigger)
 			end
 		end
 
-		if ( HEALCOMM and not EventHandler.HealComm_HealStarted) then
-			EventHandler.HealComm_HealStarted = HealComm_HealStarted
-			EventHandler.HealComm_ModifierChanged = HealComm_ModifierChanged
+		if ( HEALCOMM and not HEALCOMM_REGISTERED ) then
+			HEALCOMM_REGISTERED = true
 
-			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStarted")
-			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealDelayed", "HealComm_HealStarted")
-			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealUpdated", "HealComm_HealStarted")
-			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStopped", "HealComm_HealStarted")
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStarted", HealComm_HealStarted)
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealDelayed", HealComm_HealStarted)
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealUpdated", HealComm_HealStarted)
+			HEALCOMM.RegisterCallback(EventHandler, "HealComm_HealStopped", HealComm_HealStarted)
+			--HEALCOMM.RegisterCallback(EventHandler, "HealComm_ModifierChanged", HealComm_ModifierChanged)
 		end
 	else
-		if ( HEALCOMM and EventHandler.HealComm_HealStarted ) then
+		if ( HEALCOMM and HEALCOMM_REGISTERED ) then
 			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStarted")
 			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealDelayed")
 			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealUpdated")
 			HEALCOMM.UnregisterCallback(EventHandler, "HealComm_HealStopped")
+			--HEALCOMM.UnregisterCallback(EventHandler, "HealComm_ModifierChanged")
 
-			EventHandler.HealComm_HealStarted = nil
-			EventHandler.HealComm_ModifierChanged = nil
+			HEALCOMM_REGISTERED = nil
 		end
 	end
 end
@@ -155,18 +160,18 @@ local function INCOMING_RESURRECT_CHANGED_EH(Trigger)
 			RESCOMM = LibStub:GetLibrary("LibResComm-1.0", true) or false
 		end
 
-		if ( RESCOMM and not EventHandler.ResComm_OnStartEnd ) then
-			EventHandler.ResComm_OnStartEnd = true
+		if ( RESCOMM and not RESCOMM_REGISTERED ) then
+			RESCOMM_REGISTERED = true
 
 			RESCOMM.RegisterCallback(EventHandler, "ResComm_ResStart", ResComm_OnStartEnd)
 			RESCOMM.RegisterCallback(EventHandler, "ResComm_ResEnd", ResComm_OnStartEnd)
 		end
 	else
-		if ( RESCOMM and EventHandler.ResComm_OnStartEnd ) then
+		if ( RESCOMM and RESCOMM_REGISTERED ) then
 			RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResStart")
 			RESCOMM.UnregisterCallback(EventHandler, "ResComm_ResEnd")
 
-			EventHandler.ResComm_OnStartEnd = nil
+			RESCOMM_REGISTERED = nil
 		end
 	end
 end
